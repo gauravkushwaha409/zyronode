@@ -9,41 +9,44 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as VerifyRouteImport } from './routes/verify'
-import { Route as OnboardingRouteImport } from './routes/onboarding'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as VerifyEmailRouteImport } from './routes/verify/email'
-import { Route as OnboardingUserRouteImport } from './routes/onboarding/user'
-import { Route as OnboardingSuccessRouteImport } from './routes/onboarding/success'
-import { Route as OnboardingOrganizationRouteImport } from './routes/onboarding/organization'
-import { Route as AuthSetPasswordRouteImport } from './routes/auth/set-password'
-import { Route as AuthRegisterRouteImport } from './routes/auth/register'
-import { Route as AuthLoginRouteImport } from './routes/auth/login'
-import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-password'
-import { Route as ProtectedSelectOrganizationRouteImport } from './routes/_protected/select-organization'
+import { Route as ProtectedRouteImport } from './routes/_protected'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BillingRouteImport } from './routes/billing'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as ProtectedOrganizationRouteImport } from './routes/_protected/$organization'
-import { Route as ProtectedOrganizationVisitorRouteImport } from './routes/_protected/$organization/visitor'
-import { Route as ProtectedOrganizationTicketRouteImport } from './routes/_protected/$organization/ticket'
-import { Route as ProtectedOrganizationSettingsRouteImport } from './routes/_protected/$organization/settings'
-import { Route as ProtectedOrganizationPluginsRouteImport } from './routes/_protected/$organization/plugins'
-import { Route as ProtectedOrganizationLiveVisitorRouteImport } from './routes/_protected/$organization/live-visitor'
-import { Route as ProtectedOrganizationInboxRouteImport } from './routes/_protected/$organization/inbox'
+import { Route as ProtectedSelectOrganizationRouteImport } from './routes/_protected/select-organization'
+import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-password'
+import { Route as AuthLoginRouteImport } from './routes/auth/login'
+import { Route as AuthRegisterRouteImport } from './routes/auth/register'
+import { Route as AuthSetPasswordRouteImport } from './routes/auth/set-password'
+import { Route as BillingIndexRouteImport } from './routes/billing/index'
+import { Route as BillingSuccessRouteImport } from './routes/billing/success'
+import { Route as OnboardingOrganizationRouteImport } from './routes/onboarding/organization'
+import { Route as OnboardingSuccessRouteImport } from './routes/onboarding/success'
+import { Route as OnboardingUserRouteImport } from './routes/onboarding/user'
+import { Route as VerifyEmailRouteImport } from './routes/verify/email'
 import { Route as ProtectedOrganizationDashboardRouteImport } from './routes/_protected/$organization/dashboard'
+import { Route as ProtectedOrganizationInboxRouteImport } from './routes/_protected/$organization/inbox'
+import { Route as ProtectedOrganizationLiveVisitorRouteImport } from './routes/_protected/$organization/live-visitor'
+import { Route as ProtectedOrganizationPluginsRouteImport } from './routes/_protected/$organization/plugins'
+import { Route as ProtectedOrganizationSettingsRouteImport } from './routes/_protected/$organization/settings'
+import { Route as ProtectedOrganizationTicketRouteImport } from './routes/_protected/$organization/ticket'
+import { Route as ProtectedOrganizationVisitorRouteImport } from './routes/_protected/$organization/visitor'
 import { Route as ProtectedOrganizationSettingsTeamManagementRouteImport } from './routes/_protected/$organization/settings/team-management'
-import { Route as ProtectedOrganizationSettingsOrganizationSettingsOrganizationInformationRouteImport } from './routes/_protected/$organization/settings/organization-settings/organization-information'
-import { Route as ProtectedOrganizationSettingsAccountSettingsSecurityRouteImport } from './routes/_protected/$organization/settings/account-settings/security'
 import { Route as ProtectedOrganizationSettingsAccountSettingsAccountInformationRouteImport } from './routes/_protected/$organization/settings/account-settings/account-information'
+import { Route as ProtectedOrganizationSettingsAccountSettingsSecurityRouteImport } from './routes/_protected/$organization/settings/account-settings/security'
+import { Route as ProtectedOrganizationSettingsOrganizationSettingsBillingAndSubscriptionRouteImport } from './routes/_protected/$organization/settings/organization-settings/billing-and-subscription'
+import { Route as ProtectedOrganizationSettingsOrganizationSettingsOrganizationInformationRouteImport } from './routes/_protected/$organization/settings/organization-settings/organization-information'
 
-const VerifyRoute = VerifyRouteImport.update({
-  id: '/verify',
-  path: '/verify',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OnboardingRoute = OnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
+const ProtectedRoute = ProtectedRouteImport.update({
+  id: '/_protected',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -51,54 +54,25 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProtectedRoute = ProtectedRouteImport.update({
-  id: '/_protected',
+const BillingRoute = BillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VerifyEmailRoute = VerifyEmailRouteImport.update({
-  id: '/email',
-  path: '/email',
-  getParentRoute: () => VerifyRoute,
+const VerifyRoute = VerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const OnboardingUserRoute = OnboardingUserRouteImport.update({
-  id: '/user',
-  path: '/user',
-  getParentRoute: () => OnboardingRoute,
-} as any)
-const OnboardingSuccessRoute = OnboardingSuccessRouteImport.update({
-  id: '/success',
-  path: '/success',
-  getParentRoute: () => OnboardingRoute,
-} as any)
-const OnboardingOrganizationRoute = OnboardingOrganizationRouteImport.update({
-  id: '/organization',
-  path: '/organization',
-  getParentRoute: () => OnboardingRoute,
-} as any)
-const AuthSetPasswordRoute = AuthSetPasswordRouteImport.update({
-  id: '/set-password',
-  path: '/set-password',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AuthRegisterRoute = AuthRegisterRouteImport.update({
-  id: '/register',
-  path: '/register',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AuthLoginRoute = AuthLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
-  getParentRoute: () => AuthRoute,
+const ProtectedOrganizationRoute = ProtectedOrganizationRouteImport.update({
+  id: '/$organization',
+  path: '/$organization',
+  getParentRoute: () => ProtectedRoute,
 } as any)
 const ProtectedSelectOrganizationRoute =
   ProtectedSelectOrganizationRouteImport.update({
@@ -106,39 +80,60 @@ const ProtectedSelectOrganizationRoute =
     path: '/select-organization',
     getParentRoute: () => ProtectedRoute,
   } as any)
-const ProtectedOrganizationRoute = ProtectedOrganizationRouteImport.update({
-  id: '/$organization',
-  path: '/$organization',
-  getParentRoute: () => ProtectedRoute,
+const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => AuthRoute,
 } as any)
-const ProtectedOrganizationVisitorRoute =
-  ProtectedOrganizationVisitorRouteImport.update({
-    id: '/visitor',
-    path: '/visitor',
-    getParentRoute: () => ProtectedOrganizationRoute,
-  } as any)
-const ProtectedOrganizationTicketRoute =
-  ProtectedOrganizationTicketRouteImport.update({
-    id: '/ticket',
-    path: '/ticket',
-    getParentRoute: () => ProtectedOrganizationRoute,
-  } as any)
-const ProtectedOrganizationSettingsRoute =
-  ProtectedOrganizationSettingsRouteImport.update({
-    id: '/settings',
-    path: '/settings',
-    getParentRoute: () => ProtectedOrganizationRoute,
-  } as any)
-const ProtectedOrganizationPluginsRoute =
-  ProtectedOrganizationPluginsRouteImport.update({
-    id: '/plugins',
-    path: '/plugins',
-    getParentRoute: () => ProtectedOrganizationRoute,
-  } as any)
-const ProtectedOrganizationLiveVisitorRoute =
-  ProtectedOrganizationLiveVisitorRouteImport.update({
-    id: '/live-visitor',
-    path: '/live-visitor',
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthRegisterRoute = AuthRegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthSetPasswordRoute = AuthSetPasswordRouteImport.update({
+  id: '/set-password',
+  path: '/set-password',
+  getParentRoute: () => AuthRoute,
+} as any)
+const BillingIndexRoute = BillingIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => BillingRoute,
+} as any)
+const BillingSuccessRoute = BillingSuccessRouteImport.update({
+  id: '/success',
+  path: '/success',
+  getParentRoute: () => BillingRoute,
+} as any)
+const OnboardingOrganizationRoute = OnboardingOrganizationRouteImport.update({
+  id: '/organization',
+  path: '/organization',
+  getParentRoute: () => OnboardingRoute,
+} as any)
+const OnboardingSuccessRoute = OnboardingSuccessRouteImport.update({
+  id: '/success',
+  path: '/success',
+  getParentRoute: () => OnboardingRoute,
+} as any)
+const OnboardingUserRoute = OnboardingUserRouteImport.update({
+  id: '/user',
+  path: '/user',
+  getParentRoute: () => OnboardingRoute,
+} as any)
+const VerifyEmailRoute = VerifyEmailRouteImport.update({
+  id: '/email',
+  path: '/email',
+  getParentRoute: () => VerifyRoute,
+} as any)
+const ProtectedOrganizationDashboardRoute =
+  ProtectedOrganizationDashboardRouteImport.update({
+    id: '/dashboard',
+    path: '/dashboard',
     getParentRoute: () => ProtectedOrganizationRoute,
   } as any)
 const ProtectedOrganizationInboxRoute =
@@ -147,30 +142,40 @@ const ProtectedOrganizationInboxRoute =
     path: '/inbox',
     getParentRoute: () => ProtectedOrganizationRoute,
   } as any)
-const ProtectedOrganizationDashboardRoute =
-  ProtectedOrganizationDashboardRouteImport.update({
-    id: '/dashboard',
-    path: '/dashboard',
+const ProtectedOrganizationLiveVisitorRoute =
+  ProtectedOrganizationLiveVisitorRouteImport.update({
+    id: '/live-visitor',
+    path: '/live-visitor',
+    getParentRoute: () => ProtectedOrganizationRoute,
+  } as any)
+const ProtectedOrganizationPluginsRoute =
+  ProtectedOrganizationPluginsRouteImport.update({
+    id: '/plugins',
+    path: '/plugins',
+    getParentRoute: () => ProtectedOrganizationRoute,
+  } as any)
+const ProtectedOrganizationSettingsRoute =
+  ProtectedOrganizationSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => ProtectedOrganizationRoute,
+  } as any)
+const ProtectedOrganizationTicketRoute =
+  ProtectedOrganizationTicketRouteImport.update({
+    id: '/ticket',
+    path: '/ticket',
+    getParentRoute: () => ProtectedOrganizationRoute,
+  } as any)
+const ProtectedOrganizationVisitorRoute =
+  ProtectedOrganizationVisitorRouteImport.update({
+    id: '/visitor',
+    path: '/visitor',
     getParentRoute: () => ProtectedOrganizationRoute,
   } as any)
 const ProtectedOrganizationSettingsTeamManagementRoute =
   ProtectedOrganizationSettingsTeamManagementRouteImport.update({
     id: '/team-management',
     path: '/team-management',
-    getParentRoute: () => ProtectedOrganizationSettingsRoute,
-  } as any)
-const ProtectedOrganizationSettingsOrganizationSettingsOrganizationInformationRoute =
-  ProtectedOrganizationSettingsOrganizationSettingsOrganizationInformationRouteImport.update(
-    {
-      id: '/organization-settings/organization-information',
-      path: '/organization-settings/organization-information',
-      getParentRoute: () => ProtectedOrganizationSettingsRoute,
-    } as any,
-  )
-const ProtectedOrganizationSettingsAccountSettingsSecurityRoute =
-  ProtectedOrganizationSettingsAccountSettingsSecurityRouteImport.update({
-    id: '/account-settings/security',
-    path: '/account-settings/security',
     getParentRoute: () => ProtectedOrganizationSettingsRoute,
   } as any)
 const ProtectedOrganizationSettingsAccountSettingsAccountInformationRoute =
@@ -181,10 +186,33 @@ const ProtectedOrganizationSettingsAccountSettingsAccountInformationRoute =
       getParentRoute: () => ProtectedOrganizationSettingsRoute,
     } as any,
   )
+const ProtectedOrganizationSettingsAccountSettingsSecurityRoute =
+  ProtectedOrganizationSettingsAccountSettingsSecurityRouteImport.update({
+    id: '/account-settings/security',
+    path: '/account-settings/security',
+    getParentRoute: () => ProtectedOrganizationSettingsRoute,
+  } as any)
+const ProtectedOrganizationSettingsOrganizationSettingsBillingAndSubscriptionRoute =
+  ProtectedOrganizationSettingsOrganizationSettingsBillingAndSubscriptionRouteImport.update(
+    {
+      id: '/organization-settings/billing-and-subscription',
+      path: '/organization-settings/billing-and-subscription',
+      getParentRoute: () => ProtectedOrganizationSettingsRoute,
+    } as any,
+  )
+const ProtectedOrganizationSettingsOrganizationSettingsOrganizationInformationRoute =
+  ProtectedOrganizationSettingsOrganizationSettingsOrganizationInformationRouteImport.update(
+    {
+      id: '/organization-settings/organization-information',
+      path: '/organization-settings/organization-information',
+      getParentRoute: () => ProtectedOrganizationSettingsRoute,
+    } as any,
+  )
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteWithChildren
+  '/billing': typeof BillingRouteWithChildren
   '/onboarding': typeof OnboardingRouteWithChildren
   '/verify': typeof VerifyRouteWithChildren
   '/$organization': typeof ProtectedOrganizationRouteWithChildren
@@ -193,10 +221,12 @@ export interface FileRoutesByFullPath {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/set-password': typeof AuthSetPasswordRoute
+  '/billing/success': typeof BillingSuccessRoute
   '/onboarding/organization': typeof OnboardingOrganizationRoute
   '/onboarding/success': typeof OnboardingSuccessRoute
   '/onboarding/user': typeof OnboardingUserRoute
   '/verify/email': typeof VerifyEmailRoute
+  '/billing/': typeof BillingIndexRoute
   '/$organization/dashboard': typeof ProtectedOrganizationDashboardRoute
   '/$organization/inbox': typeof ProtectedOrganizationInboxRoute
   '/$organization/live-visitor': typeof ProtectedOrganizationLiveVisitorRoute
@@ -207,6 +237,7 @@ export interface FileRoutesByFullPath {
   '/$organization/settings/team-management': typeof ProtectedOrganizationSettingsTeamManagementRoute
   '/$organization/settings/account-settings/account-information': typeof ProtectedOrganizationSettingsAccountSettingsAccountInformationRoute
   '/$organization/settings/account-settings/security': typeof ProtectedOrganizationSettingsAccountSettingsSecurityRoute
+  '/$organization/settings/organization-settings/billing-and-subscription': typeof ProtectedOrganizationSettingsOrganizationSettingsBillingAndSubscriptionRoute
   '/$organization/settings/organization-settings/organization-information': typeof ProtectedOrganizationSettingsOrganizationSettingsOrganizationInformationRoute
 }
 export interface FileRoutesByTo {
@@ -220,10 +251,12 @@ export interface FileRoutesByTo {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/set-password': typeof AuthSetPasswordRoute
+  '/billing/success': typeof BillingSuccessRoute
   '/onboarding/organization': typeof OnboardingOrganizationRoute
   '/onboarding/success': typeof OnboardingSuccessRoute
   '/onboarding/user': typeof OnboardingUserRoute
   '/verify/email': typeof VerifyEmailRoute
+  '/billing': typeof BillingIndexRoute
   '/$organization/dashboard': typeof ProtectedOrganizationDashboardRoute
   '/$organization/inbox': typeof ProtectedOrganizationInboxRoute
   '/$organization/live-visitor': typeof ProtectedOrganizationLiveVisitorRoute
@@ -234,6 +267,7 @@ export interface FileRoutesByTo {
   '/$organization/settings/team-management': typeof ProtectedOrganizationSettingsTeamManagementRoute
   '/$organization/settings/account-settings/account-information': typeof ProtectedOrganizationSettingsAccountSettingsAccountInformationRoute
   '/$organization/settings/account-settings/security': typeof ProtectedOrganizationSettingsAccountSettingsSecurityRoute
+  '/$organization/settings/organization-settings/billing-and-subscription': typeof ProtectedOrganizationSettingsOrganizationSettingsBillingAndSubscriptionRoute
   '/$organization/settings/organization-settings/organization-information': typeof ProtectedOrganizationSettingsOrganizationSettingsOrganizationInformationRoute
 }
 export interface FileRoutesById {
@@ -241,6 +275,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_protected': typeof ProtectedRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
+  '/billing': typeof BillingRouteWithChildren
   '/onboarding': typeof OnboardingRouteWithChildren
   '/verify': typeof VerifyRouteWithChildren
   '/_protected/$organization': typeof ProtectedOrganizationRouteWithChildren
@@ -249,10 +284,12 @@ export interface FileRoutesById {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/set-password': typeof AuthSetPasswordRoute
+  '/billing/success': typeof BillingSuccessRoute
   '/onboarding/organization': typeof OnboardingOrganizationRoute
   '/onboarding/success': typeof OnboardingSuccessRoute
   '/onboarding/user': typeof OnboardingUserRoute
   '/verify/email': typeof VerifyEmailRoute
+  '/billing/': typeof BillingIndexRoute
   '/_protected/$organization/dashboard': typeof ProtectedOrganizationDashboardRoute
   '/_protected/$organization/inbox': typeof ProtectedOrganizationInboxRoute
   '/_protected/$organization/live-visitor': typeof ProtectedOrganizationLiveVisitorRoute
@@ -263,6 +300,7 @@ export interface FileRoutesById {
   '/_protected/$organization/settings/team-management': typeof ProtectedOrganizationSettingsTeamManagementRoute
   '/_protected/$organization/settings/account-settings/account-information': typeof ProtectedOrganizationSettingsAccountSettingsAccountInformationRoute
   '/_protected/$organization/settings/account-settings/security': typeof ProtectedOrganizationSettingsAccountSettingsSecurityRoute
+  '/_protected/$organization/settings/organization-settings/billing-and-subscription': typeof ProtectedOrganizationSettingsOrganizationSettingsBillingAndSubscriptionRoute
   '/_protected/$organization/settings/organization-settings/organization-information': typeof ProtectedOrganizationSettingsOrganizationSettingsOrganizationInformationRoute
 }
 export interface FileRouteTypes {
@@ -270,6 +308,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/billing'
     | '/onboarding'
     | '/verify'
     | '/$organization'
@@ -278,10 +317,12 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/auth/set-password'
+    | '/billing/success'
     | '/onboarding/organization'
     | '/onboarding/success'
     | '/onboarding/user'
     | '/verify/email'
+    | '/billing/'
     | '/$organization/dashboard'
     | '/$organization/inbox'
     | '/$organization/live-visitor'
@@ -292,6 +333,7 @@ export interface FileRouteTypes {
     | '/$organization/settings/team-management'
     | '/$organization/settings/account-settings/account-information'
     | '/$organization/settings/account-settings/security'
+    | '/$organization/settings/organization-settings/billing-and-subscription'
     | '/$organization/settings/organization-settings/organization-information'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -305,10 +347,12 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/auth/set-password'
+    | '/billing/success'
     | '/onboarding/organization'
     | '/onboarding/success'
     | '/onboarding/user'
     | '/verify/email'
+    | '/billing'
     | '/$organization/dashboard'
     | '/$organization/inbox'
     | '/$organization/live-visitor'
@@ -319,12 +363,14 @@ export interface FileRouteTypes {
     | '/$organization/settings/team-management'
     | '/$organization/settings/account-settings/account-information'
     | '/$organization/settings/account-settings/security'
+    | '/$organization/settings/organization-settings/billing-and-subscription'
     | '/$organization/settings/organization-settings/organization-information'
   id:
     | '__root__'
     | '/'
     | '/_protected'
     | '/auth'
+    | '/billing'
     | '/onboarding'
     | '/verify'
     | '/_protected/$organization'
@@ -333,10 +379,12 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/auth/set-password'
+    | '/billing/success'
     | '/onboarding/organization'
     | '/onboarding/success'
     | '/onboarding/user'
     | '/verify/email'
+    | '/billing/'
     | '/_protected/$organization/dashboard'
     | '/_protected/$organization/inbox'
     | '/_protected/$organization/live-visitor'
@@ -347,6 +395,7 @@ export interface FileRouteTypes {
     | '/_protected/$organization/settings/team-management'
     | '/_protected/$organization/settings/account-settings/account-information'
     | '/_protected/$organization/settings/account-settings/security'
+    | '/_protected/$organization/settings/organization-settings/billing-and-subscription'
     | '/_protected/$organization/settings/organization-settings/organization-information'
   fileRoutesById: FileRoutesById
 }
@@ -354,31 +403,18 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ProtectedRoute: typeof ProtectedRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
+  BillingRoute: typeof BillingRouteWithChildren
   OnboardingRoute: typeof OnboardingRouteWithChildren
   VerifyRoute: typeof VerifyRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/verify': {
-      id: '/verify'
-      path: '/verify'
-      fullPath: '/verify'
-      preLoaderRoute: typeof VerifyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/onboarding': {
-      id: '/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof OnboardingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_protected': {
@@ -388,53 +424,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/verify/email': {
-      id: '/verify/email'
-      path: '/email'
-      fullPath: '/verify/email'
-      preLoaderRoute: typeof VerifyEmailRouteImport
-      parentRoute: typeof VerifyRoute
+    '/billing': {
+      id: '/billing'
+      path: '/billing'
+      fullPath: '/billing'
+      preLoaderRoute: typeof BillingRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/onboarding/user': {
-      id: '/onboarding/user'
-      path: '/user'
-      fullPath: '/onboarding/user'
-      preLoaderRoute: typeof OnboardingUserRouteImport
-      parentRoute: typeof OnboardingRoute
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/onboarding/success': {
-      id: '/onboarding/success'
-      path: '/success'
-      fullPath: '/onboarding/success'
-      preLoaderRoute: typeof OnboardingSuccessRouteImport
-      parentRoute: typeof OnboardingRoute
+    '/verify': {
+      id: '/verify'
+      path: '/verify'
+      fullPath: '/verify'
+      preLoaderRoute: typeof VerifyRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/onboarding/organization': {
-      id: '/onboarding/organization'
-      path: '/organization'
-      fullPath: '/onboarding/organization'
-      preLoaderRoute: typeof OnboardingOrganizationRouteImport
-      parentRoute: typeof OnboardingRoute
+    '/_protected/$organization': {
+      id: '/_protected/$organization'
+      path: '/$organization'
+      fullPath: '/$organization'
+      preLoaderRoute: typeof ProtectedOrganizationRouteImport
+      parentRoute: typeof ProtectedRoute
     }
-    '/auth/set-password': {
-      id: '/auth/set-password'
-      path: '/set-password'
-      fullPath: '/auth/set-password'
-      preLoaderRoute: typeof AuthSetPasswordRouteImport
-      parentRoute: typeof AuthRoute
+    '/_protected/select-organization': {
+      id: '/_protected/select-organization'
+      path: '/select-organization'
+      fullPath: '/select-organization'
+      preLoaderRoute: typeof ProtectedSelectOrganizationRouteImport
+      parentRoute: typeof ProtectedRoute
     }
-    '/auth/register': {
-      id: '/auth/register'
-      path: '/register'
-      fullPath: '/auth/register'
-      preLoaderRoute: typeof AuthRegisterRouteImport
+    '/auth/forgot-password': {
+      id: '/auth/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/auth/forgot-password'
+      preLoaderRoute: typeof AuthForgotPasswordRouteImport
       parentRoute: typeof AuthRoute
     }
     '/auth/login': {
@@ -444,60 +480,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/auth/forgot-password': {
-      id: '/auth/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/auth/forgot-password'
-      preLoaderRoute: typeof AuthForgotPasswordRouteImport
+    '/auth/register': {
+      id: '/auth/register'
+      path: '/register'
+      fullPath: '/auth/register'
+      preLoaderRoute: typeof AuthRegisterRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/_protected/select-organization': {
-      id: '/_protected/select-organization'
-      path: '/select-organization'
-      fullPath: '/select-organization'
-      preLoaderRoute: typeof ProtectedSelectOrganizationRouteImport
-      parentRoute: typeof ProtectedRoute
+    '/auth/set-password': {
+      id: '/auth/set-password'
+      path: '/set-password'
+      fullPath: '/auth/set-password'
+      preLoaderRoute: typeof AuthSetPasswordRouteImport
+      parentRoute: typeof AuthRoute
     }
-    '/_protected/$organization': {
-      id: '/_protected/$organization'
-      path: '/$organization'
-      fullPath: '/$organization'
-      preLoaderRoute: typeof ProtectedOrganizationRouteImport
-      parentRoute: typeof ProtectedRoute
+    '/billing/': {
+      id: '/billing/'
+      path: '/'
+      fullPath: '/billing/'
+      preLoaderRoute: typeof BillingIndexRouteImport
+      parentRoute: typeof BillingRoute
     }
-    '/_protected/$organization/visitor': {
-      id: '/_protected/$organization/visitor'
-      path: '/visitor'
-      fullPath: '/$organization/visitor'
-      preLoaderRoute: typeof ProtectedOrganizationVisitorRouteImport
-      parentRoute: typeof ProtectedOrganizationRoute
+    '/billing/success': {
+      id: '/billing/success'
+      path: '/success'
+      fullPath: '/billing/success'
+      preLoaderRoute: typeof BillingSuccessRouteImport
+      parentRoute: typeof BillingRoute
     }
-    '/_protected/$organization/ticket': {
-      id: '/_protected/$organization/ticket'
-      path: '/ticket'
-      fullPath: '/$organization/ticket'
-      preLoaderRoute: typeof ProtectedOrganizationTicketRouteImport
-      parentRoute: typeof ProtectedOrganizationRoute
+    '/onboarding/organization': {
+      id: '/onboarding/organization'
+      path: '/organization'
+      fullPath: '/onboarding/organization'
+      preLoaderRoute: typeof OnboardingOrganizationRouteImport
+      parentRoute: typeof OnboardingRoute
     }
-    '/_protected/$organization/settings': {
-      id: '/_protected/$organization/settings'
-      path: '/settings'
-      fullPath: '/$organization/settings'
-      preLoaderRoute: typeof ProtectedOrganizationSettingsRouteImport
-      parentRoute: typeof ProtectedOrganizationRoute
+    '/onboarding/success': {
+      id: '/onboarding/success'
+      path: '/success'
+      fullPath: '/onboarding/success'
+      preLoaderRoute: typeof OnboardingSuccessRouteImport
+      parentRoute: typeof OnboardingRoute
     }
-    '/_protected/$organization/plugins': {
-      id: '/_protected/$organization/plugins'
-      path: '/plugins'
-      fullPath: '/$organization/plugins'
-      preLoaderRoute: typeof ProtectedOrganizationPluginsRouteImport
-      parentRoute: typeof ProtectedOrganizationRoute
+    '/onboarding/user': {
+      id: '/onboarding/user'
+      path: '/user'
+      fullPath: '/onboarding/user'
+      preLoaderRoute: typeof OnboardingUserRouteImport
+      parentRoute: typeof OnboardingRoute
     }
-    '/_protected/$organization/live-visitor': {
-      id: '/_protected/$organization/live-visitor'
-      path: '/live-visitor'
-      fullPath: '/$organization/live-visitor'
-      preLoaderRoute: typeof ProtectedOrganizationLiveVisitorRouteImport
+    '/verify/email': {
+      id: '/verify/email'
+      path: '/email'
+      fullPath: '/verify/email'
+      preLoaderRoute: typeof VerifyEmailRouteImport
+      parentRoute: typeof VerifyRoute
+    }
+    '/_protected/$organization/dashboard': {
+      id: '/_protected/$organization/dashboard'
+      path: '/dashboard'
+      fullPath: '/$organization/dashboard'
+      preLoaderRoute: typeof ProtectedOrganizationDashboardRouteImport
       parentRoute: typeof ProtectedOrganizationRoute
     }
     '/_protected/$organization/inbox': {
@@ -507,11 +550,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedOrganizationInboxRouteImport
       parentRoute: typeof ProtectedOrganizationRoute
     }
-    '/_protected/$organization/dashboard': {
-      id: '/_protected/$organization/dashboard'
-      path: '/dashboard'
-      fullPath: '/$organization/dashboard'
-      preLoaderRoute: typeof ProtectedOrganizationDashboardRouteImport
+    '/_protected/$organization/live-visitor': {
+      id: '/_protected/$organization/live-visitor'
+      path: '/live-visitor'
+      fullPath: '/$organization/live-visitor'
+      preLoaderRoute: typeof ProtectedOrganizationLiveVisitorRouteImport
+      parentRoute: typeof ProtectedOrganizationRoute
+    }
+    '/_protected/$organization/plugins': {
+      id: '/_protected/$organization/plugins'
+      path: '/plugins'
+      fullPath: '/$organization/plugins'
+      preLoaderRoute: typeof ProtectedOrganizationPluginsRouteImport
+      parentRoute: typeof ProtectedOrganizationRoute
+    }
+    '/_protected/$organization/settings': {
+      id: '/_protected/$organization/settings'
+      path: '/settings'
+      fullPath: '/$organization/settings'
+      preLoaderRoute: typeof ProtectedOrganizationSettingsRouteImport
+      parentRoute: typeof ProtectedOrganizationRoute
+    }
+    '/_protected/$organization/ticket': {
+      id: '/_protected/$organization/ticket'
+      path: '/ticket'
+      fullPath: '/$organization/ticket'
+      preLoaderRoute: typeof ProtectedOrganizationTicketRouteImport
+      parentRoute: typeof ProtectedOrganizationRoute
+    }
+    '/_protected/$organization/visitor': {
+      id: '/_protected/$organization/visitor'
+      path: '/visitor'
+      fullPath: '/$organization/visitor'
+      preLoaderRoute: typeof ProtectedOrganizationVisitorRouteImport
       parentRoute: typeof ProtectedOrganizationRoute
     }
     '/_protected/$organization/settings/team-management': {
@@ -521,11 +592,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedOrganizationSettingsTeamManagementRouteImport
       parentRoute: typeof ProtectedOrganizationSettingsRoute
     }
-    '/_protected/$organization/settings/organization-settings/organization-information': {
-      id: '/_protected/$organization/settings/organization-settings/organization-information'
-      path: '/organization-settings/organization-information'
-      fullPath: '/$organization/settings/organization-settings/organization-information'
-      preLoaderRoute: typeof ProtectedOrganizationSettingsOrganizationSettingsOrganizationInformationRouteImport
+    '/_protected/$organization/settings/account-settings/account-information': {
+      id: '/_protected/$organization/settings/account-settings/account-information'
+      path: '/account-settings/account-information'
+      fullPath: '/$organization/settings/account-settings/account-information'
+      preLoaderRoute: typeof ProtectedOrganizationSettingsAccountSettingsAccountInformationRouteImport
       parentRoute: typeof ProtectedOrganizationSettingsRoute
     }
     '/_protected/$organization/settings/account-settings/security': {
@@ -535,11 +606,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedOrganizationSettingsAccountSettingsSecurityRouteImport
       parentRoute: typeof ProtectedOrganizationSettingsRoute
     }
-    '/_protected/$organization/settings/account-settings/account-information': {
-      id: '/_protected/$organization/settings/account-settings/account-information'
-      path: '/account-settings/account-information'
-      fullPath: '/$organization/settings/account-settings/account-information'
-      preLoaderRoute: typeof ProtectedOrganizationSettingsAccountSettingsAccountInformationRouteImport
+    '/_protected/$organization/settings/organization-settings/billing-and-subscription': {
+      id: '/_protected/$organization/settings/organization-settings/billing-and-subscription'
+      path: '/organization-settings/billing-and-subscription'
+      fullPath: '/$organization/settings/organization-settings/billing-and-subscription'
+      preLoaderRoute: typeof ProtectedOrganizationSettingsOrganizationSettingsBillingAndSubscriptionRouteImport
+      parentRoute: typeof ProtectedOrganizationSettingsRoute
+    }
+    '/_protected/$organization/settings/organization-settings/organization-information': {
+      id: '/_protected/$organization/settings/organization-settings/organization-information'
+      path: '/organization-settings/organization-information'
+      fullPath: '/$organization/settings/organization-settings/organization-information'
+      preLoaderRoute: typeof ProtectedOrganizationSettingsOrganizationSettingsOrganizationInformationRouteImport
       parentRoute: typeof ProtectedOrganizationSettingsRoute
     }
   }
@@ -549,6 +627,7 @@ interface ProtectedOrganizationSettingsRouteChildren {
   ProtectedOrganizationSettingsTeamManagementRoute: typeof ProtectedOrganizationSettingsTeamManagementRoute
   ProtectedOrganizationSettingsAccountSettingsAccountInformationRoute: typeof ProtectedOrganizationSettingsAccountSettingsAccountInformationRoute
   ProtectedOrganizationSettingsAccountSettingsSecurityRoute: typeof ProtectedOrganizationSettingsAccountSettingsSecurityRoute
+  ProtectedOrganizationSettingsOrganizationSettingsBillingAndSubscriptionRoute: typeof ProtectedOrganizationSettingsOrganizationSettingsBillingAndSubscriptionRoute
   ProtectedOrganizationSettingsOrganizationSettingsOrganizationInformationRoute: typeof ProtectedOrganizationSettingsOrganizationSettingsOrganizationInformationRoute
 }
 
@@ -560,6 +639,8 @@ const ProtectedOrganizationSettingsRouteChildren: ProtectedOrganizationSettingsR
       ProtectedOrganizationSettingsAccountSettingsAccountInformationRoute,
     ProtectedOrganizationSettingsAccountSettingsSecurityRoute:
       ProtectedOrganizationSettingsAccountSettingsSecurityRoute,
+    ProtectedOrganizationSettingsOrganizationSettingsBillingAndSubscriptionRoute:
+      ProtectedOrganizationSettingsOrganizationSettingsBillingAndSubscriptionRoute,
     ProtectedOrganizationSettingsOrganizationSettingsOrganizationInformationRoute:
       ProtectedOrganizationSettingsOrganizationSettingsOrganizationInformationRoute,
   }
@@ -625,6 +706,19 @@ const AuthRouteChildren: AuthRouteChildren = {
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
+interface BillingRouteChildren {
+  BillingSuccessRoute: typeof BillingSuccessRoute
+  BillingIndexRoute: typeof BillingIndexRoute
+}
+
+const BillingRouteChildren: BillingRouteChildren = {
+  BillingSuccessRoute: BillingSuccessRoute,
+  BillingIndexRoute: BillingIndexRoute,
+}
+
+const BillingRouteWithChildren =
+  BillingRoute._addFileChildren(BillingRouteChildren)
+
 interface OnboardingRouteChildren {
   OnboardingOrganizationRoute: typeof OnboardingOrganizationRoute
   OnboardingSuccessRoute: typeof OnboardingSuccessRoute
@@ -656,6 +750,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ProtectedRoute: ProtectedRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
+  BillingRoute: BillingRouteWithChildren,
   OnboardingRoute: OnboardingRouteWithChildren,
   VerifyRoute: VerifyRouteWithChildren,
 }

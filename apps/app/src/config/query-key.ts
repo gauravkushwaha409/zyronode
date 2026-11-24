@@ -8,6 +8,9 @@ export const QUERY_KEY = {
 		MY: ["organization", "my"],
 		MEMBERS: (organizationId: string) =>
 			["organization", organizationId, "members"] as const,
+		PLANS: ["organization", "plans"] as const,
+		SUBSCRIPTION: (organizationId: string) =>
+			["organization", organizationId, "subscription"] as const,
 	},
 	ROLE: {
 		LIST: (organizationId: string) =>

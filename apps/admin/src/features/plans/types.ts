@@ -7,6 +7,8 @@ export interface AdminPlan {
 	description: string | null;
 	monthlyPrice: number;
 	annualPrice: number;
+	stripeMonthlyPriceId: string | null;
+	stripeAnnualPriceId: string | null;
 	maxMembers: number | null;
 	maxVisitors: number | null;
 	isActive: boolean;
@@ -20,6 +22,8 @@ export interface PlanPayload {
 	description?: string;
 	monthlyPrice?: number;
 	annualPrice?: number;
+	stripeMonthlyPriceId?: string;
+	stripeAnnualPriceId?: string;
 	maxMembers?: number;
 	maxVisitors?: number;
 	isActive?: boolean;

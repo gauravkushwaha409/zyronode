@@ -17,6 +17,15 @@ export const ENDPOINTS = {
 		SWITCH: "/organization/switch",
 		MEMBERS: (organizationId: string) =>
 			`/organization/${organizationId}/members`,
+		PLANS: "/organization/plans",
+		SUBSCRIPTION: (organizationId: string) =>
+			`/organization/${organizationId}/subscription`,
+	},
+	BILLING: {
+		CHECKOUT: (organizationId: string) =>
+			`/billing/organizations/${organizationId}/checkout-session`,
+		PORTAL: (organizationId: string) =>
+			`/billing/organizations/${organizationId}/portal-session`,
 	},
 	ROLE: {
 		LIST: (organizationId: string) => `/organizations/${organizationId}/roles`,
