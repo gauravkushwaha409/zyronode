@@ -22,6 +22,7 @@ import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
 import { CreateOrganizationDto } from "./dto/create-organization.dto";
 import { SwitchOrganizationDto } from "./dto/switch-organization.dto";
 import { UpdateOrganizationDto } from "./dto/update-organization.dto";
+import { UpdateSubscriptionDto } from "./dto/update-subscription.dto";
 import { OrganizationService } from "./organization.service";
 
 @ApiTags("Organization")
@@ -73,6 +74,15 @@ export class OrganizationController {
 		return this.organizationService.findAll();
 	}
 
+	@Get("plans")
+	@UseGuards(JwtAuthGuard)
+	@ApiBearerAuth()
+	@ApiOperation({ summary: "List active subscription plans" })
+	@ApiResponse({ status: 200, description: "Plans returned" })
+	listPlans() {
+		return this.organizationService.listPlans();
+	}
+
 	@Get(":organizationId/members")
 	@UseGuards(JwtAuthGuard)
 	@ApiBearerAuth()
@@ -84,6 +94,37 @@ export class OrganizationController {
 		@CurrentUser("id") userId: string,
 	) {
 		return this.organizationService.getMembers(organizationId, userId);
+	}
+
+	@Get(":organizationId/subscription")
+	@UseGuards(JwtAuthGuard)
+	@ApiBearerAuth()
+	@ApiOperation({ summary: "Get the organization's current subscription" })
+	@ApiParam({ name: "organizationId", description: "Organization ID" })
+	@ApiResponse({ status: 200, description: "Subscription returned" })
+	getSubscription(
+		@Param("organizationId") organizationId: string,
+		@CurrentUser("id") userId: string,
+	) {
+		return this.organizationService.getSubscription(organizationId, userId);
+	}
+
+	@Patch(":organizationId/subscription")
+	@UseGuards(JwtAuthGuard)
+	@ApiBearerAuth()
+	@ApiOperation({ summary: "Change the organization's subscription plan" })
+	@ApiParam({ name: "organizationId", description: "Organization ID" })
+	@ApiResponse({ status: 200, description: "Subscription updated" })
+	updateSubscription(
+		@Param("organizationId") organizationId: string,
+		@Body() dto: UpdateSubscriptionDto,
+		@CurrentUser("id") userId: string,
+	) {
+		return this.organizationService.updateSubscription(
+			organizationId,
+			dto,
+			userId,
+		);
 	}
 
 	@Get(":id")

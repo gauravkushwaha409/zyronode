@@ -58,6 +58,7 @@ async function bootstrap() {
 		!!normalizeSecret(process.env.OBSERVE_APP_SECRET);
 
 	const app = await NestFactory.create(AppModule, {
+		rawBody: true,
 		...(hasObserveCreds ? { instrument: ObserveInstrument } : {}),
 	});
 

@@ -7,6 +7,7 @@ import { AppController } from "./app.controller";
 import { AppService } from "./app.service";
 import { AuthModule } from "./auth/auth.module";
 import { CallsModule } from "./calls/calls.module";
+import { BillingModule } from "./billing/billing.module";
 import { configNamespaces, validateEnv } from "./config";
 import { normalizeSecret } from "./config/env.util";
 import { InboxModule } from "./inbox/inbox.module";
@@ -46,6 +47,7 @@ const hasObserveCreds = !!observeAppKey && !!observeAppSecret;
 		AdminModule,
 		AiModule,
 		CallsModule,
+		BillingModule,
 		OrganizationModule,
 		NotificationsModule,
 		OtpModule,

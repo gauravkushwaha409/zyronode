@@ -56,6 +56,10 @@ model Organization {
   industry      String?
   planId        String?
   plan          Plan?                @relation(fields: [planId], references: [id], onDelete: SetNull)
+  stripeCustomerId       String? @unique
+  stripeSubscriptionId   String? @unique
+  subscriptionStatus     String?
+  subscriptionPeriodEnd  DateTime?
   isActive      Boolean              @default(true)
   visitors      Visitor[]
   members       OrganizationMember[]
@@ -83,6 +87,8 @@ model Plan {
   description    String?
   monthlyPrice   Int            @default(0) // minor currency units
   annualPrice    Int            @default(0) // minor currency units
+  stripeMonthlyPriceId String?
+  stripeAnnualPriceId  String?
   maxMembers     Int?
   maxVisitors    Int?
   isActive       Boolean        @default(true)
