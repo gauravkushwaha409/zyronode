@@ -29,6 +29,16 @@ export class CreatePlanDto {
 	@IsOptional()
 	annualPrice?: number;
 
+	@ApiPropertyOptional({ description: "Stripe recurring Price ID for monthly billing" })
+	@IsString()
+	@IsOptional()
+	stripeMonthlyPriceId?: string;
+
+	@ApiPropertyOptional({ description: "Stripe recurring Price ID for annual billing" })
+	@IsString()
+	@IsOptional()
+	stripeAnnualPriceId?: string;
+
 	@ApiPropertyOptional()
 	@IsInt()
 	@Min(0)
