@@ -1,16 +1,28 @@
-export { AccordionWrapper, type AccordionType, type AccordionItemData, type AccordionWrapperProps } from './accordion-wrapper';
-export { ConfirmationDialog } from './confirmation-dialog';
-export { DropdownWrapper, type TriggerButtonProps } from './dropdown-wrapper';
-export { DropdownWrapperCheckbox, type TriggerButtonCheckboxProps } from './dropdown-wrapper-checkbox';
-export { DropdownWrapperRadio, type TriggerButtonRadioProps } from './dropdown-wrapper-radio';
-export { EmptyState } from './empty-state';
-export { FlagImage } from './flag-image';
-export { GlobalSearch } from './global-search';
-export { OnboardingSlider } from './onboarding-slider';
-export { PopoverWrapper } from './popover-wrapper';
-export { Typography } from './typography';
-export { PageBreadcrumb } from './page-breadcrumb';
-export { PageHeader } from './page-header';
-export { TabbedDashboard } from './tabbed-dashboard';
-export { StatsCard } from './stats-card';
-export { SectionHeader } from './section-header';
+export {
+	type AccordionItemData,
+	type AccordionType,
+	AccordionWrapper,
+	type AccordionWrapperProps,
+} from "./accordion-wrapper";
+export { ConfirmationDialog } from "./confirmation-dialog";
+export { DropdownWrapper, type TriggerButtonProps } from "./dropdown-wrapper";
+export {
+	DropdownWrapperCheckbox,
+	type TriggerButtonCheckboxProps,
+} from "./dropdown-wrapper-checkbox";
+export {
+	DropdownWrapperRadio,
+	type TriggerButtonRadioProps,
+} from "./dropdown-wrapper-radio";
+export { EmptyState } from "./empty-state";
+export { FlagImage } from "./flag-image";
+export { GlobalSearch } from "./global-search";
+export { OnboardingSlider } from "./onboarding-slider";
+export { PageBreadcrumb } from "./page-breadcrumb";
+export { PageHeader } from "./page-header";
+export { PopoverWrapper } from "./popover-wrapper";
+export { SectionHeader } from "./section-header";
+export { StatsCard } from "./stats-card";
+export { TabbedDashboard } from "./tabbed-dashboard";
+export { TabbedLayout, type TabbedLayoutProps } from "./tabbed-layout";
+export { Typography } from "./typography";
