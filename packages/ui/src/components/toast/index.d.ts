@@ -1,2 +1,2 @@
-export { toast, type ExternalToast, type ToastT } from 'sonner';
-export { Toaster } from './toaster';
+export { type ExternalToast, type ToastT, toast } from "sonner";
+export { Toaster } from "./toaster";
