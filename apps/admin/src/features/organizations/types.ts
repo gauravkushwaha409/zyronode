@@ -45,3 +45,19 @@ export namespace UpdateOrganizationPlanMutation {
 	export type Response = ApiResponse<AdminOrganization.Row>;
 	export type ErrorResponse = APIError;
 }
+
+export namespace AdminOrganizationSubscriptionQuery {
+	export interface ResponsePayload {
+		id: string;
+		name: string;
+		planId: string | null;
+		plan: AdminOrganization.Plan | null;
+		stripeCustomerId: string | null;
+		stripeSubscriptionId: string | null;
+		subscriptionStatus: string | null;
+		subscriptionPeriodEnd: string | null;
+	}
+
+	export type Response = ApiResponse<ResponsePayload>;
+	export type ErrorResponse = APIError;
+}
