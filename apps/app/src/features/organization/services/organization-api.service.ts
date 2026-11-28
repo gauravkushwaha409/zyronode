@@ -5,6 +5,7 @@ import type {
 	OrganizationList,
 	OrganizationMembers,
 	OrganizationMutation,
+	OrganizationSubscriptionQuery,
 	SwitchOrganizationMutation,
 } from "../types";
 
@@ -49,6 +50,19 @@ class OrganizationApiServices extends BaseAPIService {
 			OrganizationMembers.OrganizationMemberItem[],
 			OrganizationMembers.OrganizationMembersAxiosResponse
 		>(CONFIG.ENDPOINTS.ORGANIZATION.MEMBERS(organizationId), axiosConfiguration);
+	}
+
+	async getCurrentSubscription(
+		organizationId: string,
+		axiosConfiguration?: AxiosRequestConfig,
+	) {
+		return super.get<
+			OrganizationSubscriptionQuery.ResponsePayload,
+			OrganizationSubscriptionQuery.AxiosResponse
+		>(
+			CONFIG.ENDPOINTS.ORGANIZATION.CURRENT_SUBSCRIPTION(organizationId),
+			axiosConfiguration,
+		);
 	}
 }
 

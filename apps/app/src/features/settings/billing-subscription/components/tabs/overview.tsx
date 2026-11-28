@@ -48,9 +48,14 @@ export function Overview() {
 
 	const subscription = subscriptionResponse?.data?.data ?? null;
 	const plans = plansResponse?.data?.data ?? [];
+	const organizationPlan =
+		organizationSubscriptionQuery.data?.data?.data?.plan ?? null;
 	const currentPlan = useMemo(
-		() => plans.find((plan) => plan.id === subscription?.plan_id) ?? null,
-		[plans, subscription],
+		() =>
+			organizationPlan
+				? (plans.find((plan) => plan.slug === organizationPlan.slug) ?? null)
+				: null,
+		[organizationPlan, plans],
 	);
 
 	function onChoose() {
@@ -72,7 +77,8 @@ export function Overview() {
 	// (CI-703). Cached data (refetching in the background) shows at once.
 	const isLoading =
 		(subscriptionQuery.isPending && !subscription) ||
-		(plansQuery.isPending && plans.length === 0);
+		(plansQuery.isPending && plans.length === 0) ||
+		(Boolean(organizationId) && organizationSubscriptionQuery.isPending);
 	const subscriptionFailed = !isLoading && !subscription;
 	const planFailed = !isLoading && subscription != null && !currentPlan;
 
@@ -92,7 +98,7 @@ export function Overview() {
 			/>
 			<div className="w-full">
 				<div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-					<div className="flex flex-col gap-6">
+					<div className="flex flex-col gap-6 border border-red-500">
 						<TrialEndedBanner />
 						<BillingDetailsBanner />
 						<AiActionsBanner />
