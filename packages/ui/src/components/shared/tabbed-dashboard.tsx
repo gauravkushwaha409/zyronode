@@ -1,3 +1,7 @@
+import type { TabbedDashboardApi } from "@package/hooks";
+
+export type { TabbedDashboardApi };
+
 import type { IconName } from "@package/icons";
 
 export interface TabButtonProps<TabId extends string> {
@@ -10,12 +14,6 @@ export interface TabButtonProps<TabId extends string> {
 }
 
 type ContainerProps = Pick<React.ComponentPropsWithoutRef<"div">, "className">;
-
-export interface TabbedDashboardApi<TabId extends string> {
-	tabs: Array<{ id: TabId; label: string; icon?: IconName; content: React.ComponentType }>;
-	currentTabId: TabId;
-	onChange: (id: TabId) => void;
-}
 
 interface TabbedDashboardProps<TabId extends string> extends ContainerProps {
 	dashboard: TabbedDashboardApi<TabId>;
@@ -48,12 +46,16 @@ export function TabbedDashboard<TabId extends string>({
 							{...(tab.icon ? { icon: tab.icon } : {})}
 							isSelected={tab.id === currentTabId}
 							onClick={() => onChange(tab.id)}
-							{...(tabButtonProps?.className ? { className: tabButtonProps.className } : {})}
+							{...(tabButtonProps?.className
+								? { className: tabButtonProps.className }
+								: {})}
 						/>
 					))}
 				</div>
 			)}
-			{render !== "tabs" && <div {...contentWrapperProps}>{currentTab && <currentTab.content />}</div>}
+			{render !== "tabs" && (
+				<div {...contentWrapperProps}>{currentTab && <currentTab.content />}</div>
+			)}
 		</div>
 	);
 }

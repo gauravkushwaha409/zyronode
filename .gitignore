@@ -45,3 +45,9 @@ yarn-error.log*
 
 # Prisma generated client
 **/src/generated
+
+# Agent / architecture notes (local only)
+AGENTS.md
+ARCHITECTURE.md
+docs/
+routeTree.gen.ts
