@@ -1,7 +1,12 @@
 import { useMutation, useQuery } from "@package/query";
 import { ADMIN_QUERY_KEY } from "@/config/admin-api";
 import { adminPlansService } from "../services/admin-plans.service";
-import type { PlanPayload, PlanResponse, PlansError, PlansResponse } from "../types";
+import type {
+	PlanPayload,
+	PlanResponse,
+	PlansError,
+	PlansResponse,
+} from "../types";
 
 export function useAdminPlansQuery() {
 	return useQuery<PlansResponse, PlansError>(
