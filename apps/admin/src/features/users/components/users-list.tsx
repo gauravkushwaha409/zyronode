@@ -9,11 +9,13 @@ import {
 import { useEffect, useState } from "react";
 import { TablePagination } from "@/components/shared/table-pagination";
 import { useAdminUsersQuery } from "../hooks/use-admin-users";
-import type { AdminUserRow, PlatformRole } from "../types";
+import type { AdminUser } from "../types";
 
 const PAGE_SIZE = 10;
 
-function roleVariant(role: PlatformRole | null): BadgeProps["variant"] {
+function roleVariant(
+	role: AdminUser.PlatformRole | null,
+): BadgeProps["variant"] {
 	if (!role) return "secondary";
 	return role.isSystem ? "success" : "info";
 }
@@ -24,13 +26,13 @@ function formatDate(value: string) {
 	}).format(new Date(value));
 }
 
-function getDisplayName(user: AdminUserRow) {
+function getDisplayName(user: AdminUser.Row) {
 	return (
 		[user.firstName, user.lastName].filter(Boolean).join(" ") || "Unnamed user"
 	);
 }
 
-const columns: ColumnDef<AdminUserRow>[] = [
+const columns: ColumnDef<AdminUser.Row>[] = [
 	{
 		id: "user",
 		header: "User",
@@ -103,9 +105,9 @@ export function UsersList() {
 		search: debouncedSearch || undefined,
 	});
 
-	const items = usersQuery.data?.data.data.items ?? [];
-	const meta = usersQuery.data?.data.data.meta;
-	const totalPages = Math.max(meta?.totalPages ?? 1, 1);
+	const items = usersQuery.data?.data.data ?? [];
+	const pagination = usersQuery.data?.data.pagination;
+	const totalPages = Math.max(pagination?.total_pages ?? 1, 1);
 
 	return (
 		<div className="space-y-4 p-6">
@@ -135,15 +137,13 @@ export function UsersList() {
 				isPending={usersQuery.isPending}
 				isError={usersQuery.isError}
 				emptyState={
-					<Typography.T4 className="text-gray-500">
-						No users found.
-					</Typography.T4>
+					<Typography.T4 className="text-gray-500">No users found.</Typography.T4>
 				}
 			/>
 
 			<TablePagination
 				page={page}
-				total={meta?.total ?? 0}
+				total={pagination?.total ?? 0}
 				totalPages={totalPages}
 				onPageChange={setPage}
 				itemLabel="user"

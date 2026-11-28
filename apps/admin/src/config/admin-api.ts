@@ -6,9 +6,11 @@ export const ADMIN_ENDPOINTS = {
 	},
 	ORGANIZATIONS: {
 		LIST: "/admin/organizations",
+		UPDATE_PLAN: (organizationId: string) =>
+			`/admin/organizations/${organizationId}/plan`,
 	},
 	PLANS: {
-		LIST: "/admin/plans",
+		LIST: "/admin/all-plan",
 		CREATE: "/admin/plans",
 		UPDATE: (planId: string) => `/admin/plans/${planId}`,
 	},

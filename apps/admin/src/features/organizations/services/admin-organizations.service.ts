@@ -2,17 +2,26 @@ import { BaseAPIService } from "@package/api-client";
 import { ADMIN_ENDPOINTS } from "@/config/admin-api";
 import { apiClient } from "@/lib/api-client";
 import type {
-	AdminOrganizationListData,
-	AdminOrganizationListParams,
-	AdminOrganizationListResponse,
+	AdminOrganizationListQuery,
+	UpdateOrganizationPlanMutation,
 } from "../types";
 
 class AdminOrganizationsService extends BaseAPIService {
-	list(params: AdminOrganizationListParams) {
-		return super.get<AdminOrganizationListData, AdminOrganizationListResponse>(
-			ADMIN_ENDPOINTS.ORGANIZATIONS.LIST,
-			{ params },
-		);
+	list(params: AdminOrganizationListQuery.Params) {
+		return super.get<
+			AdminOrganizationListQuery.Response["data"]["data"],
+			AdminOrganizationListQuery.Response
+		>(ADMIN_ENDPOINTS.ORGANIZATIONS.LIST, { params });
+	}
+
+	updatePlan(
+		organizationId: string,
+		payload: UpdateOrganizationPlanMutation.Payload,
+	) {
+		return super.patch<UpdateOrganizationPlanMutation.Payload>(
+			ADMIN_ENDPOINTS.ORGANIZATIONS.UPDATE_PLAN(organizationId),
+			payload,
+		)
 	}
 }
 

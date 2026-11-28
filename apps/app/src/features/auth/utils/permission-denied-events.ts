@@ -1,6 +1,6 @@
 /**
  * Signals that the server refused a request with a permission-denied code,
- * so the auth query can be refreshed. Carries the `errors.code`, so a feature
+ * so the auth query can be refreshed. Carries the `error_code`, so a feature
  * can react to its own codes (billing). Framework-free so the axios
  * interceptor can raise it.
  */
