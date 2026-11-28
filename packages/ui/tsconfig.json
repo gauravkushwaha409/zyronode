@@ -3,6 +3,10 @@
 	"extends": "../../tsconfig.json",
 	"compilerOptions": {
 		"composite": true,
+		"declaration": true,
+		"declarationMap": false,
+		"rootDir": "./src",
+		"outDir": "./dist",
 		"jsx": "react-jsx",
 		"paths": {
 			"#lib/*": ["./src/lib/*"],
