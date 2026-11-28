@@ -13,7 +13,7 @@ export const ENDPOINTS = {
 	},
 	ORGANIZATION: {
 		CREATE: "/organization",
-		GET_MY: "/organization/my",
+		GET_MY: "/organization/my-organization",
 		SWITCH: "/organization/switch",
 		MEMBERS: (organizationId: string) =>
 			`/organization/${organizationId}/members`,

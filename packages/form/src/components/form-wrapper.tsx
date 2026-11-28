@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { type ComponentPropsWithoutRef, type ReactNode } from "react";
 import {
 	type FieldValues,
 	FormProvider,
@@ -8,7 +8,7 @@ import {
 interface FormWrapperProps<T extends FieldValues> {
 	children: ReactNode;
 	useFormMethods: UseFormReturn<T>;
-	formProps?: Pick<React.ComponentProps<"form">,"className" | "onSubmit">;
+	formProps?: ComponentPropsWithoutRef<"form">;
 }
 
 export const FormWrapper = <T extends FieldValues>({
@@ -16,11 +16,11 @@ export const FormWrapper = <T extends FieldValues>({
 	useFormMethods,
 	formProps,
 }: FormWrapperProps<T>) => {
-	const { onSubmit, ...restFormProps } = formProps ?? {};
+	const { className, onSubmit, ...restFormProps } = formProps ?? {};
 
 	return (
 		<FormProvider {...useFormMethods}>
-			<form onSubmit={onSubmit} {...restFormProps}>
+			<form className={className} onSubmit={onSubmit} {...restFormProps}>
 				{children}
 			</form>
 		</FormProvider>

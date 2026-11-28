@@ -2,6 +2,7 @@
 	"extends": "../../tsconfig.json",
 	"compilerOptions": {
 		"composite": true,
+		"declaration": true,
 		"jsx": "react-jsx",
 		"paths": {
 			"@package/icons": ["./src"]

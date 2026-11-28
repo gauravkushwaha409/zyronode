@@ -15,7 +15,7 @@ export const RedisKey = {
 	passwordReset: (token: string) => `password-reset:${token}` as const,
 	/** STRING: cached user profile JSON for GET /me, expires after profile TTL. */
 	userProfile: (userId: string) => `user:profile:${userId}` as const,
-	/** STRING: cached org list JSON for GET /organization/my, expires after orgs TTL. */
+	/** STRING: cached org list JSON for GET /organization/my-organization, expires after orgs TTL. */
 	userOrganizations: (userId: string) => `user:organizations:${userId}` as const,
 	/** STRING: cached conversation detail JSON, tenant-scoped. */
 	conversationDetail: (organizationId: string, conversationId: string) =>

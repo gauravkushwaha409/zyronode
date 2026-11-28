@@ -2,8 +2,8 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "composite": true,
-    "declaration": true,
-    "declarationMap": true,
+		"declaration": true,
+		"declarationMap": false,
     "jsx": "react-jsx",
     "paths": {
       "@package/ui": ["../ui/src/index.ts"]

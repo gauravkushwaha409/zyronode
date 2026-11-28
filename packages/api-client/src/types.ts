@@ -15,6 +15,6 @@ export type APIError<
 	success: boolean;
 	status_code: number;
 	error: string;
-	error_code: TErrorCode;
+	error_code: TErrorCode | null;
 	errors?: TData;
 }>;

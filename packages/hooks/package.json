@@ -1,23 +1,28 @@
 {
-  "name": "@package/hooks",
-  "version": "1.0.0",
-  "private": true,
-  "exports": {
-    ".": "./src/index.ts"
-  },
-  "scripts": {
-    "check-types": "tsc --noEmit"
-  },
-  "peerDependencies": {
-    "react": "^19.2.6",
-    "react-dom": "^19.2.6"
-  },
-  "devDependencies": {
-    "@repo/typescript-config": "workspace:*",
-    "react": "^19.2.6",
-    "react-dom": "^19.2.6",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "typescript": "6.0.3"
-  }
+	"name": "@package/hooks",
+	"version": "1.0.0",
+	"private": true,
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"check-types": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@package/icons": "workspace:*"
+	},
+	"peerDependencies": {
+		"@tanstack/react-router": "^1.169.2",
+		"react": "^19.2.6",
+		"react-dom": "^19.2.6"
+	},
+	"devDependencies": {
+		"@repo/typescript-config": "workspace:*",
+		"@tanstack/react-router": "^1.169.2",
+		"react": "^19.2.6",
+		"react-dom": "^19.2.6",
+		"@types/react": "^19.2.14",
+		"@types/react-dom": "^19.2.3",
+		"typescript": "6.0.3"
+	}
 }
