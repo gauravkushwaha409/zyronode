@@ -23,7 +23,11 @@ export namespace StripeCatalog {
 		livemode: boolean;
 	}
 
-	export type ProductsResponse = ApiResponse<{ items: Product[] }>;
-	export type PricesResponse = ApiResponse<{ items: Price[] }>;
+	export type ProductsResponse = ApiResponse<Product[]>;
+	export type PricesResponse = ApiResponse<Price[]>;
+	export type ProductResponse = ApiResponse<Product>;
+	export type PriceResponse = ApiResponse<Price>;
+	export type ProductPayload = { name: string; description?: string };
+	export type PricePayload = { product: string; currency: string; unit_amount: number; recurring?: { interval: "month" | "year"; interval_count?: number } };
 	export type StripeError = APIError;
 }

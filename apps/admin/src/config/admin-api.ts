@@ -18,7 +18,9 @@ export const ADMIN_ENDPOINTS = {
 	},
 	STRIPE: {
 		PRODUCTS: "/admin/stripe/products",
+		PRODUCT: (id: string) => `/admin/stripe/products/${id}`,
 		PRICES: "/admin/stripe/prices",
+		PRICE: (id: string) => `/admin/stripe/prices/${id}`,
 	},
 	USERS: {
 		LIST: "/admin/users",

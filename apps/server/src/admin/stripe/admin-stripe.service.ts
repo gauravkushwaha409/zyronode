@@ -29,6 +29,16 @@ export class AdminStripeService {
 		};
 	}
 
+	async getStripePrice(priceId: string) {
+		const price = await this.stripePriceService.retrieve(priceId, {
+			expand: ["product"],
+		});
+		return {
+			message: "Stripe price fetched successfully",
+			data: price,
+		};
+	}
+
 	createStripeProduct(params: Stripe.ProductCreateParams) {
 		return this.stripeProductService.create(params);
 	}

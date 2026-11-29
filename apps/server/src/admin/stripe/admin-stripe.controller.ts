@@ -40,6 +40,13 @@ export class AdminStripeController {
 		return this.adminStripeService.listStripePrices();
 	}
 
+	@Get("prices/:priceId")
+	@ApiOperation({ summary: "Get a Stripe price" })
+	@ApiResponse({ status: 200, description: "Stripe price returned" })
+	getStripePrice(@Param("priceId") priceId: string) {
+		return this.adminStripeService.getStripePrice(priceId);
+	}
+
 	@Post("products")
 	createStripeProduct(@Body() params: Stripe.ProductCreateParams) {
 		return this.adminStripeService.createStripeProduct(params);

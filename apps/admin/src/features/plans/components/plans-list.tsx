@@ -58,6 +58,7 @@ interface PlanFormValues {
 	annualPrice: number;
 	stripeMonthlyPriceId: string;
 	stripeAnnualPriceId: string;
+	stripeProductId: string;
 	maxMembers?: number;
 	maxVisitors?: number;
 	isActive: boolean;
@@ -72,6 +73,7 @@ function toFormValues(plan?: AdminPlan): PlanFormValues {
 		annualPrice: (plan?.annualPrice ?? 0) / 100,
 		stripeMonthlyPriceId: plan?.stripeMonthlyPriceId ?? "",
 		stripeAnnualPriceId: plan?.stripeAnnualPriceId ?? "",
+		stripeProductId: plan?.stripeProductId ?? "",
 		maxMembers: plan?.maxMembers ?? undefined,
 		maxVisitors: plan?.maxVisitors ?? undefined,
 		isActive: plan?.isActive ?? true,
@@ -87,6 +89,7 @@ function toPayload(values: PlanFormValues): PlanPayload {
 		annualPrice: Math.round((values.annualPrice || 0) * 100),
 		stripeMonthlyPriceId: values.stripeMonthlyPriceId.trim() || undefined,
 		stripeAnnualPriceId: values.stripeAnnualPriceId.trim() || undefined,
+		stripeProductId: values.stripeProductId.trim() || undefined,
 		maxMembers: values.maxMembers,
 		maxVisitors: values.maxVisitors,
 		isActive: values.isActive,
@@ -166,6 +169,11 @@ function PlanForm({
 
 				<div className="flex flex-col gap-3">
 					<SectionTitle>Pricing</SectionTitle>
+					<div className="grid grid-cols-2 gap-4">
+						<Field label="Stripe Product ID" hint="The Stripe product linked to this subscription.">
+							<Input value={form.stripeProductId} onChange={(e) => set("stripeProductId", e.target.value)} placeholder="prod_..." />
+						</Field>
+					</div>
 					<div className="grid grid-cols-2 gap-4">
 						<Field label="Monthly price" hint="Charged every month.">
 							<Input
