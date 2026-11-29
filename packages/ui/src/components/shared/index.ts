@@ -5,10 +5,6 @@ export {
 	type AccordionWrapperProps,
 } from "./accordion-wrapper";
 export { ConfirmationDialog } from "./confirmation-dialog";
-export {
-	type DropdownActionItem,
-	DropdownActions,
-} from "./dropdown-actions";
 export { DropdownWrapper, type TriggerButtonProps } from "./dropdown-wrapper";
 export {
 	DropdownWrapperCheckbox,

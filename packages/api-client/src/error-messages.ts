@@ -1,4 +1,4 @@
-import { APIError } from "./types";
+import type { APIError } from "./types";
 
 /**
  * The human-readable messages in an error envelope's `errors` object, keyed
@@ -32,10 +32,10 @@ export const FILE_SHARE_LIMIT_REACHED = "file_share_limit_reached";
  * or undefined when the failure carries none (network error, no envelope).
  * Branch on this, never on the envelope's human-readable `error` message.
  */
-export function getErrorCode(
-	error: Pick<APIError<string>, "response"> | null | undefined,
-): string | undefined {
-	return error?.response?.data?.error_code ?? undefined;
+export function getErrorCode(error: unknown): string | undefined {
+	const apiError = error as
+		| Pick<APIError<string>, "response">
+		| null
+		| undefined;
+	return apiError?.response?.data?.error_code ?? undefined;
 }
-
-
