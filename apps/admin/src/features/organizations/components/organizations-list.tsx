@@ -11,7 +11,7 @@ import {
 } from "@package/ui";
 import { useEffect, useState } from "react";
 import { TablePagination } from "@/components/shared/table-pagination";
-import { useAdminPlansQuery } from "@/features/plans/hooks/use-admin-plans";
+import { useSubscriptionsQuery } from "@/features/plans/hooks/use-subscriptions";
 import { useAdminOrganizationsQuery } from "../hooks/use-admin-organizations";
 import type { AdminOrganization } from "../types";
 import { ChangeOrganizationPlanDialog } from "./change-organization-plan-dialog";
@@ -171,12 +171,12 @@ export function OrganizationsList() {
 		limit: PAGE_SIZE,
 		search: debouncedSearch || undefined,
 	});
-	const plansQuery = useAdminPlansQuery();
+	const subscriptionsQuery = useSubscriptionsQuery();
 
 	const items = organizationsQuery.data?.data.data ?? [];
 	const pagination = organizationsQuery.data?.data.pagination;
 	const totalPages = Math.max(pagination?.total_pages ?? 1, 1);
-	const plans = plansQuery.data?.data.data.items ?? [];
+	const subscriptions = subscriptionsQuery.data?.data.data.items ?? [];
 
 	function openPlanDialog(organization: AdminOrganization.Row) {
 		setOrganizationForPlan(organization);
@@ -227,7 +227,7 @@ export function OrganizationsList() {
 			{organizationForPlan && (
 				<ChangeOrganizationPlanDialog
 					organization={organizationForPlan}
-					plans={plans}
+					subscriptions={subscriptions}
 					onClose={() => setOrganizationForPlan(null)}
 				/>
 			)}

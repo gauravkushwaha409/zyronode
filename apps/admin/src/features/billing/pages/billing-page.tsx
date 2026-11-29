@@ -20,17 +20,11 @@ export default function BillingPage() {
 					<TabbedDashboard
 						dashboard={step}
 						TabButton={TabbedDashboardButtons.UnderlineTextButton}
-						render="tabs"
+						render="both"
 						className="sticky top-0 z-20 bg-white-base backdrop-blur-lg"
 						tabWrapperProps={{
 							className: "px-6 border-b border-gray-200",
 						}}
-					/>
-					<TabbedDashboard
-						dashboard={step}
-						TabButton={TabbedDashboardButtons.UnderlineTextButton}
-						render="content"
-						contentWrapperProps={{ className: "px-6 py-6" }}
 					/>
 				</div>
 			</section>

@@ -1,16 +1,16 @@
 import { Button, DialogWrapper, SelectWrapper, toast } from "@package/ui";
 import { useState } from "react";
-import type { AdminPlan } from "@/features/plans/types";
+import type { Subscription } from "@/features/plans/types";
 import { useUpdateOrganizationPlanMutation } from "../hooks/use-update-organization-plan";
 import type { AdminOrganization } from "../types";
 
 export function ChangeOrganizationPlanDialog({
 	organization,
-	plans,
+	subscriptions,
 	onClose,
 }: {
 	organization: AdminOrganization.Row;
-	plans: AdminPlan[];
+	subscriptions: Subscription[];
 	onClose: () => void;
 }) {
 	const [selectedPlanId, setSelectedPlanId] = useState(
@@ -49,14 +49,17 @@ export function ChangeOrganizationPlanDialog({
 			}
 		>
 			<div className="flex flex-col gap-2 text-sm font-medium text-gray-700">
-				Plan
+				Subscription
 				<SelectWrapper
 					value={selectedPlanId}
 					onValueChange={setSelectedPlanId}
-					placeholder="Select a plan"
-					options={plans
-						.filter((plan) => plan.isActive)
-						.map((plan) => ({ value: plan.id, label: plan.name }))}
+					placeholder="Select a subscription"
+					options={subscriptions
+						.filter((subscription) => subscription.isActive)
+						.map((subscription) => ({
+							value: subscription.id,
+							label: subscription.name,
+						}))}
 					selectTriggerProps={{ className: "w-full" }}
 				/>
 			</div>

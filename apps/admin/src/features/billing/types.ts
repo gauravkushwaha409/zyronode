@@ -28,6 +28,11 @@ export namespace StripeCatalog {
 	export type ProductResponse = ApiResponse<Product>;
 	export type PriceResponse = ApiResponse<Price>;
 	export type ProductPayload = { name: string; description?: string };
-	export type PricePayload = { product: string; currency: string; unit_amount: number; recurring?: { interval: "month" | "year"; interval_count?: number } };
+	export type PricePayload = {
+		product: string;
+		currency: string;
+		unit_amount: number;
+		recurring?: { interval: "month" | "year"; interval_count?: number };
+	};
 	export type StripeError = APIError;
 }

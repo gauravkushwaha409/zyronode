@@ -1,6 +1,20 @@
-import { Badge, Button, DialogWrapper, Input, Label, Textarea, type ColumnDef, Table, Typography, toast } from "@package/ui";
+import {
+	Badge,
+	Button,
+	type ColumnDef,
+	DialogWrapper,
+	Input,
+	Label,
+	Table,
+	Textarea,
+	Typography,
+	toast,
+} from "@package/ui";
 import { useState } from "react";
-import { useStripeCatalogMutation, useStripeProductsQuery } from "../hooks/use-stripe-catalog";
+import {
+	useStripeCatalogMutation,
+	useStripeProductsQuery,
+} from "../hooks/use-stripe-catalog";
 import type { StripeCatalog } from "../types";
 
 function formatDate(unixSeconds: number) {
@@ -24,10 +38,38 @@ export function ProductsList() {
 			toast.error("Product name is required");
 			return;
 		}
-		mutation.mutate({ action: editing ? "updateProduct" : "createProduct", id: editing?.id, payload: { name, description: form.description.trim() || undefined } }, { onSuccess: () => { toast.success(editing ? "Product updated successfully" : "Product created successfully"); setOpen(false); setEditing(null); setForm({ name: "", description: "" }); }, onError: () => toast.error(editing ? "Unable to update product" : "Unable to create product") });
+		mutation.mutate(
+			{
+				action: editing ? "updateProduct" : "createProduct",
+				id: editing?.id,
+				payload: { name, description: form.description.trim() || undefined },
+			},
+			{
+				onSuccess: () => {
+					toast.success(
+						editing ? "Product updated successfully" : "Product created successfully",
+					);
+					setOpen(false);
+					setEditing(null);
+					setForm({ name: "", description: "" });
+				},
+				onError: () =>
+					toast.error(
+						editing ? "Unable to update product" : "Unable to create product",
+					),
+			},
+		);
 	};
-	const openCreate = () => { setEditing(null); setForm({ name: "", description: "" }); setOpen(true); };
-	const openEdit = (product: StripeCatalog.Product) => { setEditing(product); setForm({ name: product.name, description: product.description ?? "" }); setOpen(true); };
+	const openCreate = () => {
+		setEditing(null);
+		setForm({ name: "", description: "" });
+		setOpen(true);
+	};
+	const openEdit = (product: StripeCatalog.Product) => {
+		setEditing(product);
+		setForm({ name: product.name, description: product.description ?? "" });
+		setOpen(true);
+	};
 	const columns: ColumnDef<StripeCatalog.Product>[] = [
 		{
 			id: "name",
@@ -67,8 +109,22 @@ export function ProductsList() {
 			header: "Actions",
 			cell: ({ row }) => (
 				<div className="flex gap-2">
-					<Button size="xs" variant="secondary" onClick={() => openEdit(row.original)}>Edit</Button>
-					<Button size="xs" variant="alert" onClick={() => mutation.mutate({ action: "archiveProduct", id: row.original.id })}>Archive</Button>
+					<Button
+						size="xs"
+						variant="secondary"
+						onClick={() => openEdit(row.original)}
+					>
+						Edit
+					</Button>
+					<Button
+						size="xs"
+						variant="alert"
+						onClick={() =>
+							mutation.mutate({ action: "archiveProduct", id: row.original.id })
+						}
+					>
+						Archive
+					</Button>
 				</div>
 			),
 		},
@@ -76,11 +132,52 @@ export function ProductsList() {
 
 	return (
 		<div className="flex flex-col gap-4">
-			<div className="flex items-center justify-between"><Typography.T3 className="text-gray-500">Products synced from your Stripe account.</Typography.T3><Button onClick={openCreate}>Create product</Button></div>
-			<DialogWrapper open={open} onOpenChange={(value) => { setOpen(value); if (!value) setEditing(null); }} title={editing ? "Edit product" : "Create product"} description={editing ? "Update this Stripe product." : "Create a product in your Stripe catalog."} footer={<div className="flex justify-end gap-2"><Button variant="secondary" size="sm" onClick={() => setOpen(false)}>Cancel</Button><Button size="sm" isPending={mutation.isPending} onClick={createProduct}>{editing ? "Save changes" : "Create product"}</Button></div>}>
+			<div className="flex items-center justify-between">
+				<Typography.T3 className="text-gray-500">
+					Products synced from your Stripe account.
+				</Typography.T3>
+				<Button onClick={openCreate}>Create product</Button>
+			</div>
+			<DialogWrapper
+				open={open}
+				onOpenChange={(value) => {
+					setOpen(value);
+					if (!value) setEditing(null);
+				}}
+				title={editing ? "Edit product" : "Create product"}
+				description={
+					editing
+						? "Update this Stripe product."
+						: "Create a product in your Stripe catalog."
+				}
+				footer={
+					<div className="flex justify-end gap-2">
+						<Button variant="secondary" size="sm" onClick={() => setOpen(false)}>
+							Cancel
+						</Button>
+						<Button size="sm" isPending={mutation.isPending} onClick={createProduct}>
+							{editing ? "Save changes" : "Create product"}
+						</Button>
+					</div>
+				}
+			>
 				<div className="flex flex-col gap-4">
-					<div className="flex flex-col gap-1.5"><Label>Product name</Label><Input placeholder="e.g. Starter" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-					<div className="flex flex-col gap-1.5"><Label>Description</Label><Textarea placeholder="Describe this product" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+					<div className="flex flex-col gap-1.5">
+						<Label>Product name</Label>
+						<Input
+							placeholder="e.g. Starter"
+							value={form.name}
+							onChange={(e) => setForm({ ...form, name: e.target.value })}
+						/>
+					</div>
+					<div className="flex flex-col gap-1.5">
+						<Label>Description</Label>
+						<Textarea
+							placeholder="Describe this product"
+							value={form.description}
+							onChange={(e) => setForm({ ...form, description: e.target.value })}
+						/>
+					</div>
 				</div>
 			</DialogWrapper>
 			<Table

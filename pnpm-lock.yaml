@@ -181,6 +181,9 @@ importers:
       '@package/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@package/form':
+        specifier: workspace:*
+        version: link:../../packages/form
       '@package/hooks':
         specifier: workspace:*
         version: link:../../packages/hooks
@@ -202,9 +205,15 @@ importers:
       react-dom:
         specifier: 19.2.6
         version: 19.2.6(react@19.2.6)
+      react-hook-form:
+        specifier: ^7.75.0
+        version: 7.77.0(react@19.2.6)
       tw-animate-css:
         specifier: ^1.4.0
         version: 1.4.0
+      zod:
+        specifier: ^3.0.0
+        version: 3.25.3
     devDependencies:
       '@tailwindcss/vite':
         specifier: ^4.3.3
