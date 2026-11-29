@@ -87,6 +87,7 @@ model Plan {
   description    String?
   monthlyPrice   Int            @default(0) // minor currency units
   annualPrice    Int            @default(0) // minor currency units
+  stripeProductId String?
   stripeMonthlyPriceId String?
   stripeAnnualPriceId  String?
   maxMembers     Int?
