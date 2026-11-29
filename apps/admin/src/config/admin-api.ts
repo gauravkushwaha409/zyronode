@@ -16,6 +16,10 @@ export const ADMIN_ENDPOINTS = {
 		CREATE: "/admin/plans",
 		UPDATE: (planId: string) => `/admin/plans/${planId}`,
 	},
+	STRIPE: {
+		PRODUCTS: "/admin/stripe/products",
+		PRICES: "/admin/stripe/prices",
+	},
 	USERS: {
 		LIST: "/admin/users",
 	},
@@ -45,6 +49,10 @@ export const ADMIN_QUERY_KEY = {
 	},
 	PLANS: {
 		LIST: ["admin", "plans", "list"] as const,
+	},
+	STRIPE: {
+		PRODUCTS: ["admin", "stripe", "products"] as const,
+		PRICES: ["admin", "stripe", "prices"] as const,
 	},
 	USERS: {
 		LIST: ["admin", "users", "list"] as const,

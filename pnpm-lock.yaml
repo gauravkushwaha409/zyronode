@@ -181,6 +181,9 @@ importers:
       '@package/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@package/hooks':
+        specifier: workspace:*
+        version: link:../../packages/hooks
       '@package/icons':
         specifier: workspace:*
         version: link:../../packages/icons

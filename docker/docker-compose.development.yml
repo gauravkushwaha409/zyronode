@@ -147,6 +147,7 @@ services:
       - ../apps/admin/src:/app/apps/admin/src
       - ../env:/app/env:ro
       - ../packages/api-client/src:/app/packages/api-client/src
+      - ../packages/hooks/src:/app/packages/hooks/src
       - ../packages/icons/src:/app/packages/icons/src
       - ../packages/query/src:/app/packages/query/src
       - ../packages/ui/src:/app/packages/ui/src

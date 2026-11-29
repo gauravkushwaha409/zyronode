@@ -39,7 +39,7 @@ export class OrganizationController {
 		return this.organizationService.create(dto, userId);
 	}
 
-	@Get("my")
+	@Get("my-organization")
 	@UseGuards(JwtAuthGuard)
 	@ApiBearerAuth()
 	@ApiOperation({ summary: "Get current user organizations" })
@@ -52,9 +52,15 @@ export class OrganizationController {
 	@UseGuards(JwtAuthGuard)
 	@ApiBearerAuth()
 	@ApiOperation({ summary: "Switch the current organization" })
-	@ApiParam({ name: "organizationId", description: "Organization ID to switch to" })
+	@ApiParam({
+		name: "organizationId",
+		description: "Organization ID to switch to",
+	})
 	@ApiResponse({ status: 200, description: "Organization switched" })
-	@ApiResponse({ status: 403, description: "User is not a member of this organization" })
+	@ApiResponse({
+		status: 403,
+		description: "User is not a member of this organization",
+	})
 	switchOrganization(
 		@Body() dto: SwitchOrganizationDto,
 		@CurrentUser("id") userId: string,
@@ -96,7 +102,7 @@ export class OrganizationController {
 		return this.organizationService.getMembers(organizationId, userId);
 	}
 
-	@Get(":organizationId/subscription")
+	@Get(":organizationId/current-subscription")
 	@UseGuards(JwtAuthGuard)
 	@ApiBearerAuth()
 	@ApiOperation({ summary: "Get the organization's current subscription" })

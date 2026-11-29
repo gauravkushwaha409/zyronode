@@ -11,6 +11,7 @@
 	},
 	"dependencies": {
 		"@package/api-client": "workspace:*",
+		"@package/hooks": "workspace:*",
 		"@package/icons": "workspace:*",
 		"@package/query": "workspace:*",
 		"@package/ui": "workspace:*",
