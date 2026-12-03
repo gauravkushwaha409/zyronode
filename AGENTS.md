@@ -22,6 +22,7 @@
 - Supports `${VAR}` expansion in `VITE_SERVER_URL`, `VITE_APP_URL`, `VITE_CHAT_WIDGET_SERVER_URL` (see `apps/app/vite.config.ts:8` and `apps/server/src/main.ts:11`).
 - Vite `envDir` is `../../env` — env is per-environment, not per-app.
 - CORS origins derived from `APP_PORT`/`CHAT_WIDGET_PORT`/`VITE_APP_URL`/`CORS_ORIGINS` in `apps/server/src/main.ts:16`.
+- Server config lives in `apps/server/src/config/`. `ConfigModule` (global, registered in `app.module.ts`) validates env at boot via `env.validation.ts`; boot fails without `DATABASE_URL` or `JWT_SECRET`. It exposes typed `registerAs` namespaces (`app`, `auth`, `database`, `redis`, `aws`, `ai`, `calls`, `firebase`). In providers, inject one with `@Inject(xConfig.KEY) x: ConfigType<typeof xConfig>` and never read `process.env`. Only code that runs before DI reads `process.env`, through the helpers in `config/env.util.ts`: `main.ts`, the observe check in `app.module.ts`, and `common/cors.ts` (used in gateway decorators).
 
 ## Docker
 

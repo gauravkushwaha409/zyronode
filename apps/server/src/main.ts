@@ -19,15 +19,8 @@ import { AppModule, ObserveInstrument } from "./app.module";
 import { RedisIoAdapter } from "./calls/redis-io.adapter";
 import { HttpExceptionFilter } from "./common/filters/http-exception.filter";
 import { ResponseInterceptor } from "./common/interceptor/response.interceptor";
-
-/** Expand ${VAR} / $VAR placeholders in env values (e.g. VITE_APP_URL=http://localhost:${APP_PORT}) */
-function expandEnv(value?: string): string | undefined {
-	if (!value) return value;
-	return value.replace(
-		/\$\{([^}]+)\}|\$([A-Z0-9_]+)/g,
-		(_, b, c) => process.env[b ?? c] ?? "",
-	);
-}
+import { redisConfig } from "./config";
+import { expandEnv, normalizeSecret, parseList } from "./config/env.util";
 
 function getCorsOrigins(): string[] {
 	const appPort = process.env.APP_PORT ?? "3000";
@@ -49,11 +42,8 @@ function getCorsOrigins(): string[] {
 			// ignore invalid URL
 		}
 	}
-	if (process.env.CORS_ORIGINS) {
-		for (const o of process.env.CORS_ORIGINS.split(",")) {
-			const trimmed = o.trim();
-			if (trimmed) origins.add(trimmed);
-		}
+	for (const origin of parseList(process.env.CORS_ORIGINS)) {
+		origins.add(origin);
 	}
 	return [...origins];
 }
@@ -65,10 +55,9 @@ function getServerPort(): number {
 }
 
 async function bootstrap() {
-	const normalize = (v?: string) => v?.replace(/\$\$/g, "$");
 	const hasObserveCreds =
-		!!normalize(process.env.OBSERVE_APP_KEY) &&
-		!!normalize(process.env.OBSERVE_APP_SECRET);
+		!!normalizeSecret(process.env.OBSERVE_APP_KEY) &&
+		!!normalizeSecret(process.env.OBSERVE_APP_SECRET);
 
 	const app = await NestFactory.create(AppModule, {
 		...(hasObserveCreds ? { instrument: ObserveInstrument } : {}),
@@ -83,7 +72,7 @@ async function bootstrap() {
 	app.use(cookieParser());
 
 	// Redis adapter so Socket.IO rooms/emits work across server instances.
-	app.useWebSocketAdapter(new RedisIoAdapter(app));
+	app.useWebSocketAdapter(new RedisIoAdapter(app, app.get(redisConfig.KEY)));
 
 	app.useGlobalInterceptors(new ResponseInterceptor());
 	app.useGlobalFilters(new HttpExceptionFilter());

@@ -1,13 +1,15 @@
 import { Module } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import { JwtModule } from "@nestjs/jwt";
+import { authConfig } from "../config";
 import { MessageModule } from "../message/message.module";
 import { SseModule } from "../sse/sse.module";
 import { WidgetEventsModule } from "../visitor/events/widget-events.module";
 import { AgentVisitorsGateway } from "./agent-visitors.gateway";
-import { ConversationCacheModule } from "./conversation-cache.module";
-import { ConversationReadService } from "./conversation-read.service";
 import { ConversationRepository } from "./conversation.repository";
 import { ConversationService } from "./conversation.service";
+import { ConversationCacheModule } from "./conversation-cache.module";
+import { ConversationReadService } from "./conversation-read.service";
 import { InboxController } from "./inbox.controller";
 import { InboxGateway } from "./inbox.gateway";
 import { InboxService } from "./inbox.service";
@@ -17,8 +19,11 @@ import { InternalNotesService } from "./internal-notes.service";
 
 @Module({
 	imports: [
-		JwtModule.register({
-			secret: process.env.JWT_SECRET,
+		JwtModule.registerAsync({
+			inject: [authConfig.KEY],
+			useFactory: (auth: ConfigType<typeof authConfig>) => ({
+				secret: auth.jwtSecret,
+			}),
 		}),
 		MessageModule,
 		WidgetEventsModule,

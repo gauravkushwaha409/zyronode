@@ -5,6 +5,7 @@ import {
 	Get,
 	Headers,
 	HttpCode,
+	Inject,
 	Param,
 	Post,
 	Query,
@@ -12,11 +13,13 @@ import {
 	Res,
 	UnauthorizedException,
 } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
 import type { Request, Response } from "express";
 import { CallsService } from "../calls/calls.service";
 import { VisitorCallTokenDto } from "../calls/dto/call.dto";
 import { TurnService } from "../calls/turn.service";
+import { appConfig } from "../config";
 import { ConversationService } from "../inbox/conversation.service";
 import { CreateConversationDto } from "../inbox/dto/create-conversation.dto";
 import { ListMessagesDto } from "../message/dto/list-messages.dto";
@@ -42,6 +45,7 @@ export class WidgetController {
 		private readonly callsService: CallsService,
 		private readonly turnService: TurnService,
 		private readonly pushTokens: PushTokensService,
+		@Inject(appConfig.KEY) private readonly app: ConfigType<typeof appConfig>,
 	) {}
 
 	/**
@@ -75,8 +79,8 @@ export class WidgetController {
 			.then(({ visitor, sessionId }) => {
 				res.cookie(VISITOR_SESSION_COOKIE, sessionId, {
 					httpOnly: true,
-					sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-					secure: process.env.NODE_ENV === "production",
+					sameSite: this.app.isProduction ? "none" : "lax",
+					secure: this.app.isProduction,
 					path: "/",
 					maxAge: VISITOR_SESSION_MAX_AGE_MS,
 				});

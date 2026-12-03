@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import { JwtModule } from "@nestjs/jwt";
+import { authConfig } from "../config";
 import { MessageModule } from "../message/message.module";
 import { NotificationsModule } from "../notifications/notifications.module";
 import { WidgetEventsModule } from "../visitor/events/widget-events.module";
@@ -10,8 +12,11 @@ import { TurnService } from "./turn.service";
 
 @Module({
 	imports: [
-		JwtModule.register({
-			secret: process.env.JWT_SECRET,
+		JwtModule.registerAsync({
+			inject: [authConfig.KEY],
+			useFactory: (auth: ConfigType<typeof authConfig>) => ({
+				secret: auth.jwtSecret,
+			}),
 		}),
 		MessageModule,
 		WidgetEventsModule,

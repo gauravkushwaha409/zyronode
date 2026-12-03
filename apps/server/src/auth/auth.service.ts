@@ -3,13 +3,16 @@
 import { randomBytes } from "node:crypto";
 import {
 	ConflictException,
+	Inject,
 	Injectable,
 	Logger,
 	NotFoundException,
 	UnauthorizedException,
 } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import * as bcryptjs from "bcryptjs";
 import type { Response } from "express";
+import { appConfig, authConfig } from "../config";
 import { EmailService } from "../email/email.service";
 import { OtpService } from "../otp/otp.service";
 import { OtpPurpose } from "../otp/types/otp-purpose.type";
@@ -37,6 +40,9 @@ export class AuthService {
 		private otpService: OtpService,
 		private redis: RedisService,
 		private email: EmailService,
+		@Inject(appConfig.KEY) private readonly app: ConfigType<typeof appConfig>,
+		@Inject(authConfig.KEY)
+		private readonly auth: ConfigType<typeof authConfig>,
 	) {}
 
 	private async hashPassword(password: string) {
@@ -72,14 +78,14 @@ export class AuthService {
 
 		response.cookie("access", tokens.access, {
 			httpOnly: true,
-			secure: process.env.NODE_ENV === "production",
+			secure: this.app.isProduction,
 			sameSite: "lax",
 			maxAge: 7 * 24 * 60 * 60 * 1000,
 		});
 
 		response.cookie("refresh", tokens.refresh, {
 			httpOnly: true,
-			secure: process.env.NODE_ENV === "production",
+			secure: this.app.isProduction,
 			sameSite: "lax",
 			maxAge: 7 * 24 * 60 * 60 * 1000,
 		});
@@ -133,14 +139,14 @@ export class AuthService {
 
 		response.cookie("access", tokens.access, {
 			httpOnly: true,
-			secure: process.env.NODE_ENV === "production",
+			secure: this.app.isProduction,
 			sameSite: "lax",
 			maxAge: 7 * 24 * 60 * 60 * 1000,
 		});
 
 		response.cookie("refresh", tokens.refresh, {
 			httpOnly: true,
-			secure: process.env.NODE_ENV === "production",
+			secure: this.app.isProduction,
 			sameSite: "lax",
 			maxAge: 7 * 24 * 60 * 60 * 1000,
 		});
@@ -251,14 +257,14 @@ export class AuthService {
 
 		response.cookie("access", tokens.access, {
 			httpOnly: true,
-			secure: process.env.NODE_ENV === "production",
+			secure: this.app.isProduction,
 			sameSite: "lax",
 			maxAge: 7 * 24 * 60 * 60 * 1000,
 		});
 
 		response.cookie("refresh", tokens.refresh, {
 			httpOnly: true,
-			secure: process.env.NODE_ENV === "production",
+			secure: this.app.isProduction,
 			sameSite: "lax",
 			maxAge: 7 * 24 * 60 * 60 * 1000,
 		});
@@ -267,9 +273,9 @@ export class AuthService {
 	}
 
 	async verifyTurnstileToken(token: string): Promise<boolean> {
-		const secretKey = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY;
+		const secretKey = this.auth.turnstileSecretKey;
 		if (!secretKey) {
-			if (process.env.NODE_ENV === "production") {
+			if (this.app.isProduction) {
 				console.error("Cloudflare Turnstile secret key is not set");
 				return false;
 			}
@@ -333,12 +339,7 @@ export class AuthService {
 			RESET_TOKEN_TTL_SECONDS,
 		);
 
-		const appUrl =
-			(process.env.VITE_APP_URL ?? "").replace(
-				/\$\{([^}]+)\}|\$([A-Z0-9_]+)/g,
-				(_, b, c) => process.env[b ?? c] ?? "",
-			) || `http://localhost:${process.env.APP_PORT ?? "3000"}`;
-		const resetUrl = `${appUrl}/auth/set-password?token=${token}`;
+		const resetUrl = `${this.app.appUrl}/auth/set-password?token=${token}`;
 
 		try {
 			await this.email.sendPasswordReset(dto.email, resetUrl);

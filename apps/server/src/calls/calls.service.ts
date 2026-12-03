@@ -2,22 +2,23 @@ import {
 	BadRequestException,
 	ConflictException,
 	ForbiddenException,
+	Inject,
 	Injectable,
 	Logger,
 	NotFoundException,
 	UnauthorizedException,
 } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import {
 	type CallEndReason,
 	type CallPeerInfo,
-	DEFAULT_CALL_MAX_PARTICIPANTS,
-	DEFAULT_CALL_RING_TIMEOUT_SECONDS,
 	type PeerId,
 	parsePeerId,
 	peerIdForUser,
 	peerIdForVisitor,
 } from "@package/call-signaling";
+import { callsConfig } from "../config";
 import type { Call, Conversation } from "../generated/prisma/client";
 import { MessageService } from "../message/message.service";
 import { PushNotifierService } from "../notifications/push-notifier.service";
@@ -94,20 +95,16 @@ export class CallsService {
 		private readonly messageService: MessageService,
 		private readonly widgetEvents: WidgetEventsPublisher,
 		private readonly pushNotifier: PushNotifierService,
+		@Inject(callsConfig.KEY)
+		private readonly calls: ConfigType<typeof callsConfig>,
 	) {}
 
 	get maxParticipants(): number {
-		const raw = Number(process.env.CALL_MAX_PARTICIPANTS);
-		return Number.isInteger(raw) && raw >= 2
-			? raw
-			: DEFAULT_CALL_MAX_PARTICIPANTS;
+		return this.calls.maxParticipants;
 	}
 
 	get ringTimeoutSeconds(): number {
-		const raw = Number(process.env.CALL_RING_TIMEOUT_SECONDS);
-		return Number.isInteger(raw) && raw > 0
-			? raw
-			: DEFAULT_CALL_RING_TIMEOUT_SECONDS;
+		return this.calls.ringTimeoutSeconds;
 	}
 
 	// ─── Peer identity ──────────────────────────────────────────

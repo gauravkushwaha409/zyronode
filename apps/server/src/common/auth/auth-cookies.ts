@@ -12,10 +12,10 @@ export const AUTH_COOKIES = {
 	ADMIN_REFRESH: "admin_refresh",
 } as const;
 
-export function authCookieOptions(maxAge: number) {
+export function authCookieOptions(maxAge: number, secure: boolean) {
 	return {
 		httpOnly: true,
-		secure: process.env.NODE_ENV === "production",
+		secure,
 		sameSite: "lax" as const,
 		maxAge,
 	};
@@ -24,8 +24,9 @@ export function authCookieOptions(maxAge: number) {
 export function setAdminAuthCookies(
 	response: Response,
 	tokens: { access: string; refresh: string },
+	secure: boolean,
 ) {
-	const options = authCookieOptions(24 * 60 * 60 * 1000);
+	const options = authCookieOptions(24 * 60 * 60 * 1000, secure);
 	response.cookie(AUTH_COOKIES.ADMIN_ACCESS, tokens.access, options);
 	response.cookie(AUTH_COOKIES.ADMIN_REFRESH, tokens.refresh, options);
 }

@@ -1,8 +1,11 @@
 import {
 	BadRequestException,
+	Inject,
 	Injectable,
 	NotFoundException,
 } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
+import { aiConfig } from "../config";
 import { PrismaService } from "../prisma/prisma.service";
 import { buildRewriteMessages, buildSuggestReplyMessages } from "./ai.prompts";
 import type { AiAction } from "./ai.types";
@@ -33,6 +36,7 @@ export class AiService {
 	constructor(
 		private readonly prisma: PrismaService,
 		private readonly client: OpenRouterClient,
+		@Inject(aiConfig.KEY) private readonly ai: ConfigType<typeof aiConfig>,
 	) {}
 
 	async rewrite(text: string, action: AiAction) {
@@ -53,10 +57,7 @@ export class AiService {
 			throw new NotFoundException("Conversation not found");
 		}
 
-		const take = Math.min(
-			Math.max(Number(process.env.AI_MAX_HISTORY_MESSAGES) || 6, 1),
-			20,
-		);
+		const take = this.ai.maxHistoryMessages;
 		const rows = await this.prisma.message.findMany({
 			where: {
 				conversationId,

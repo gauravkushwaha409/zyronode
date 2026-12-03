@@ -1,5 +1,7 @@
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
-import { Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
+import { awsConfig } from "../config";
 import {
 	buildOtpEmail,
 	buildPasswordResetEmail,
@@ -17,12 +19,10 @@ export class EmailService {
 	private readonly fromEmail: string | undefined;
 	private readonly fromName: string | undefined;
 
-	constructor() {
-		this.client = new SESv2Client({
-			region: process.env.AWS_REGION || "us-east-1",
-		});
-		this.fromEmail = process.env.SES_FROM_EMAIL;
-		this.fromName = process.env.SES_FROM_NAME;
+	constructor(@Inject(awsConfig.KEY) aws: ConfigType<typeof awsConfig>) {
+		this.client = new SESv2Client({ region: aws.region });
+		this.fromEmail = aws.ses.fromEmail;
+		this.fromName = aws.ses.fromName;
 
 		if (!this.fromEmail) {
 			this.logger.warn("SES_FROM_EMAIL is not set; email sending will fail");

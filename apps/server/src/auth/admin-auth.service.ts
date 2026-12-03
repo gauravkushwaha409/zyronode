@@ -1,14 +1,17 @@
 import {
 	ForbiddenException,
+	Inject,
 	Injectable,
 	UnauthorizedException,
 } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import * as bcryptjs from "bcryptjs";
 import type { Response } from "express";
 import {
 	clearAdminAuthCookies,
 	setAdminAuthCookies,
 } from "../common/auth/auth-cookies";
+import { appConfig } from "../config";
 import { PrismaService } from "../prisma/prisma.service";
 import { AdminLoginDto } from "./dto/admin-login.dto";
 import { AuthJwtService } from "./jwt.service";
@@ -19,7 +22,9 @@ const ADMIN_USER_SELECT = {
 	firstName: true,
 	lastName: true,
 	profile: true,
-	platformRole: { select: { id: true, name: true, isSystem: true, scope: true } },
+	platformRole: {
+		select: { id: true, name: true, isSystem: true, scope: true },
+	},
 } as const;
 
 @Injectable()
@@ -27,6 +32,7 @@ export class AdminAuthService {
 	constructor(
 		private prisma: PrismaService,
 		private authJwtService: AuthJwtService,
+		@Inject(appConfig.KEY) private readonly app: ConfigType<typeof appConfig>,
 	) {}
 
 	async login(dto: AdminLoginDto, response: Response) {
@@ -48,10 +54,7 @@ export class AdminAuthService {
 			});
 		}
 
-		const isPasswordValid = await bcryptjs.compare(
-			dto.password,
-			user.password,
-		);
+		const isPasswordValid = await bcryptjs.compare(dto.password, user.password);
 		if (!isPasswordValid) {
 			throw new UnauthorizedException({
 				error: "Invalid credentials",
@@ -62,7 +65,7 @@ export class AdminAuthService {
 		const tokens = await this.authJwtService.generateAdminTokens({
 			id: user.id,
 		});
-		setAdminAuthCookies(response, tokens);
+		setAdminAuthCookies(response, tokens, this.app.isProduction);
 
 		return {
 			message: "Admin logged in successfully",

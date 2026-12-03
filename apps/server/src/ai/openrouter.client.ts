@@ -1,46 +1,42 @@
 import {
 	BadGatewayException,
+	Inject,
 	Injectable,
 	Logger,
 	ServiceUnavailableException,
 } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import { OpenRouter } from "@openrouter/sdk";
+import { aiConfig } from "../config";
 import type {
 	OpenRouterMessage,
 	OpenRouterResult,
 	OpenRouterUsage,
 } from "./ai.types";
 
-// `openrouter/free` routes to whichever free model is available right now.
-// Override with OPENROUTER_MODEL to pin a specific `:free` model.
-const DEFAULT_MODEL = "openrouter/free";
-
 @Injectable()
 export class OpenRouterClient {
 	private readonly logger = new Logger(OpenRouterClient.name);
+
+	constructor(
+		@Inject(aiConfig.KEY) private readonly ai: ConfigType<typeof aiConfig>,
+	) {}
 
 	async chat(
 		messages: OpenRouterMessage[],
 		options?: { maxTokens?: number; temperature?: number },
 	): Promise<OpenRouterResult> {
-		if (process.env.AI_ENABLED === "false") {
+		if (!this.ai.enabled) {
 			throw new ServiceUnavailableException("AI features are disabled");
 		}
 
-		const apiKey = process.env.OPENROUTER_API_KEY;
+		const { apiKey, model, fallbackModels, siteUrl, appName, baseUrl } =
+			this.ai.openRouter;
 		if (!apiKey) {
 			throw new ServiceUnavailableException("AI is not configured");
 		}
 
-		const model = process.env.OPENROUTER_MODEL ?? DEFAULT_MODEL;
-		const maxTokens =
-			options?.maxTokens ?? (Number(process.env.AI_MAX_OUTPUT_TOKENS) || 800);
-		const timeoutMs = Number(process.env.AI_TIMEOUT_MS) || 30_000;
-
-		const fallbackModels = (process.env.OPENROUTER_FALLBACK_MODELS ?? "")
-			.split(",")
-			.map((value) => value.trim())
-			.filter(Boolean);
+		const maxTokens = options?.maxTokens ?? this.ai.maxOutputTokens;
 
 		const instructions = messages
 			.filter((message) => message.role === "system")
@@ -52,10 +48,10 @@ export class OpenRouterClient {
 
 		const client = new OpenRouter({
 			apiKey,
-			httpReferer: process.env.OPENROUTER_SITE_URL || undefined,
-			appTitle: process.env.OPENROUTER_APP_NAME || undefined,
-			serverURL: process.env.OPENROUTER_BASE_URL || undefined,
-			timeoutMs,
+			httpReferer: siteUrl,
+			appTitle: appName,
+			serverURL: baseUrl,
+			timeoutMs: this.ai.timeoutMs,
 		});
 
 		for (let attempt = 0; attempt < 2; attempt += 1) {

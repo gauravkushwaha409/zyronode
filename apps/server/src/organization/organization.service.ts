@@ -1,9 +1,12 @@
 import {
 	ForbiddenException,
+	Inject,
 	Injectable,
 	NotFoundException,
 } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import type { Response } from "express";
+import { appConfig } from "../config";
 import { PrismaService } from "../prisma/prisma.service";
 import { RedisKey } from "../redis/redis.keys";
 import { RedisService } from "../redis/redis.service";
@@ -20,6 +23,7 @@ export class OrganizationService {
 	constructor(
 		private prisma: PrismaService,
 		private redis: RedisService,
+		@Inject(appConfig.KEY) private readonly app: ConfigType<typeof appConfig>,
 	) {}
 
 	async create(createOrganizationDto: CreateOrganizationDto, userId: string) {
@@ -91,7 +95,7 @@ export class OrganizationService {
 
 		response.cookie(CURRENT_ORG_COOKIE, organizationId, {
 			httpOnly: true,
-			secure: process.env.NODE_ENV === "production",
+			secure: this.app.isProduction,
 			sameSite: "lax",
 			maxAge: COOKIE_MAX_AGE_MS,
 		});
