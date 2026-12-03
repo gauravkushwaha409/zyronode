@@ -14,19 +14,19 @@
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
-    "@types/node": "^22.15.3",
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
-    "react": "19.2.6",
-    "react-dom": "19.2.6",
-    "typescript": "6.0.3",
-    "zod": "3.25.3",
-    "tailwindcss": "^4.1.18"
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "zod": "catalog:",
+    "tailwindcss": "catalog:"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
     "@package/icons": "workspace:*",
     "@package/ui": "workspace:*",
-    "react-hook-form": "^7.75.0"
+    "react-hook-form": "catalog:"
   }
 }

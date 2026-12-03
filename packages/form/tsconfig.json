@@ -9,12 +9,6 @@
       "@package/ui": ["../ui/src/index.ts"]
     }
   },
-  "include": [
-    "src",
-    "../ui/src"
-  ],
-  "exclude": ["node_modules", "dist"],
-   "references": [
-    { "path": "../ui" }
-  ]
+  "include": ["src", "../ui/src"],
+  "exclude": ["node_modules", "dist"]
 }

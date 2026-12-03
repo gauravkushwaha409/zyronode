@@ -46,9 +46,9 @@
     "resource": "pnpm --filter server exec nest generate resource"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.4.16",
-    "turbo": "^2.9.14",
-    "typescript": "6.0.3"
+    "@biomejs/biome": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:"
   },
   "packageManager": "pnpm@12.4.2",
   "engines": {

@@ -3,9 +3,11 @@
 	"compilerOptions": {
 		"composite": true,
 		"declaration": true,
-		"jsx": "react-jsx"
+		"jsx": "react-jsx",
+		"paths": {
+			"@package/icons": ["../icons/src/index.ts"]
+		}
 	},
-	"include": ["src"],
-	"exclude": ["node_modules", "dist"],
-	"references": [{ "path": "../icons" }]
+	"include": ["src", "../icons/src"],
+	"exclude": ["node_modules", "dist"]
 }
