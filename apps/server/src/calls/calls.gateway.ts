@@ -187,7 +187,7 @@ export class CallsGateway implements OnGatewayConnection, OnGatewayDisconnect {
 	/**
 	 * Grace period: a peer whose sockets are all gone for ~20s is treated as
 	 * left (their client normally re-joins on reconnect before this fires).
-	 * fetchSockets works across instances via the Redis adapter.
+	 * fetchSockets only sees sockets on this instance (no Redis adapter).
 	 */
 	private scheduleGoneCheck(peerId: string): void {
 		this.clearGoneTimer(peerId);
