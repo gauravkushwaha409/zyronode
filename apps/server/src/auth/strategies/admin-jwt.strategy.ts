@@ -1,8 +1,10 @@
-import { Injectable, UnauthorizedException } from "@nestjs/common";
+import { Inject, Injectable, UnauthorizedException } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import { PassportStrategy } from "@nestjs/passport";
 import type { Request } from "express";
 import { ExtractJwt, Strategy } from "passport-jwt";
 import { AUTH_COOKIES } from "../../common/auth/auth-cookies";
+import { authConfig } from "../../config";
 
 /**
  * Admin-only JWT strategy. It reads the dedicated `admin_access` cookie (or
@@ -10,13 +12,13 @@ import { AUTH_COOKIES } from "../../common/auth/auth-cookies";
  */
 @Injectable()
 export class AdminJwtStrategy extends PassportStrategy(Strategy, "admin-jwt") {
-	constructor() {
+	constructor(@Inject(authConfig.KEY) auth: ConfigType<typeof authConfig>) {
 		super({
 			jwtFromRequest: ExtractJwt.fromExtractors([
 				ExtractJwt.fromAuthHeaderAsBearerToken(),
 				(req: Request) => req?.cookies?.[AUTH_COOKIES.ADMIN_ACCESS],
 			]),
-			secretOrKey: process.env.JWT_SECRET ?? "sec",
+			secretOrKey: auth.jwtSecret,
 			algorithms: ["HS256"],
 		});
 	}

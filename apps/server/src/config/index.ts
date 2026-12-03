@@ -1,0 +1,32 @@
+import { aiConfig } from "./ai.config";
+import { appConfig } from "./app.config";
+import { authConfig } from "./auth.config";
+import { awsConfig } from "./aws.config";
+import { callsConfig } from "./calls.config";
+import { databaseConfig } from "./database.config";
+import { firebaseConfig } from "./firebase.config";
+import { redisConfig } from "./redis.config";
+
+export { validateEnv } from "./env.validation";
+export {
+	aiConfig,
+	appConfig,
+	authConfig,
+	awsConfig,
+	callsConfig,
+	databaseConfig,
+	firebaseConfig,
+	redisConfig,
+};
+
+/** Every namespace, registered once by ConfigModule.forRoot in AppModule. */
+export const configNamespaces = [
+	aiConfig,
+	appConfig,
+	authConfig,
+	awsConfig,
+	callsConfig,
+	databaseConfig,
+	firebaseConfig,
+	redisConfig,
+];

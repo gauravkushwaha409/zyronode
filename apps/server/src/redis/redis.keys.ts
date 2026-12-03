@@ -21,8 +21,3 @@ export const RedisKey = {
 	conversationDetail: (organizationId: string, conversationId: string) =>
 		`conversation:detail:${organizationId}:${conversationId}` as const,
 } as const;
-
-export const RedisChannel = {
-	/** SSE fan-out across server instances (see SseService). */
-	sseBroadcast: "sse:broadcast",
-} as const;

@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { ConfigModule } from "@nestjs/config";
 import { createObserveModule } from "@nestjs/observe";
 import { AdminModule } from "./admin/admin.module";
 import { AiModule } from "./ai/ai.module";
@@ -6,6 +7,8 @@ import { AppController } from "./app.controller";
 import { AppService } from "./app.service";
 import { AuthModule } from "./auth/auth.module";
 import { CallsModule } from "./calls/calls.module";
+import { configNamespaces, validateEnv } from "./config";
+import { normalizeSecret } from "./config/env.util";
 import { InboxModule } from "./inbox/inbox.module";
 import { MessageModule } from "./message/message.module";
 import { NotificationsModule } from "./notifications/notifications.module";
@@ -23,14 +26,19 @@ import { WebsocketModule } from "./websocket/websocket.module";
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
-// docker compose interpolates $VAR in env_file, so .env stores $$ to mean literal $. Normalize for both `pnpm dev` (dotenv) and docker.
-const normalizeObserveValue = (v?: string) => v?.replace(/\$\$/g, "$");
-const observeAppKey = normalizeObserveValue(process.env.OBSERVE_APP_KEY);
-const observeAppSecret = normalizeObserveValue(process.env.OBSERVE_APP_SECRET);
+// Read at import time (before DI exists): the module list depends on it.
+const observeAppKey = normalizeSecret(process.env.OBSERVE_APP_KEY);
+const observeAppSecret = normalizeSecret(process.env.OBSERVE_APP_SECRET);
 
 const hasObserveCreds = !!observeAppKey && !!observeAppSecret;
 @Module({
 	imports: [
+		ConfigModule.forRoot({
+			isGlobal: true,
+			ignoreEnvFile: true,
+			validate: validateEnv,
+			load: configNamespaces,
+		}),
 		WebsocketModule,
 		PrismaModule,
 		RedisModule,

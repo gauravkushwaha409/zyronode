@@ -1,5 +1,7 @@
 import { Global, Module } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import Redis from "ioredis";
+import { redisConfig } from "../config";
 import { RedisService } from "./redis.service";
 
 @Global()
@@ -7,15 +9,12 @@ import { RedisService } from "./redis.service";
 	providers: [
 		{
 			provide: RedisService,
-			useFactory: () => {
-				console.log(
-					"[Redis] Initializing Redis client...",
-					process.env.REDIS_HOST,
-					process.env.REDIS_PORT,
-				);
+			inject: [redisConfig.KEY],
+			useFactory: (redis: ConfigType<typeof redisConfig>) => {
+				console.log("[Redis] Initializing Redis client...", redis.host, redis.port);
 				const client = new Redis({
-					host: process.env.REDIS_HOST || "localhost",
-					port: Number(process.env.REDIS_PORT) || 6379,
+					host: redis.host,
+					port: redis.port,
 					maxRetriesPerRequest: 3,
 					retryStrategy(times) {
 						if (times > 10) return null;

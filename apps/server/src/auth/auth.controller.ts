@@ -4,11 +4,13 @@ import {
 	Get,
 	HttpCode,
 	HttpStatus,
+	Inject,
 	Post,
 	Req,
 	Res,
 	UseGuards,
 } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import { AuthGuard } from "@nestjs/passport";
 import {
 	ApiBearerAuth,
@@ -21,6 +23,7 @@ import { CurrentUser } from "../common/decorator/current-user.decorator";
 import { EmailVerifiedGuard } from "../common/gaurds/email-verified.guard";
 import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
 import { OnboardingGuard } from "../common/gaurds/onboarding.guard";
+import { appConfig } from "../config";
 import { AuthService } from "./auth.service";
 import { ForgotPasswordDto } from "./dto/forgot-password.dto";
 import { LoginDto } from "./dto/login.dto";
@@ -32,7 +35,10 @@ import { VerifyEmailDto } from "./dto/verify-email.dto";
 @ApiTags("Auth")
 @Controller("auth")
 export class AuthController {
-	constructor(private authService: AuthService) {}
+	constructor(
+		private authService: AuthService,
+		@Inject(appConfig.KEY) private readonly app: ConfigType<typeof appConfig>,
+	) {}
 
 	@Post("sign-up")
 	@ApiOperation({ summary: "Register a new user account" })
@@ -142,7 +148,7 @@ export class AuthController {
 		@Res({ passthrough: true }) response: Response,
 	) {
 		const user = await this.authService.googleLogin(req.user as any, response);
-		const appUrl = (process.env.VITE_APP_URL ?? "").replace(/\$\{([^}]+)\}|\$([A-Z0-9_]+)/g, (_, b, c) => process.env[b ?? c] ?? "") || `http://localhost:${process.env.APP_PORT ?? "3000"}`;
+		const { appUrl } = this.app;
 		const redirectUrl = user?.lastOrgId
 			? `${appUrl}/${user.lastOrgId}/dashboard`
 			: `${appUrl}/select-organization`;

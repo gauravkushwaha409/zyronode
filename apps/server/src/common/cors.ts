@@ -1,5 +1,9 @@
+import { expandEnv, parseList } from "../config/env.util";
+
 /**
- * Shared Socket.io CORS origins for every gateway. Ports come from the
+ * Shared Socket.io CORS origins for every gateway. Evaluated inside
+ * @WebSocketGateway() decorators at import time, before DI exists, so it reads
+ * process.env directly. Ports come from the
  * environment (see .env.example); keep this as the single copy so the
  * namespaces cannot drift apart.
  */
@@ -10,20 +14,14 @@ export function getCorsOrigins(): string[] {
 		`http://localhost:${appPort}`,
 		`http://localhost:${chatWidgetPort}`,
 	]);
-	const viteAppUrl = process.env.VITE_APP_URL?.replace(
-		/\$\{([^}]+)\}|\$([A-Z0-9_]+)/g,
-		(_, b, c) => process.env[b ?? c] ?? "",
-	);
+	const viteAppUrl = expandEnv(process.env.VITE_APP_URL);
 	if (viteAppUrl) {
 		try {
 			origins.add(new URL(viteAppUrl).origin);
 		} catch {}
 	}
-	if (process.env.CORS_ORIGINS) {
-		for (const o of process.env.CORS_ORIGINS.split(",")) {
-			const t = o.trim();
-			if (t) origins.add(t);
-		}
+	for (const origin of parseList(process.env.CORS_ORIGINS)) {
+		origins.add(origin);
 	}
 	return [...origins];
 }

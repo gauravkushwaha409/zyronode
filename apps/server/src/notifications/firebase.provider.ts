@@ -1,28 +1,20 @@
 import { Logger, type Provider } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import { type App, cert, getApps, initializeApp } from "firebase-admin/app";
+import { firebaseConfig } from "../config";
 
 export const FIREBASE_APP = Symbol("FIREBASE_APP");
 
 const FIREBASE_APP_NAME = "zyronode-fcm";
 
-/**
- * Docker compose interpolates `$VAR` in env_file, so .env stores `$$` to mean
- * a literal `$`. Private keys are multi-line and usually written with `\n`
- * escapes, so normalize both before handing the credential to Firebase.
- */
-function normalizeSecret(value: string | undefined): string | undefined {
-	return value?.replace(/\$\$/g, "$").replace(/\\n/g, "\n");
-}
-
 export const firebaseAppProvider: Provider = {
 	provide: FIREBASE_APP,
-	useFactory: (): App | null => {
+	inject: [firebaseConfig.KEY],
+	useFactory: (firebase: ConfigType<typeof firebaseConfig>): App | null => {
 		const logger = new Logger("Firebase");
-		const projectId = process.env.FIREBASE_PROJECT_ID;
-		const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-		const privateKey = normalizeSecret(process.env.FIREBASE_PRIVATE_KEY);
+		const { enabled, projectId, clientEmail, privateKey } = firebase;
 
-		if (process.env.FCM_ENABLED === "false") {
+		if (!enabled) {
 			logger.log("FCM disabled via FCM_ENABLED=false");
 			return null;
 		}

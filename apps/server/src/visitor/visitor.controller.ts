@@ -2,6 +2,7 @@ import {
 	Body,
 	Controller,
 	Get,
+	Inject,
 	Param,
 	Patch,
 	Post,
@@ -10,6 +11,7 @@ import {
 	Res,
 	UseGuards,
 } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import {
 	ApiBearerAuth,
 	ApiOperation,
@@ -20,6 +22,7 @@ import {
 import type { Request, Response } from "express";
 import { CurrentUser } from "../common/decorator/current-user.decorator";
 import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
+import { appConfig } from "../config";
 import { ListVisitorsDto } from "./dto/list-visitors.dto";
 import { StartVisitorSessionDto } from "./dto/start-visitor-session.dto";
 import { CreateVisitorNoteDto } from "./dto/update-visitor.dto";
@@ -36,7 +39,10 @@ const VISITOR_SESSION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 @ApiTags("Visitor")
 @Controller("organizations/:organizationId/visitors")
 export class VisitorController {
-	constructor(private readonly visitorService: VisitorService) {}
+	constructor(
+		private readonly visitorService: VisitorService,
+		@Inject(appConfig.KEY) private readonly app: ConfigType<typeof appConfig>,
+	) {}
 
 	/**
 	 * Public - called by the widget from an unauthenticated browser. Starts a
@@ -71,8 +77,8 @@ export class VisitorController {
 				res.cookie(VISITOR_SESSION_COOKIE, sessionId, {
 					httpOnly: true,
 					// cross-site widget embeds need None+Secure; dev is same-site
-					sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-					secure: process.env.NODE_ENV === "production",
+					sameSite: this.app.isProduction ? "none" : "lax",
+					secure: this.app.isProduction,
 					path: "/",
 					maxAge: VISITOR_SESSION_MAX_AGE_MS,
 				});

@@ -17,7 +17,7 @@ A multi-tenant, real-time customer-support chat platform. A visitor opens an emb
 - **Monorepo:** pnpm workspaces + Turborepo
 - **Frontend:** React 19, Vite 8, TanStack Router, TanStack Query, Zustand
 - **Backend:** NestJS 11 (CommonJS), Prisma, PostgreSQL, Redis
-- **Real-time:** socket.io, Server-Sent Events, Redis pub/sub
+- **Real-time:** socket.io, Server-Sent Events
 - **Tooling:** Biome (lint + format), TypeScript
 
 ## Monorepo Layout

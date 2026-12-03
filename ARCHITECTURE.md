@@ -31,7 +31,7 @@ There are **two parallel transports**, both scoped by string keys:
 | Join point (agent, visitors) | `useChannel("agent:join", { organizationId })` | GET `/api/v1/sse/agent/visitor?organizationId=...` |
 | Join point (visitor) | `useChannel("conversation:join", { conversationId })` | GET `/api/v1/sse/visitor/conversation/:conversationId` |
 | Membership verified? | ❌ trusts client-sent org id | ✅ checks `organizationMember` table |
-| Horizontal scaling | instance-local (no Redis adapter) | Redis pub/sub fanout |
+| Horizontal scaling | instance-local (no Redis adapter) | instance-local (in-memory fanout) |
 
 ### Lifecycle of an org-scoped event (e.g. new message)
 
@@ -105,7 +105,7 @@ There are **two parallel transports**, both scoped by string keys:
 ## Gotchas / Known Gaps
 
 1. **WS `agent:join` does not verify org membership** — any authenticated agent can join any org room. SSE path does check. Fix would mirror `sse.controller.ts:41-48` in the gateway.
-2. **No Redis adapter for socket.io** — `EventBridge.emitToOrg` only reaches clients on the same server instance; SSE scales across instances via Redis. Add `@socket.io/redis-adapter` if running multiple replicas.
+2. **Single instance only** — socket.io has no Redis adapter and SSE fans out in memory, so `EventBridge.emitToOrg` and `SseService.publish` only reach clients on the same server instance. Before running multiple replicas, add `@socket.io/redis-adapter` and Redis pub/sub fanout for SSE.
 3. **Leave events ignored** — `useChannel` cleanup emits `{ action: "leave" }` but no handler exists server-side; sockets stay in rooms until disconnect (harmless today, memory leak-ish at scale).
 4. **Widget WS auth mismatch** — widget sends `auth={{ conversationId }}` but gateway only reads `.token`, so widgets always connect as VISITOR (works because visitors use `conversation:join`, but the field is dead weight).
 5. **Cache patches can drift from server truth** — list caches patched from events won't reflect server-side side effects not in the payload (e.g. a visitor message reopening a CLOSED conversation — status stays stale until next refetch). Also `unreadCount` skip-when-open is inferred from detail-cache presence, which lingers ~5 min after closing (react-query default gcTime).
