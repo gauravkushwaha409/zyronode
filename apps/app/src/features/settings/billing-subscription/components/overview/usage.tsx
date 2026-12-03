@@ -3,7 +3,6 @@ import { Button, Progress, Skeleton, Typography } from "@package/ui";
 import { cn } from "@package/ui/lib/utils";
 import { STORAGE_USAGE_KEY } from "../../helpers/storage-usage";
 import {
-	AI_ACTIONS_SLOT,
 	USAGE_CARD_ROWS,
 	type UsageBand,
 	usageBand,
@@ -14,7 +13,6 @@ import { useBillingNavigation } from "../../hooks/custom/use-billing-navigation"
 import { useCurrentSubscription } from "../../hooks/query/use-current-subscription.query";
 import { useUsage } from "../../hooks/query/use-usage.query";
 import type { UsageRow } from "../../types/usage.types";
-import { AiActionsMeter } from "./ai-actions-meter";
 import { StorageUsageRow } from "./storage-usage-row";
 import { UpcomingInvoicePanel } from "./upcoming-invoice-panel";
 
@@ -106,14 +104,11 @@ function UnavailableRows() {
 }
 
 /**
- * One row per limit in the card's order, with the AI actions meter in its
- * slot. A key the server does not send has no row.
+ * One row per limit in the card's order. A key the server does not send has
+ * no row.
  */
-function UsageRows({ rows, canView }: { rows: UsageRow[]; canView: boolean }) {
+function UsageRows({ rows }: { rows: UsageRow[] }) {
 	return USAGE_CARD_ROWS.map(({ key, label, info }) => {
-		if (key === AI_ACTIONS_SLOT) {
-			return <AiActionsMeter key={key} enabled={canView} showManageLink />;
-		}
 		const row = rows.find((r) => r.key === key);
 		if (!row) return null;
 		if (key === STORAGE_USAGE_KEY) {
@@ -186,7 +181,7 @@ export function Usage() {
 				<UnavailableRows />
 			) : (
 				<div className="flex flex-col gap-5">
-					<UsageRows rows={rows} canView={canView} />
+					<UsageRows rows={rows} />
 				</div>
 			)}
 			{access === "full" && (

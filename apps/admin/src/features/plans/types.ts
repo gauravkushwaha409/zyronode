@@ -1,6 +1,6 @@
 import type { APIError, ApiResponse } from "@package/api-client";
 
-export interface AdminPlan {
+export interface Subscription {
 	id: string;
 	name: string;
 	slug: string;
@@ -17,7 +17,7 @@ export interface AdminPlan {
 	updatedAt: string;
 }
 
-export interface PlanPayload {
+export interface SubscriptionPayload {
 	name: string;
 	slug: string;
 	description?: string;
@@ -31,6 +31,6 @@ export interface PlanPayload {
 	isActive?: boolean;
 }
 
-export type PlansResponse = ApiResponse<{ items: AdminPlan[] }>;
-export type PlanResponse = ApiResponse<AdminPlan>;
-export type PlansError = APIError;
+export type SubscriptionsResponse = ApiResponse<{ items: Subscription[] }>;
+export type SubscriptionResponse = ApiResponse<Subscription>;
+export type SubscriptionsError = APIError;

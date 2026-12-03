@@ -30,16 +30,6 @@ export const ENDPOINTS = {
 		// land (swap the constructors back to apiClient then).
 		PLANS: "/billing/plans",
 		WORKSPACE_PLANS: "/billing/subscriptions/plans",
-		WHITE_LABELING: {
-			ROOT: "/billing/white-labeling",
-			BRANDING: "/billing/white-labeling/branding",
-			LOGO: "/billing/white-labeling/logo",
-			SENDER: "/billing/white-labeling/sender",
-			SENDER_CHECK: "/billing/white-labeling/sender/check",
-			WEB_ADDRESS: "/billing/white-labeling/web-address",
-			WEB_ADDRESS_CHECK: "/billing/white-labeling/web-address/check",
-			REQUEST_KEEP: "/billing/white-labeling/request-keep",
-		},
 		ACCESS: {
 			CONTACTS: "/billing/access/contacts",
 			VIEWED: "/billing/access/viewed",
@@ -95,12 +85,6 @@ export const ENDPOINTS = {
 			REMOVE: (paymentMethodUuid: string) =>
 				`/billing/payment-methods/${paymentMethodUuid}`,
 		},
-		COUPON: {
-			CHECK: "/billing/subscription-coupon/check",
-			/** GET active coupon, POST apply, DELETE remove. */
-			ACTIVE: "/billing/subscription-coupon",
-			PREVIEW: "/billing/subscription-coupon/preview",
-		},
 		CHECKOUT_SESSION: "/payment-integration/checkout-sessions",
 		CHECKOUT: {
 			PREVIEW: "/payment-integration/checkout/preview",
@@ -112,24 +96,7 @@ export const ENDPOINTS = {
 			CANCEL_ATTEMPT: (attemptUuid: string) =>
 				`/payment-integration/checkout/attempts/${attemptUuid}/cancel`,
 		},
-		BILLING_DETAILS: "/payment-integration/billing-details",
 		BILLING_PORTAL_SESSION: "/payment-integration/billing-portal-sessions",
-	},
-	AI_TOKENS: {
-		BALANCE: "/ai-tokens/balance",
-		USAGE_BY_FEATURE: "/ai-tokens/usage-by-feature",
-		PACKS: "/billing/ai-tokens/packs",
-		LOTS: "/billing/ai-tokens/lots",
-		PACK_QUOTE: (packUuid: string) =>
-			`/billing/ai-tokens/packs/${packUuid}/quote`,
-		PURCHASES: "/billing/ai-tokens/purchases",
-		CHECKOUT: (checkoutGroupId: string) =>
-			`/billing/ai-tokens/checkouts/${checkoutGroupId}`,
-		PURCHASE: (purchaseUuid: string) =>
-			`/billing/ai-tokens/purchases/${purchaseUuid}`,
-		PURCHASE_REFUND: (purchaseUuid: string) =>
-			`/billing/ai-tokens/purchases/${purchaseUuid}/refund`,
-		AUTO_RECHARGE: "/billing/ai-tokens/auto-recharge",
 	},
 	ROLE: {
 		LIST: (organizationId: string) => `/organizations/${organizationId}/roles`,

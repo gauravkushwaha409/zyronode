@@ -1,10 +1,10 @@
-import { cn, Icon, Input, Label, Typography } from "@package/ui";
 import type { IconName } from "@package/icons";
+import { cn, Icon, Input, Label, Typography } from "@package/ui";
 import {
-	get,
-	useFormContext,
 	type FieldValues,
+	get,
 	type RegisterOptions,
+	useFormContext,
 } from "react-hook-form";
 
 interface FormInputProps {
@@ -23,6 +23,7 @@ interface FormInputProps {
 	labelProps?: React.ComponentProps<typeof Label>;
 	disabled?: boolean;
 	hintIconClassName?: string;
+	inputClassName?: string;
 }
 
 export function FormInput({
@@ -41,6 +42,7 @@ export function FormInput({
 	wrapperProps,
 	labelProps,
 	hintIconClassName,
+	inputClassName,
 }: FormInputProps) {
 	const {
 		register,
@@ -50,25 +52,33 @@ export function FormInput({
 	const { className: wrapperClassName, ...restWrapperProps } =
 		wrapperProps ?? {};
 
+	// Figma: 40px fields use a 12px label and hint, 44px (lg) fields use 14px.
+	const labelTypo = size === "lg" ? "typo-t3" : "typo-t5";
+	const hintIconSize = size === "lg" ? 16 : 14;
+	const HintText = size === "lg" ? Typography.T3 : Typography.T5;
+
 	return (
 		<div
-			className={cn("flex flex-col gap-1.5", wrapperClassName)}
+			className={`flex flex-col gap-1.5 ${wrapperClassName || ""}`}
 			{...restWrapperProps}
 		>
-			<div className="flex flex-row gap-1.5">
-				{label && (
-					<Label
-						htmlFor={name}
-						{...labelProps}
-						className="typo-t3 text-gray-600"
-					>
-						{label}
-					</Label>
-				)}
-				{required && <p>*</p>}
-			</div>
+			{label && (
+				<div className="flex flex-row gap-1.5">
+					{label && (
+						<Label
+							htmlFor={name}
+							className={cn(labelTypo, "text-gray-600")}
+							{...labelProps}
+						>
+							{label}
+						</Label>
+					)}
+					{required && <p>*</p>}
+				</div>
+			)}
 
 			<Input
+				className={inputClassName}
 				aria-invalid={error && true}
 				size={size}
 				placeholder={placeholder}
@@ -81,27 +91,23 @@ export function FormInput({
 			/>
 
 			{hint && !error && (
-				<div className="flex items-center gap-1.5">
+				<div className="flex gap-1.5">
 					<Icon
 						name={hintIcon}
-						size={14}
+						size={hintIconSize}
 						className={cn("text-gray-400", hintIconClassName)}
 					/>
-					<Typography.T5 className="text-gray-500">
-						{hint}
-					</Typography.T5>
+					<HintText className="text-gray-500">{hint}</HintText>
 				</div>
 			)}
 			{error && (
-				<div className="flex items-center gap-1.5">
+				<div className="flex gap-1.5">
 					<Icon
 						name="alert"
-						size={14}
+						size={hintIconSize}
 						className={cn("text-gray-400", error && "text-alert-500")}
 					/>
-					<Typography.T5 className="text-alert-500">
-						{error.message as string}
-					</Typography.T5>
+					<HintText className="text-alert-500">{error.message as string}</HintText>
 				</div>
 			)}
 		</div>

@@ -16,54 +16,16 @@ export const QUERY_KEY = {
 		PLANS: ["billing-plans"],
 		// Under PLANS, so every PLANS invalidation also refreshes it.
 		WORKSPACE_PLANS: ["billing-plans", "workspace"],
-		WHITE_LABELING: ["billing-white-labeling"],
 		ACCESS_CONTACTS: ["billing-access-contacts"],
 		CURRENT_SUBSCRIPTION: ["billing-current-subscription"],
 		USAGE: ["billing-usage"],
-		AI_TOKEN_BALANCE: ["billing-ai-token-balance"],
-		AI_TOKEN_USAGE_BY_FEATURE: ["billing-ai-token-usage-by-feature"],
-		AI_TOKEN_PACKS: ["billing-ai-token-packs"],
-		AI_TOKEN_PACK_QUOTE: (packUuid: string, quantity: number) => [
-			"billing-ai-token-pack-quote",
-			packUuid,
-			quantity,
-		],
-		AI_TOKEN_LOTS: ["billing-ai-token-lots"],
-		AI_TOKEN_LOTS_LIST: (params: Record<string, unknown>) => [
-			"billing-ai-token-lots",
-			params,
-		],
-		// Own prefix: invalidating the list never refetches a polled checkout.
-		AI_TOKEN_CHECKOUT: (checkoutGroupId: string) => [
-			"billing-ai-token-checkout",
-			checkoutGroupId,
-		],
-		AI_TOKEN_PURCHASES: {
-			LIST: (params: Record<string, unknown>) => [
-				"billing-ai-token-purchases",
-				params,
-			],
-			// Own prefix: invalidating the list never refetches a polled purchase.
-			DETAIL: (purchaseUuid: string) => [
-				"billing-ai-token-purchase",
-				purchaseUuid,
-			],
-			INVALIDATE: ["billing-ai-token-purchases"],
-		},
-		AI_TOKEN_AUTO_RECHARGE: ["billing-ai-token-auto-recharge"],
 		UPCOMING_INVOICE: ["billing-upcoming-invoice"],
 		SUBSCRIPTION_HISTORY: ["billing-subscription-history"],
-		CHECKOUT_PREVIEW: (
-			planId: number,
-			couponCode?: string,
-			addressKey?: string,
-		) => [
+		CHECKOUT_PREVIEW: (planId: number, addressKey?: string) => [
 			"billing-checkout-preview",
 			planId,
-			...(couponCode ? [couponCode] : []),
 			...(addressKey ? [{ address: addressKey }] : []),
 		],
-		BILLING_DETAILS: ["billing-details"],
 		CURRENT_CHECKOUT_ATTEMPT: ["billing-current-checkout-attempt"],
 		LATEST_CHECKOUT_RESULT: ["billing-latest-checkout-result"] as const,
 		UPGRADE_PREVIEW: (planId: number) => ["billing-upgrade-preview", planId],
@@ -83,9 +45,6 @@ export const QUERY_KEY = {
 		PAYMENT_METHOD: {
 			MAIN: ["billing-payment-method-main"],
 			LIST: ["billing-payment-method-list"],
-		},
-		COUPON: {
-			ACTIVE: ["billing-active-coupon"],
 		},
 	},
 	NOTIFICATIONS: {

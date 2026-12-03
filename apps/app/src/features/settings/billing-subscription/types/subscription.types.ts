@@ -7,10 +7,7 @@ import type { z } from "zod";
 import type { CancelSubscriptionPayload } from "../schemas/cancel-subscription.schema";
 import type { currentSubscriptionPriceSchema } from "../schemas/current-subscription.schema";
 import type { downgradeDeletionImpactSchema } from "../schemas/downgrade-deletion-impact.schema";
-import type {
-	planChangeCouponSchema,
-	planChangeResultSchema,
-} from "../schemas/plan-change.schema";
+import type { planChangeResultSchema } from "../schemas/plan-change.schema";
 import type { CheckoutErrors } from "./checkout.types";
 import type {
 	DowngradeOverLimitErrors,
@@ -18,7 +15,6 @@ import type {
 } from "./over-limit.types";
 
 export type PlanChangeResult = z.infer<typeof planChangeResultSchema>;
-export type PlanChangeCoupon = z.infer<typeof planChangeCouponSchema>;
 export type DowngradeDeletionImpact = z.infer<
 	typeof downgradeDeletionImpactSchema
 >;
@@ -126,7 +122,6 @@ export namespace UpgradePreviewQuery {
 		tax_amount: number | null;
 		/** The real amount due today, tax included. */
 		total: number;
-		coupon?: PlanChangeCoupon | null;
 	}
 	export type ServerResponseType = ServerResponse<ResponsePayload>;
 	export type AxiosResponseType = ApiResponse<ResponsePayload>;
@@ -154,7 +149,6 @@ export namespace DowngradePreviewQuery {
 	export interface ResponsePayload {
 		effective_at: string | null;
 		over_limit_features: OverLimitFeature[];
-		coupon?: PlanChangeCoupon | null;
 		/** Only for a downgrade to the Free plan. */
 		deletion_impact?: DowngradeDeletionImpact | null;
 	}
@@ -219,7 +213,6 @@ export namespace SwitchToAnnualPreviewQuery {
 export namespace SwitchToMonthlyPreviewQuery {
 	export interface ResponsePayload {
 		effective_at: string | null;
-		coupon?: PlanChangeCoupon | null;
 	}
 	export type ServerResponseType = ServerResponse<ResponsePayload>;
 	export type AxiosResponseType = ApiResponse<ResponsePayload>;

@@ -82,6 +82,8 @@ model Organization {
 // SaaS subscription catalog managed by platform administrators.
 model Plan {
   id             String         @id @default(uuid())
+  /// Stable numeric id exposed to the portal billing API.
+  serialId       Int            @unique @default(autoincrement())
   name           String
   slug           String         @unique
   description    String?

@@ -38,7 +38,6 @@ interface StatusActions {
 	onUpgrade: () => void;
 	onResume: () => void;
 	onManagePayment: () => void;
-	onManageBilling: () => void;
 	onCancelDowngrade: () => void;
 }
 
@@ -80,7 +79,7 @@ function buildStatusView(
 			title: "We couldn't charge your card",
 			description: `We couldn't process your latest payment. You have ${graceDaysRemaining} day${graceDaysRemaining === 1 ? "" : "s"} left in your grace period before the organization is suspended.`,
 			buttonText: "Manage Payment",
-			onClick: (a) => a.onManageBilling(),
+			onClick: (a) => a.onManagePayment(),
 		};
 	}
 
@@ -223,14 +222,12 @@ export function OverviewStatusHeader({
 	onUpgrade,
 	onResume,
 	onManagePayment,
-	onManageBilling,
 }: {
 	subscription: Subscription | null;
 	plan: BillingPlan | null;
 	onUpgrade: () => void;
 	onResume: () => void;
 	onManagePayment: () => void;
-	onManageBilling: () => void;
 }) {
 	// Choose Plan, Resume and Manage Payment all need Manage billing.
 	const { access } = useBillingAccess();
@@ -320,7 +317,6 @@ export function OverviewStatusHeader({
 								onUpgrade,
 								onResume,
 								onManagePayment,
-								onManageBilling,
 								onCancelDowngrade: () => cancelScheduledDowngrade.mutate(),
 							})
 						}

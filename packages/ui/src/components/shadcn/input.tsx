@@ -6,8 +6,9 @@ import { Icon } from "../icons";
 
 const inputVariants = cva(
 	[
-		"flex w-full min-w-0 items-center justify-between gap-2 rounded-[6px] border border-gray-200 bg-transparent text-gray-500",
+		"flex w-full min-w-0 items-center justify-between gap-2 rounded-[6px] border border-gray-200 bg-white-base text-gray-500",
 		"transition-[color,box-shadow]",
+		"hover:border-gray-300",
 		"focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-100 ",
 	],
 	{
@@ -25,7 +26,7 @@ const inputVariants = cva(
 
 const inputElementVariants = cva(
 	[
-		"flex-1 border-0 bg-transparent font-medium shadow-none outline-none",
+		"flex-1 min-w-0 border-0 bg-transparent font-medium shadow-none outline-none",
 		"text-gray-950 placeholder:font-normal placeholder:text-gray-500",
 		"disabled:pointer-events-none disabled:placeholder:text-gray-400",
 		"file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium data-[disabled=true]:text-gray-400",

@@ -2,6 +2,7 @@ import { Icon } from "@package/ui";
 import { cva, type VariantProps } from "class-variance-authority";
 import type React from "react";
 import { cn } from "#lib/utils";
+import { Label } from "../base-ui/label";
 
 const textareaVariants = cva(
 	[
@@ -44,40 +45,51 @@ const textareaElementVariants = cva(
 export interface TextareaProps
 	extends Omit<React.ComponentProps<"textarea">, "size">,
 		VariantProps<typeof textareaVariants> {
+	label?: React.ReactNode;
 	leftIcon?: React.ReactNode;
 }
 
-function Textarea({ className, size, leftIcon, ...props }: TextareaProps) {
+function Textarea({
+	label,
+	className,
+	size,
+	leftIcon,
+	...props
+}: TextareaProps) {
 	const isDisabled = props.disabled;
 	const isInvalid =
 		props["aria-invalid"] === true || props["aria-invalid"] === "true";
 
 	return (
-		<div
-			data-disabled={isDisabled ? "true" : undefined}
-			data-invalid={isInvalid ? "true" : undefined}
-			className={cn(
-				textareaVariants({ size }),
-				"data-[disabled=true]:pointer-events-none data-[disabled=true]:border-gray-200 data-[disabled=true]:bg-gray-50 data-[disabled=true]:text-gray-400",
-				"data-[invalid=true]:border-alert-500 focus-within:data-[invalid=true]:ring-2 data-[invalid=true]:focus-within:ring-alert-100",
-				className,
-			)}
-		>
-			{leftIcon && (
-				<div className="mt-0.5 shrink-0">
-					{typeof leftIcon === "string" ? (
-						<Icon name={leftIcon as any} size={16} />
-					) : (
-						leftIcon
-					)}
-				</div>
-			)}
+		<div className="flex flex-col gap-1">
+			{label && <Label className="typo-t3 text-gray-600">{label}</Label>}
 
-			<textarea
-				data-slot="textarea"
-				className={cn(textareaElementVariants({ size }))}
-				{...props}
-			/>
+			<div
+				data-disabled={isDisabled ? "true" : undefined}
+				data-invalid={isInvalid ? "true" : undefined}
+				className={cn(
+					textareaVariants({ size }),
+					"data-[disabled=true]:pointer-events-none data-[disabled=true]:border-gray-200 data-[disabled=true]:bg-gray-50 data-[disabled=true]:text-gray-400",
+					"data-[invalid=true]:border-alert-500 focus-within:data-[invalid=true]:ring-2 data-[invalid=true]:focus-within:ring-alert-100",
+					className,
+				)}
+			>
+				{leftIcon && (
+					<div className="mt-0.5 shrink-0">
+						{typeof leftIcon === "string" ? (
+							<Icon name={leftIcon as any} size={16} />
+						) : (
+							leftIcon
+						)}
+					</div>
+				)}
+
+				<textarea
+					data-slot="textarea"
+					className={cn(textareaElementVariants({ size }))}
+					{...props}
+				/>
+			</div>
 		</div>
 	);
 }

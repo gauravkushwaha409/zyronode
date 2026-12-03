@@ -2,7 +2,7 @@ import { Badge, Button, Icon, Typography } from "@package/ui";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useCurrentOrganizationSubscriptionQuery } from "@/features/organization/hooks/query";
-import { useBillingNavigation } from "../../hooks/custom/use-billing-navigation";
+import { planTierKey } from "../../helpers/plan-tier";
 import {
 	useManagePaymentDialog,
 	useReactivateSubscriptionDialog,
@@ -10,8 +10,6 @@ import {
 import { useCurrentSubscription } from "../../hooks/query/use-current-subscription.query";
 import { useListBillingPlans } from "../../hooks/query/use-list-billing-plans.query";
 import {
-	AiActionsBanner,
-	BillingDetailsBanner,
 	OverviewDetailsCard,
 	OverviewStatusCard,
 	PaymentPendingCard,
@@ -35,7 +33,6 @@ export function Overview() {
 	});
 	const reactivateDialog = useReactivateSubscriptionDialog();
 	const paymentDialog = useManagePaymentDialog();
-	const { goToSettingsTab } = useBillingNavigation();
 
 	// The plan can change outside this tab (a Super Admin grant, CI-544), so
 	// opening Billing always reloads it instead of showing the cached one.
@@ -50,13 +47,15 @@ export function Overview() {
 	const plans = plansResponse?.data?.data ?? [];
 	const organizationPlan =
 		organizationSubscriptionQuery.data?.data?.data?.plan ?? null;
-	const currentPlan = useMemo(
-		() =>
-			organizationPlan
-				? (plans.find((plan) => plan.slug === organizationPlan.slug) ?? null)
-				: null,
-		[organizationPlan, plans],
-	);
+	const currentPlan = useMemo(() => {
+		const bySubscription = subscription
+			? plans.find((plan) => plan.id === subscription.plan_id)
+			: undefined;
+		if (bySubscription) return bySubscription;
+		if (!organizationPlan) return null;
+		const tier = planTierKey(organizationPlan);
+		return plans.find((plan) => planTierKey(plan) === tier) ?? null;
+	}, [organizationPlan, plans, subscription]);
 
 	function onChoose() {
 		navigate({
@@ -100,8 +99,6 @@ export function Overview() {
 				<div className="grid gap-6 lg:grid-cols-[1fr_320px]">
 					<div className="flex flex-col gap-6 border border-red-500">
 						<TrialEndedBanner />
-						<BillingDetailsBanner />
-						<AiActionsBanner />
 						<PaymentPendingCard />
 						{subscriptionFailed ? (
 							<OverviewCardError
@@ -116,7 +113,6 @@ export function Overview() {
 								plan={currentPlan}
 								onResume={() => reactivateDialog.open()}
 								onManagePayment={() => paymentDialog.open()}
-								onManageBilling={goToSettingsTab}
 								onUpgrade={onChoose}
 							/>
 						)}
@@ -135,7 +131,6 @@ export function Overview() {
 								plan={currentPlan}
 								subscription={subscription}
 								onChoose={onChoose}
-								onManageBilling={goToSettingsTab}
 								trialEndedPlan={trialEndedPlan}
 							/>
 						)}

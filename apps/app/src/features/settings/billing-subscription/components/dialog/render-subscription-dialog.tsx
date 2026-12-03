@@ -1,12 +1,9 @@
 import { useCardSetupReturn } from "../../hooks/custom/use-card-setup-return";
 import { usePaymentMethodSetupRedirect } from "../../hooks/custom/use-payment-method-setup-redirect";
 import { AddCardDialog } from "./add-card-dialog";
-import { ApplyCouponDialog } from "./apply-coupon-dialog";
-import { BuyTokenPackDialog } from "./buy-token-pack-dialog";
 import { CancelCheckoutAttemptDialog } from "./cancel-checkout-attempt-dialog";
 import { ManagePaymentDialog } from "./manage-payment-dialog";
 import { ReactivateSubscriptionDialog } from "./reactivate-subscription-dialog";
-import { RemoveCouponDialog } from "./remove-coupon-dialog";
 import { RetryPaymentDialog } from "./retry-payment-dialog";
 import { ScheduleSwitchToMonthlyDialog } from "./schedule-switch-to-monthly-dialog";
 import { SubscriptionCancelDialog } from "./subscription-cancel-dialog";
@@ -26,7 +23,6 @@ export function RenderSubscriptionDialog() {
 
 	return (
 		<>
-			<BuyTokenPackDialog />
 			<CancelCheckoutAttemptDialog />
 			<SubscriptionCancelFormDialog />
 			<SubscriptionCancelDialog />
@@ -37,8 +33,6 @@ export function RenderSubscriptionDialog() {
 			<RetryPaymentDialog />
 			<SwitchToAnnualDialog />
 			<ScheduleSwitchToMonthlyDialog />
-			<ApplyCouponDialog />
-			<RemoveCouponDialog />
 		</>
 	);
 }

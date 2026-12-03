@@ -14,7 +14,6 @@ import { useListBillingPlans } from "../../hooks/query/use-list-billing-plans.qu
 import { useListInvoices } from "../../hooks/query/use-list-invoices.query";
 import type { BillingPlan } from "../../types/plan.types";
 import type { CurrentSubscriptionQuery } from "../../types/subscription.types";
-import { AppliedCouponSection } from "./applied-coupon-section";
 
 type Subscription = CurrentSubscriptionQuery.ResponsePayload;
 
@@ -22,13 +21,11 @@ export function OverviewDetailsCard({
 	plan,
 	subscription,
 	onChoose,
-	onManageBilling,
 	trialEndedPlan = null,
 }: {
 	plan: BillingPlan | null;
 	subscription: Subscription | null;
 	onChoose: () => void;
-	onManageBilling: () => void;
 	/** The plan the ended trial ran on; the card keeps showing it (CI-707). */
 	trialEndedPlan?: BillingPlan | null;
 }) {
@@ -107,7 +104,6 @@ export function OverviewDetailsCard({
 		<section className="rounded-[12px] border border-gray-200 bg-white-base p-6 border border-red-500">
 			<div className="flex flex-col gap-5 pb-5 border-b border-b-gray-300">
 				<CardHead plan={plan} subscription={subscription} isFree={isFree} />
-				<AppliedCouponSection subscription={subscription} plan={plan} />
 				<PlanInfo isFree={isFree} plan={plan} subscription={subscription} />
 				{canManage && canSwitchToAnnual && sameTierAnnual && (
 					<CycleSwitchAction
@@ -149,7 +145,6 @@ export function OverviewDetailsCard({
 							subscription?.scheduled_downgrade_plan_id != null,
 					)}
 					onChoose={onChoose}
-					onManageBilling={onManageBilling}
 					onCancelSubscription={() => cancelDialog.open()}
 				/>
 			</div>
@@ -266,7 +261,6 @@ interface GenerateActionButtonProps {
 	isFree: boolean;
 	isScheduled: boolean;
 	onChoose: () => void;
-	onManageBilling: () => void;
 	onCancelSubscription: () => void;
 }
 function GenerateActionButton({
@@ -274,7 +268,6 @@ function GenerateActionButton({
 	isFree,
 	isScheduled,
 	onChoose,
-	onManageBilling,
 	onCancelSubscription,
 }: GenerateActionButtonProps) {
 	if (isFree) {
@@ -290,17 +283,6 @@ function GenerateActionButton({
 				<Button variant="gray" size="sm" className="w-fit" onClick={onChoose}>
 					Compare all features
 				</Button>
-				{canManage && (
-					<Button
-						variant="secondary"
-						size="sm"
-						className="w-fit"
-						rightIcon="send-to-customer"
-						onClick={onManageBilling}
-					>
-						Manage Billing
-					</Button>
-				)}
 			</div>
 		);
 	}
@@ -313,15 +295,6 @@ function GenerateActionButton({
 				onClick={onCancelSubscription}
 			>
 				Cancel Subscription
-			</Button>
-			<Button
-				variant="secondary"
-				size="sm"
-				className="w-fit"
-				rightIcon="send-to-customer"
-				onClick={onManageBilling}
-			>
-				Manage Billing
 			</Button>
 		</div>
 	);

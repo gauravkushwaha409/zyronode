@@ -10,6 +10,10 @@
     "CHAT_WIDGET_PORT"
   ],
   "tasks": {
+    "check-types": {
+      "cache": false,
+      "outputs": []
+    },
     "build": {
       "dependsOn": [
         "^build"
@@ -44,10 +48,8 @@
         "GOOGLE_CALLBACK_URL",
         "REDIS_HOST",
         "REDIS_PORT",
-
-        "OBSERVE_APP_KEY" ,
+        "OBSERVE_APP_KEY",
         "OBSERVE_APP_SECRET",
-
         "S3_BUCKET",
         "S3_PUBLIC_URL",
         "AWS_REGION",
@@ -76,7 +78,9 @@
     "prisma:reset": {
       "cache": false,
       "interactive": true,
-      "env": ["DATABASE_URL"]
+      "env": [
+        "DATABASE_URL"
+      ]
     }
   }
 }

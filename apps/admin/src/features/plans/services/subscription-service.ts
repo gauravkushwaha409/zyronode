@@ -1,0 +1,33 @@
+import { BaseAPIService } from "@package/api-client";
+import { ADMIN_ENDPOINTS } from "@/config/admin-api";
+import { apiClient } from "@/lib/api-client";
+import type {
+	Subscription,
+	SubscriptionPayload,
+	SubscriptionResponse,
+	SubscriptionsResponse,
+} from "../types";
+
+class SubscriptionService extends BaseAPIService {
+	list() {
+		return super.get<{ items: Subscription[] }, SubscriptionsResponse>(
+			ADMIN_ENDPOINTS.PLANS.LIST,
+		);
+	}
+
+	create(payload: SubscriptionPayload) {
+		return super.post<Subscription, SubscriptionResponse>(
+			ADMIN_ENDPOINTS.PLANS.CREATE,
+			payload,
+		);
+	}
+
+	update(subscriptionId: string, payload: Partial<SubscriptionPayload>) {
+		return super.patch<Partial<SubscriptionPayload>>(
+			ADMIN_ENDPOINTS.PLANS.UPDATE(subscriptionId),
+			payload,
+		) as Promise<SubscriptionResponse>;
+	}
+}
+
+export const subscriptionService = new SubscriptionService(apiClient);

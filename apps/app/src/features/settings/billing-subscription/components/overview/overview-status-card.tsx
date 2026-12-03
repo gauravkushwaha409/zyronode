@@ -70,26 +70,23 @@ export function OverviewStatusCard({
 	onUpgrade,
 	onResume,
 	onManagePayment,
-	onManageBilling,
 }: {
 	subscription: Subscription | null;
 	plan: BillingPlan | null;
 	onUpgrade: () => void;
 	onResume: () => void;
 	onManagePayment: () => void;
-	onManageBilling: () => void;
 }) {
 	const progress = buildProgress(subscription, plan);
 
 	return (
-		<section className="rounded-[12px] border border-gray-300 bg-white-base py-5 px-6">
+		<section className="rounded-[12px] border border-gray-300 bg-white-base py-5 px-6 border border-red-500">
 			<OverviewStatusHeader
 				subscription={subscription}
 				plan={plan}
 				onUpgrade={onUpgrade}
 				onResume={onResume}
 				onManagePayment={onManagePayment}
-				onManageBilling={onManageBilling}
 			/>
 			{progress && (
 				<TrialProgress

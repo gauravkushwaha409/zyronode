@@ -1,8 +1,9 @@
 import {
 	Badge,
 	type ColumnDef,
-	DropdownActions,
+	DropdownWrapper,
 	Icon,
+	type TriggerButtonProps,
 	Typography,
 } from "@package/ui";
 import {
@@ -12,7 +13,6 @@ import {
 	invoiceDueAt,
 	RETRYABLE_DISPLAY_STATUSES,
 } from "../../helpers/invoice-status";
-import { invoicePackLabel } from "../../helpers/token-pack";
 import type {
 	Invoice,
 	InvoiceDisplayStatus,
@@ -39,7 +39,25 @@ function formatInvoiceAmount(amountInCents: number, currency: string) {
 	}).format(amountInCents / 100);
 }
 
-/** "LAUNCH20 −17.00": the coupon code and the amount it took off. */
+function InvoiceActionsTrigger({
+	isOpen,
+	selectedItem: _selectedItem,
+	...props
+}: TriggerButtonProps<string>) {
+	return (
+		<button
+			type="button"
+			{...props}
+			className={`h-fit w-fit cursor-pointer text-gray-500 hover:text-gray-700 ${
+				isOpen ? "text-gray-950" : ""
+			}`}
+		>
+			<Icon name="vertical-3-dot-menu" size={20} />
+		</button>
+	);
+}
+
+/** "LAUNCH20 −17.00": the discount code and the amount it took off. */
 function formatInvoiceDiscount(code: string, amountInCents: number) {
 	return `${code} −${(Math.abs(amountInCents) / 100).toFixed(2)}`;
 }
@@ -138,18 +156,10 @@ export function BillingHistoryColumns({
 			size: 240,
 			cell: ({ row }) => (
 				<div className="flex items-center justify-between gap-3">
-					<div className="flex flex-col">
-						<Typography.T3 weight="semibold" className="text-gray-950">
-							{row.original.invoice_number ??
-								`Draft · ${row.original.uuid.slice(0, 8)}`}
-						</Typography.T3>
-						{row.original.invoice_type === "token_pack" &&
-							row.original.line_label && (
-								<Typography.T5 className="text-gray-500">
-									{invoicePackLabel(row.original.line_label)}
-								</Typography.T5>
-							)}
-					</div>
+					<Typography.T3 weight="semibold" className="text-gray-950">
+						{row.original.invoice_number ??
+							`Draft · ${row.original.uuid.slice(0, 8)}`}
+					</Typography.T3>
 					{canRetry &&
 						RETRYABLE_DISPLAY_STATUSES.has(invoiceDisplayStatus(row.original)) && (
 							<button
@@ -211,26 +221,37 @@ export function BillingHistoryColumns({
 			size: 60,
 			cell: ({ row }) => {
 				const invoice = row.original;
+				const items = [
+					{
+						value: "view",
+						label: "View Details",
+						leftIcon: { name: "eye-on" as const, size: 16 },
+						onClick: () => onView(invoice),
+					},
+					...(canDownload && invoice.invoice_pdf_url
+						? [
+								{
+									value: "download",
+									label: "Download Invoice",
+									leftIcon: { name: "download" as const, size: 16 },
+									onClick: () => onDownload(invoice),
+								},
+							]
+						: []),
+				];
+				const open = openActions === invoice.uuid;
 				return (
-					<DropdownActions
-						open={openActions === invoice.uuid}
-						onOpenChange={(open) => setOpenActions(open ? invoice.uuid : null)}
-						items={[
-							{
-								label: "View Details",
-								icon: "eye-on" as const,
-								onClick: () => onView(invoice),
-							},
-							...(canDownload && invoice.invoice_pdf_url
-								? [
-										{
-											label: "Download Invoice",
-											icon: "download" as const,
-											onClick: () => onDownload(invoice),
-										},
-									]
-								: []),
-						]}
+					<DropdownWrapper
+						dropdown={{
+							items,
+							flatItems: [...items],
+							currentValue: undefined,
+							selectedItem: undefined,
+							onChange: () => setOpenActions(null),
+							open,
+							setOpen: (nextOpen) => setOpenActions(nextOpen ? invoice.uuid : null),
+						}}
+						TriggerButton={InvoiceActionsTrigger}
 					/>
 				);
 			},
