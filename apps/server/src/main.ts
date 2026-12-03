@@ -16,10 +16,8 @@ import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import cookieParser from "cookie-parser";
 import { AppModule, ObserveInstrument } from "./app.module";
-import { RedisIoAdapter } from "./calls/redis-io.adapter";
 import { HttpExceptionFilter } from "./common/filters/http-exception.filter";
 import { ResponseInterceptor } from "./common/interceptor/response.interceptor";
-import { redisConfig } from "./config";
 import { expandEnv, normalizeSecret, parseList } from "./config/env.util";
 
 function getCorsOrigins(): string[] {
@@ -70,9 +68,6 @@ async function bootstrap() {
 	});
 
 	app.use(cookieParser());
-
-	// Redis adapter so Socket.IO rooms/emits work across server instances.
-	app.useWebSocketAdapter(new RedisIoAdapter(app, app.get(redisConfig.KEY)));
 
 	app.useGlobalInterceptors(new ResponseInterceptor());
 	app.useGlobalFilters(new HttpExceptionFilter());

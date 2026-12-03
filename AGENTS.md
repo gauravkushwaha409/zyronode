@@ -107,7 +107,7 @@ The admin app uses the same `User` table but a separate platform role and token 
 Dual transport, both scoped by `org:<id>` / `conversation:<id>`:
 
 - **WS (socket.io), one namespace per gateway:** `apps/server/src/inbox/inbox.gateway.ts` (`/agent-inbox`: messaging rooms) + `apps/server/src/inbox/agent-visitors.gateway.ts` (`/agent-visitors`: agents operating on visitors) + `apps/server/src/visitor/visitor.gateway.ts` (`/visitor`: heartbeats up only) — joins on `agent:join` / `conversation:join`, emits via `EventBridge` (`apps/server/src/common/services/event-bridge.service.ts`). No Redis adapter — WS is instance-local.
-- **SSE:** `apps/server/src/sse/sse.service.ts` + `sse.controller.ts` — Redis pub/sub fanout, key Set with intersection check. Agent SSE verifies `organizationMember`; WS does not (known gap).
+- **SSE:** `apps/server/src/sse/sse.service.ts` + `sse.controller.ts` — in-memory fanout (instance-local, no Redis pub/sub), key Set with intersection check. Agent SSE verifies `organizationMember`; WS does not (known gap).
 - Messages broadcast to **both** transports; clients patch react-query caches directly (`setQueryData`/`setQueriesData`) via `applyInboxMessageEvent` (`apps/app/src/features/default-inbox/utility/inbox-cache.util.ts`) and `applyChatMessageEvent` (`packages/chat-widget/src/utility/message-cache.util.ts`) — no invalidation. Deduped by FIFO Set of message ids. Events may arrive 3× (both WS rooms + SSE).
 - Cache is `AxiosResponse<ServerResponse<T>>` — patch at `previous.data.data.messages`, not `previous.data.messages`.
 - Widget connects lazily (only when open + conversation exists): `packages/chat-widget/src/chat-widget.tsx`, `provider/websocket-provider.tsx`.

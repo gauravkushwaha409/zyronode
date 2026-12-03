@@ -1,15 +1,19 @@
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
+import { awsConfig } from "../config";
 
 @Injectable()
 export class S3Service {
 	private readonly client: S3Client;
 	private readonly bucket: string;
 	private readonly region: string;
+	private readonly publicBaseUrl: string | undefined;
 
-	constructor() {
-		this.bucket = process.env.S3_BUCKET || "zyronode-uploads";
-		this.region = process.env.AWS_REGION || "us-east-1";
+	constructor(@Inject(awsConfig.KEY) aws: ConfigType<typeof awsConfig>) {
+		this.bucket = aws.s3.bucket;
+		this.region = aws.region;
+		this.publicBaseUrl = aws.s3.publicUrl;
 		this.client = new S3Client({ region: this.region });
 	}
 
@@ -31,9 +35,8 @@ export class S3Service {
 	}
 
 	publicUrl(key: string): string {
-		const base = process.env.S3_PUBLIC_URL?.replace(/\/$/, "");
-		if (base) {
-			return `${base}/${key}`;
+		if (this.publicBaseUrl) {
+			return `${this.publicBaseUrl}/${key}`;
 		}
 		return `https://${this.bucket}.s3.${this.region}.amazonaws.com/${key}`;
 	}
