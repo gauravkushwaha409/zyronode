@@ -26,7 +26,10 @@ function build() {
 describe("BillingSyncService", () => {
 	it("syncOrganizationSubscription mirrors status, period end and plan", async () => {
 		const { prisma, sync } = build();
-		prisma.organization.findFirst.mockResolvedValue({ id: "org-1" });
+		prisma.organization.findFirst.mockResolvedValue({
+			id: "org-1",
+			stripeSubscriptionId: "sub_1",
+		});
 		prisma.organization.findUnique.mockResolvedValue({ members: [] });
 		prisma.plan.findFirst.mockResolvedValue(plan());
 

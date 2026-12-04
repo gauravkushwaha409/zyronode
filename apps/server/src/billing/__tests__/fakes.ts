@@ -25,7 +25,7 @@ export function fakePrisma() {
 
 export function fakeStripe() {
 	return {
-		subscriptions: { retrieve: vi.fn(), update: vi.fn() },
+		subscriptions: { retrieve: vi.fn(), update: vi.fn(), cancel: vi.fn() },
 		subscriptionSchedules: {
 			create: vi.fn(),
 			update: vi.fn(),

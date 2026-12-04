@@ -93,12 +93,22 @@ function build(orgOverrides: Partial<OrgState> = {}) {
 		},
 	);
 
+	// What `subscriptions.retrieve` returns now, by id; unknown ids are missing.
+	/* biome-ignore lint/suspicious/noExplicitAny: loose Stripe subscription shape */
+	const stripeNow: Record<string, any> = {};
+	stripe.subscriptions.retrieve.mockImplementation(async (id: string) => {
+		if (stripeNow[id]) return stripeNow[id];
+		throw Object.assign(new Error(`No such subscription: '${id}'`), {
+			code: "resource_missing",
+		});
+	});
+
 	/* biome-ignore lint/suspicious/noExplicitAny: loose Stripe event shape */
 	const deliver = (event: any) => {
 		stripe.webhooks.constructEvent.mockReturnValue(event);
 		return sync.handleWebhook(Buffer.from("{}"), "sig");
 	};
-	return { prisma, redis, stripe, deliver };
+	return { prisma, redis, stripe, stripeNow, deliver };
 }
 
 function itemWith(priceId: string, interval: "month" | "year" = "month") {
@@ -496,7 +506,10 @@ describe("BillingSyncService webhook ownership", () => {
 		const warn = vi
 			.spyOn(Logger.prototype, "warn")
 			.mockImplementation(() => undefined);
-		const { prisma, deliver } = build({ stripeSubscriptionId: "sub_2" });
+		const { prisma, stripe, stripeNow, deliver } = build({
+			stripeSubscriptionId: "sub_2",
+		});
+		stripeNow.sub_1 = endedOnFree();
 
 		await deliver({
 			id: "evt_12",
@@ -511,6 +524,7 @@ describe("BillingSyncService webhook ownership", () => {
 
 		expect(prisma.organization.update).not.toHaveBeenCalled();
 		expect(prisma.subscriptionEvent.upsert).not.toHaveBeenCalled();
+		expect(stripe.subscriptions.cancel).not.toHaveBeenCalled();
 		expect(warn).toHaveBeenCalledTimes(2);
 	});
 
@@ -533,11 +547,12 @@ describe("BillingSyncService webhook ownership", () => {
 	});
 
 	it("created attaches a new subscription to a workspace with none", async () => {
-		const { prisma, deliver } = build({
+		const { prisma, stripe, stripeNow, deliver } = build({
 			planId: "plan-free",
 			stripeSubscriptionId: null,
 			subscriptionStatus: "active",
 		});
+		stripeNow.sub_2 = subscription({ id: "sub_2" });
 
 		await deliver({
 			id: "evt_14",
@@ -554,10 +569,14 @@ describe("BillingSyncService webhook ownership", () => {
 			}),
 		});
 		expect(prisma.subscriptionEvent.upsert).toHaveBeenCalledTimes(1);
+		expect(stripe.subscriptions.cancel).not.toHaveBeenCalled();
 	});
 
 	it("created replaces a subscription that has ended", async () => {
-		const { prisma, deliver } = build({ subscriptionStatus: "cancelled" });
+		const { prisma, stripeNow, deliver } = build({
+			subscriptionStatus: "cancelled",
+		});
+		stripeNow.sub_2 = subscription({ id: "sub_2" });
 
 		await deliver({
 			id: "evt_15",
@@ -569,5 +588,152 @@ describe("BillingSyncService webhook ownership", () => {
 			where: { id: "org-1" },
 			data: expect.objectContaining({ stripeSubscriptionId: "sub_2" }),
 		});
+	});
+
+	it("a past_due workspace takes a new subscription and cancels the old one", async () => {
+		const { prisma, stripe, stripeNow, deliver } = build({
+			subscriptionStatus: "past_due",
+		});
+		stripeNow.sub_2 = subscription({ id: "sub_2" });
+
+		await deliver({
+			id: "evt_16",
+			type: "customer.subscription.created",
+			data: { object: subscription({ id: "sub_2" }) },
+		});
+
+		expect(stripe.subscriptions.cancel).toHaveBeenCalledTimes(1);
+		expect(stripe.subscriptions.cancel).toHaveBeenCalledWith("sub_1", {
+			prorate: false,
+		});
+		expect(prisma.organization.update).toHaveBeenCalledWith({
+			where: { id: "org-1" },
+			data: expect.objectContaining({
+				stripeSubscriptionId: "sub_2",
+				subscriptionStatus: "active",
+			}),
+		});
+		expect(prisma.subscriptionEvent.upsert).toHaveBeenCalledTimes(1);
+		const [args] = prisma.subscriptionEvent.upsert.mock.calls[0];
+		expect(args.create).toMatchObject({ type: "created" });
+	});
+
+	it("an active workspace ignores another live subscription", async () => {
+		const warn = vi
+			.spyOn(Logger.prototype, "warn")
+			.mockImplementation(() => undefined);
+		const { prisma, stripe, stripeNow, deliver } = build();
+		stripeNow.sub_2 = subscription({ id: "sub_2" });
+
+		await deliver({
+			id: "evt_17",
+			type: "customer.subscription.created",
+			data: { object: subscription({ id: "sub_2" }) },
+		});
+
+		expect(stripe.subscriptions.cancel).not.toHaveBeenCalled();
+		expect(prisma.organization.update).not.toHaveBeenCalled();
+		expect(prisma.subscriptionEvent.upsert).not.toHaveBeenCalled();
+		expect(warn).toHaveBeenCalledTimes(1);
+	});
+
+	it("a retried pre-cancellation update after the Free hand-over is ignored", async () => {
+		const warn = vi
+			.spyOn(Logger.prototype, "warn")
+			.mockImplementation(() => undefined);
+		const { prisma, stripeNow, deliver } = build({
+			planId: "plan-free",
+			stripeSubscriptionId: null,
+		});
+		stripeNow.sub_1 = endedOnFree();
+
+		await deliver({
+			id: "evt_18",
+			type: "customer.subscription.updated",
+			data: {
+				// The snapshot from before the cancellation still says active.
+				object: subscription({
+					status: "active",
+					cancel_at_period_end: true,
+					metadata: { downgradeToPlanId: "plan-free" },
+				}),
+				previous_attributes: { cancel_at_period_end: false },
+			},
+		});
+
+		expect(prisma.organization.update).not.toHaveBeenCalled();
+		expect(prisma.subscriptionEvent.upsert).not.toHaveBeenCalled();
+		expect(warn).toHaveBeenCalledTimes(1);
+	});
+
+	it("an old subscription that is already cancelled does not block the attach", async () => {
+		const { prisma, stripe, stripeNow, deliver } = build({
+			subscriptionStatus: "past_due",
+		});
+		stripeNow.sub_1 = subscription({ status: "canceled" });
+		stripeNow.sub_2 = subscription({ id: "sub_2" });
+		stripe.subscriptions.cancel.mockRejectedValue(
+			Object.assign(new Error("This subscription is already canceled."), {
+				code: "subscription_canceled",
+			}),
+		);
+
+		await deliver({
+			id: "evt_19",
+			type: "customer.subscription.created",
+			data: { object: subscription({ id: "sub_2" }) },
+		});
+
+		expect(prisma.organization.update).toHaveBeenCalledWith({
+			where: { id: "org-1" },
+			data: expect.objectContaining({ stripeSubscriptionId: "sub_2" }),
+		});
+	});
+
+	it("an old subscription that is gone does not block the attach", async () => {
+		const { prisma, stripe, stripeNow, deliver } = build({
+			subscriptionStatus: "past_due",
+		});
+		stripeNow.sub_2 = subscription({ id: "sub_2" });
+		stripe.subscriptions.cancel.mockRejectedValue(
+			Object.assign(new Error("No such subscription: 'sub_1'"), {
+				code: "resource_missing",
+			}),
+		);
+
+		await deliver({
+			id: "evt_20",
+			type: "customer.subscription.created",
+			data: { object: subscription({ id: "sub_2" }) },
+		});
+
+		expect(prisma.organization.update).toHaveBeenCalledWith({
+			where: { id: "org-1" },
+			data: expect.objectContaining({ stripeSubscriptionId: "sub_2" }),
+		});
+	});
+
+	it("a failed cancel of a live old subscription fails the webhook for a retry", async () => {
+		const error = vi
+			.spyOn(Logger.prototype, "error")
+			.mockImplementation(() => undefined);
+		const { prisma, stripe, stripeNow, deliver } = build({
+			subscriptionStatus: "past_due",
+		});
+		stripeNow.sub_1 = subscription({ status: "past_due" });
+		stripeNow.sub_2 = subscription({ id: "sub_2" });
+		stripe.subscriptions.cancel.mockRejectedValue(new Error("Stripe is down"));
+
+		await expect(
+			deliver({
+				id: "evt_21",
+				type: "customer.subscription.created",
+				data: { object: subscription({ id: "sub_2" }) },
+			}),
+		).rejects.toThrow("Stripe is down");
+
+		expect(prisma.organization.update).not.toHaveBeenCalled();
+		expect(prisma.subscriptionEvent.upsert).not.toHaveBeenCalled();
+		expect(error).toHaveBeenCalled();
 	});
 });

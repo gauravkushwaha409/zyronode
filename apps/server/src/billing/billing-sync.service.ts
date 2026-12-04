@@ -22,8 +22,12 @@ import {
 
 /** Stripe statuses a subscription never leaves. */
 const TERMINAL_STATUSES = new Set(["canceled", "incomplete_expired"]);
-/** Mirrored statuses of a workspace whose subscription has ended. */
-const ENDED_STATUSES = new Set(["cancelled", "expired"]);
+/**
+ * Mirrored statuses of a held subscription that another subscription may not
+ * replace. Any other held status (past_due, suspended, cancelled, expired,
+ * incomplete) is one the app sends back through checkout.
+ */
+const IN_GOOD_STANDING = new Set(["active", "trialing"]);
 
 /** Status transitions worth a history row, from Stripe's raw status names. */
 function statusChangeType(
@@ -91,11 +95,13 @@ export class BillingSyncService {
 
 	/**
 	 * Whether `subscription` may be written onto `organization`. A workspace
-	 * keeps the subscription it holds; another one may take over only if it is
-	 * live and the held one has ended. An ended subscription never re-attaches
-	 * (late or retried events after a Free hand-over or a newer checkout).
+	 * keeps the subscription it holds. Another one may take over only if it is
+	 * live in Stripe now (not just in the event snapshot) and the held one is
+	 * not in good standing; the held one is then cancelled so the customer is
+	 * never billed twice. An ended subscription never re-attaches (late or
+	 * retried events after a Free hand-over or a newer checkout).
 	 */
-	private mayMirror(
+	private async mayMirror(
 		organization: {
 			id: string;
 			stripeSubscriptionId: string | null;
@@ -105,19 +111,52 @@ export class BillingSyncService {
 	) {
 		const held = organization.stripeSubscriptionId;
 		if (held === subscription.id) return true;
-		if (TERMINAL_STATUSES.has(subscription.status)) {
+
+		const current = await this.stripeService
+			.getClient()
+			.subscriptions.retrieve(subscription.id);
+		if (TERMINAL_STATUSES.has(current.status)) {
 			this.logger.warn(
-				`Ignoring ended Stripe subscription ${subscription.id}: organization ${organization.id} no longer holds it`,
+				`Ignoring ended Stripe subscription ${subscription.id}: organization ${organization.id} does not hold it`,
 			);
 			return false;
 		}
-		if (held && !ENDED_STATUSES.has(organization.subscriptionStatus ?? "")) {
+		if (!held) return true;
+		if (IN_GOOD_STANDING.has(organization.subscriptionStatus ?? "")) {
 			this.logger.warn(
-				`Ignoring Stripe subscription ${subscription.id}: organization ${organization.id} holds live subscription ${held}`,
+				`Ignoring Stripe subscription ${subscription.id}: organization ${organization.id} holds subscription ${held} in good standing`,
 			);
 			return false;
 		}
+		await this.cancelReplacedSubscription(held);
 		return true;
+	}
+
+	/** Cancels a subscription another one replaces; already ended is done. */
+	private async cancelReplacedSubscription(subscriptionId: string) {
+		const stripe = this.stripeService.getClient();
+		try {
+			await stripe.subscriptions.cancel(subscriptionId, { prorate: false });
+		} catch (error) {
+			if (await this.subscriptionHasEnded(subscriptionId, error)) return;
+			this.logger.error(
+				`Could not cancel replaced Stripe subscription ${subscriptionId}`,
+				error,
+			);
+			throw error;
+		}
+	}
+
+	private async subscriptionHasEnded(subscriptionId: string, error: unknown) {
+		if ((error as { code?: string })?.code === "resource_missing") return true;
+		try {
+			const subscription = await this.stripeService
+				.getClient()
+				.subscriptions.retrieve(subscriptionId);
+			return TERMINAL_STATUSES.has(subscription.status);
+		} catch (lookupError) {
+			return (lookupError as { code?: string })?.code === "resource_missing";
+		}
 	}
 
 	private async invalidateOrganizationMembers(organizationId: string) {
@@ -147,7 +186,7 @@ export class BillingSyncService {
 			);
 			return null;
 		}
-		if (!this.mayMirror(organization, subscription)) return null;
+		if (!(await this.mayMirror(organization, subscription))) return null;
 
 		const plan = await this.planForSubscription(subscription, usePendingPlan);
 		const item = usePendingPlan
@@ -329,7 +368,7 @@ export class BillingSyncService {
 			organization.stripeSubscriptionId === null &&
 			organization.planId === freePlanId;
 		if (!handedOver) {
-			if (!this.mayMirror(organization, sub)) return;
+			if (!(await this.mayMirror(organization, sub))) return;
 			await this.prisma.organization.update({
 				where: { id: organization.id },
 				data: {
