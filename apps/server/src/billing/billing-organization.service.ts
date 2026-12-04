@@ -80,6 +80,10 @@ export class BillingOrganizationService {
 		return organization;
 	}
 
+	memberCount(organizationId: string) {
+		return this.prisma.organizationMember.count({ where: { organizationId } });
+	}
+
 	async findPlanVariant(
 		planId: string | number,
 	): Promise<{ plan: Plan; interval: PlanInterval } | null> {

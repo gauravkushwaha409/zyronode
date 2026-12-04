@@ -7,6 +7,7 @@ import { BillingService } from "./billing.service";
 import { SubscriptionLifecycleController } from "./subscription-lifecycle.controller";
 import { SubscriptionLifecycleService } from "./subscription-lifecycle.service";
 import { SubscriptionHistoryService } from "./subscription-history.service";
+import { SubscriptionScheduleService } from "./subscription-schedule.service";
 
 @Module({
 	imports: [StripeModule],
@@ -17,6 +18,7 @@ import { SubscriptionHistoryService } from "./subscription-history.service";
 		BillingService,
 		SubscriptionHistoryService,
 		SubscriptionLifecycleService,
+		SubscriptionScheduleService,
 	],
 })
 export class BillingModule {}

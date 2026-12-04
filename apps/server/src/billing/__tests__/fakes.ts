@@ -7,7 +7,11 @@ export function fakePrisma() {
 			findUnique: vi.fn(),
 			update: vi.fn(),
 		},
-		organizationMember: { findFirst: vi.fn(), findUnique: vi.fn() },
+		organizationMember: {
+			findFirst: vi.fn(),
+			findUnique: vi.fn(),
+			count: vi.fn(),
+		},
 		user: { findUnique: vi.fn() },
 		plan: { findFirst: vi.fn(), findMany: vi.fn() },
 		subscriptionEvent: {
@@ -22,6 +26,12 @@ export function fakePrisma() {
 export function fakeStripe() {
 	return {
 		subscriptions: { retrieve: vi.fn(), update: vi.fn() },
+		subscriptionSchedules: {
+			create: vi.fn(),
+			update: vi.fn(),
+			release: vi.fn(),
+			retrieve: vi.fn(),
+		},
 		invoices: { createPreview: vi.fn() },
 		webhooks: { constructEvent: vi.fn() },
 	};
@@ -65,6 +75,26 @@ export function subscription(overrides: Record<string, any> = {}) {
 				},
 			],
 		},
+		...overrides,
+	};
+}
+
+/** A two-phase schedule as `SubscriptionScheduleService.schedule` leaves it. */
+/* biome-ignore lint/suspicious/noExplicitAny: test builders return loose Stripe/Prisma shapes */
+export function subscriptionSchedule(overrides: Record<string, any> = {}) {
+	return {
+		id: "sched_1",
+		status: "active",
+		metadata: {
+			kind: "downgrade",
+			organizationId: "org-1",
+			targetPlanId: "plan-starter",
+			targetInterval: "monthly",
+		},
+		phases: [
+			{ start_date: 1764547200, end_date: 1767225600 },
+			{ start_date: 1767225600, end_date: 1769904000 },
+		],
 		...overrides,
 	};
 }

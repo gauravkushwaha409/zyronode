@@ -21,6 +21,10 @@ import {
 	planVariantId,
 	STRIPE_STATUS_MAP,
 } from "./plan-variant";
+import {
+	type ScheduledChange,
+	SubscriptionScheduleService,
+} from "./subscription-schedule.service";
 
 type PlanChangeStatus = "applied" | "requires_action";
 const SINGLE_INTERVAL_PLAN_SLUGS = new Set(["free", "enterprise"]);
@@ -34,6 +38,7 @@ export class BillingService {
 		private stripeService: StripeService,
 		private organizations: BillingOrganizationService,
 		private sync: BillingSyncService,
+		private schedules: SubscriptionScheduleService,
 		@Inject(appConfig.KEY) private app: ConfigType<typeof appConfig>,
 	) {}
 
@@ -113,7 +118,7 @@ export class BillingService {
 			try {
 				subscription = await this.requireStripe().subscriptions.retrieve(
 					organization.stripeSubscriptionId,
-					{ expand: ["items.data.price"] },
+					{ expand: ["items.data.price", "schedule"] },
 				);
 			} catch (error) {
 				this.logger.warn(
@@ -122,6 +127,16 @@ export class BillingService {
 				);
 			}
 		}
+		const scheduled = subscription
+			? await this.scheduledChange(subscription)
+			: null;
+		// A Free downgrade is a cancellation underneath; the overview shows it
+		// as a scheduled downgrade instead.
+		const cancelAtPeriodEnd =
+			scheduled?.kind !== "downgrade_to_free" &&
+			(subscription?.cancel_at_period_end ?? false);
+		const autoRenew = subscription ? !subscription.cancel_at_period_end : true;
+		const scheduledDowngradePlanId = await this.scheduledPlanVariantId(scheduled);
 
 		const interval = subscription
 			? this.subscriptionPlanInterval(subscription)
@@ -147,8 +162,8 @@ export class BillingService {
 			subscription_uuid: organization.stripeSubscriptionId ?? organization.id,
 			plan_id: plan ? planVariantId(plan.serialId, interval) : 0,
 			status,
-			auto_renew: subscription ? !subscription.cancel_at_period_end : true,
-			cancel_at_period_end: subscription?.cancel_at_period_end ?? false,
+			auto_renew: autoRenew,
+			cancel_at_period_end: cancelAtPeriodEnd,
 			current_period_start: currentPeriodStart,
 			current_period_end: currentPeriodEnd,
 			billing_cycle: interval,
@@ -160,13 +175,32 @@ export class BillingService {
 			trial_days_left: null,
 			past_due_at: null,
 			grace_period_ends_at: null,
-			scheduled_downgrade_plan_id: null,
+			scheduled_downgrade_plan_id: scheduledDowngradePlanId,
 			data_deletion_acknowledged: false,
 			data_deletion_acknowledged_at: null,
 			created_at: organization.createdAt.toISOString(),
 			billing_details_missing: false,
 			price_paid: pricePaid,
 		};
+	}
+
+	private async scheduledChange(
+		subscription: Stripe.Subscription,
+	): Promise<ScheduledChange | null> {
+		try {
+			return await this.schedules.read(subscription);
+		} catch (error) {
+			this.logger.warn(`Could not read the schedule of ${subscription.id}`, error);
+			return null;
+		}
+	}
+
+	private async scheduledPlanVariantId(scheduled: ScheduledChange | null) {
+		if (!scheduled) return null;
+		const plan = await this.prisma.plan.findFirst({
+			where: { id: scheduled.planId },
+		});
+		return plan ? planVariantId(plan.serialId, scheduled.interval) : null;
 	}
 
 	private async loadSubscriptionForChange(stripeSubscriptionId: string | null) {

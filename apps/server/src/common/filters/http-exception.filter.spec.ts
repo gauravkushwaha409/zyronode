@@ -2,7 +2,7 @@ import {
 	BadRequestException,
 	UnprocessableEntityException,
 } from "@nestjs/common";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { HttpExceptionFilter } from "./http-exception.filter";
 
 function run(exception: unknown) {
@@ -22,6 +22,8 @@ function run(exception: unknown) {
 }
 
 describe("HttpExceptionFilter", () => {
+	afterEach(() => vi.restoreAllMocks());
+
 	it("forwards errors", () => {
 		const errors = { code: "downgrade_over_limit", over_limit_features: [] };
 		const body = run(

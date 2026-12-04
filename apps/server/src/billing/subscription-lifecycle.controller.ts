@@ -13,6 +13,8 @@ import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
 import { ActiveOrganizationId } from "./active-organization.decorator";
 import { CancelSubscriptionDto } from "./dto/cancel-subscription.dto";
 import { ListHistoryQueryDto } from "./dto/list-history-query.dto";
+import { PlanTargetDto } from "./dto/plan-target.dto";
+import { ScheduleDowngradeDto } from "./dto/schedule-downgrade.dto";
 import { SubscriptionLifecycleService } from "./subscription-lifecycle.service";
 
 @ApiTags("Billing")
@@ -41,6 +43,38 @@ export class SubscriptionLifecycleController {
 		@ActiveOrganizationId() organizationId: string | undefined,
 	) {
 		return this.lifecycle.resume(userId, organizationId);
+	}
+
+	@Post("downgrade/preview")
+	@HttpCode(200)
+	@ApiOperation({ summary: "Preview a downgrade at the end of the period" })
+	previewDowngrade(
+		@Body() dto: PlanTargetDto,
+		@CurrentUser("id") userId: string,
+		@ActiveOrganizationId() organizationId: string | undefined,
+	) {
+		return this.lifecycle.previewDowngrade(userId, organizationId, dto);
+	}
+
+	@Post("downgrade")
+	@HttpCode(200)
+	@ApiOperation({ summary: "Schedule a downgrade for the end of the period" })
+	scheduleDowngrade(
+		@Body() dto: ScheduleDowngradeDto,
+		@CurrentUser("id") userId: string,
+		@ActiveOrganizationId() organizationId: string | undefined,
+	) {
+		return this.lifecycle.scheduleDowngrade(userId, organizationId, dto);
+	}
+
+	@Post("downgrade/cancel")
+	@HttpCode(200)
+	@ApiOperation({ summary: "Cancel the scheduled downgrade" })
+	cancelScheduledDowngrade(
+		@CurrentUser("id") userId: string,
+		@ActiveOrganizationId() organizationId: string | undefined,
+	) {
+		return this.lifecycle.cancelScheduledDowngrade(userId, organizationId);
 	}
 
 	@Get("history")

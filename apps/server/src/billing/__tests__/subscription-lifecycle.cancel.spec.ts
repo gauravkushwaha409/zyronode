@@ -1,10 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 import { BillingOrganizationService } from "../billing-organization.service";
 import { SubscriptionLifecycleService } from "../subscription-lifecycle.service";
-import { fakePrisma, fakeStripe, subscription } from "./fakes";
+import { SubscriptionScheduleService } from "../subscription-schedule.service";
+import {
+	fakePrisma,
+	fakeStripe,
+	plan,
+	subscription,
+	subscriptionSchedule,
+} from "./fakes";
 
-
-async function build(opts: { role?: string; stripeSubscriptionId?: string | null } = {}) {
+async function build(
+	opts: { role?: string; stripeSubscriptionId?: string | null } = {},
+) {
 	const { SYSTEM_ROLE_IDS } = await import("../../role/role.constants");
 	const prisma = fakePrisma();
 	const stripe = fakeStripe();
@@ -16,13 +24,23 @@ async function build(opts: { role?: string; stripeSubscriptionId?: string | null
 	prisma.organization.findUnique.mockResolvedValue({
 		id: "org-1",
 		stripeSubscriptionId:
-			opts.stripeSubscriptionId === undefined ? "sub_1" : opts.stripeSubscriptionId,
+			opts.stripeSubscriptionId === undefined
+				? "sub_1"
+				: opts.stripeSubscriptionId,
 		plan: { id: "plan-pro", slug: "pro", serialId: 2 },
 	});
+	prisma.plan.findFirst.mockResolvedValue(plan());
+	const organizations = new BillingOrganizationService(prisma as never);
+	const stripeService = { getClient: () => stripe };
 	const service = new SubscriptionLifecycleService(
-		new BillingOrganizationService(prisma as never),
-		{ getClient: () => stripe } as never,
+		organizations,
+		stripeService as never,
 		history as never,
+		new SubscriptionScheduleService(
+			stripeService as never,
+			organizations,
+			history as never,
+		),
 	);
 	return { service, stripe, history };
 }
@@ -48,6 +66,47 @@ describe("SubscriptionLifecycleService cancel/resume", () => {
 				actorId: "owner-1",
 			}),
 		);
+		expect(res).toEqual({
+			subscription_uuid: "sub_1",
+			cancel_at_period_end: true,
+			current_period_end: new Date(1767225600000).toISOString(),
+		});
+	});
+
+	it("cancel releases a scheduled downgrade first", async () => {
+		const { service, stripe, history } = await build();
+		stripe.subscriptions.retrieve.mockResolvedValue(
+			subscription({ schedule: subscriptionSchedule() }),
+		);
+		stripe.subscriptions.update.mockResolvedValue(subscription());
+		await service.cancel("owner-1", undefined, { reasons: [] });
+		expect(stripe.subscriptionSchedules.release).toHaveBeenCalledWith("sched_1");
+		expect(
+			stripe.subscriptionSchedules.release.mock.invocationCallOrder[0],
+		).toBeLessThan(stripe.subscriptions.update.mock.invocationCallOrder[0]);
+		expect(stripe.subscriptions.update).toHaveBeenCalledWith("sub_1", {
+			cancel_at_period_end: true,
+			metadata: { downgradeToPlanId: "" },
+		});
+		expect(history.record.mock.calls.map(([row]) => row.type)).toEqual([
+			"downgrade_cancelled",
+			"cancellation_scheduled",
+		]);
+		expect(history.record.mock.calls[0][0].metadata).toEqual({
+			reason: "replaced",
+		});
+	});
+
+	it("cancel leaves an existing cancellation alone", async () => {
+		const { service, stripe, history } = await build();
+		stripe.subscriptions.retrieve.mockResolvedValue(
+			subscription({ cancel_at_period_end: true }),
+		);
+		const res = await service.cancel("owner-1", undefined, {
+			reasons: ["unsatisfied"],
+		});
+		expect(stripe.subscriptions.update).not.toHaveBeenCalled();
+		expect(history.record).not.toHaveBeenCalled();
 		expect(res).toEqual({
 			subscription_uuid: "sub_1",
 			cancel_at_period_end: true,
@@ -101,7 +160,9 @@ describe("SubscriptionLifecycleService cancel/resume", () => {
 		const { service, stripe } = await build({ role: "member-role" });
 		await expect(
 			service.cancel("u", undefined, { reasons: [] }),
-		).rejects.toMatchObject({ response: { error_code: "BILLING_MANAGE_REQUIRED" } });
+		).rejects.toMatchObject({
+			response: { error_code: "BILLING_MANAGE_REQUIRED" },
+		});
 		await expect(service.resume("u", undefined)).rejects.toMatchObject({
 			response: { error_code: "BILLING_MANAGE_REQUIRED" },
 		});
@@ -112,7 +173,9 @@ describe("SubscriptionLifecycleService cancel/resume", () => {
 		const { service } = await build({ stripeSubscriptionId: null });
 		await expect(
 			service.cancel("u", undefined, { reasons: [] }),
-		).rejects.toMatchObject({ response: { error_code: "subscription_not_found" } });
+		).rejects.toMatchObject({
+			response: { error_code: "subscription_not_found" },
+		});
 		await expect(service.resume("u", undefined)).rejects.toMatchObject({
 			response: { error_code: "subscription_not_found" },
 		});

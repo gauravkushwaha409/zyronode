@@ -42,3 +42,10 @@ export function subscriptionItem(
 ): Stripe.SubscriptionItem | undefined {
 	return sub.items.data[0];
 }
+
+export function subscriptionPriceId(
+	sub: Stripe.Subscription,
+): string | undefined {
+	const price = subscriptionItem(sub)?.price;
+	return typeof price === "string" ? price : price?.id;
+}
