@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BillingOrganizationService } from "../billing-organization.service";
 import { BillingSyncService } from "../billing-sync.service";
 import { SubscriptionHistoryService } from "../subscription-history.service";
+import { SubscriptionScheduleService } from "../subscription-schedule.service";
 import { fakePrisma, fakeRedis, fakeStripe, plan, subscription } from "./fakes";
 
 function build() {
@@ -13,12 +14,18 @@ function build() {
 		webhookSecret: () => "whsec",
 	};
 	const organizations = new BillingOrganizationService(prisma as never);
+	const history = new SubscriptionHistoryService(prisma as never);
 	const sync = new BillingSyncService(
 		prisma as never,
 		redis as never,
 		stripeService as never,
 		organizations,
-		new SubscriptionHistoryService(prisma as never),
+		history,
+		new SubscriptionScheduleService(
+			stripeService as never,
+			organizations,
+			history,
+		),
 	);
 	return { prisma, redis, stripe, sync };
 }

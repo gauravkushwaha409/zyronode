@@ -4,6 +4,7 @@ import { SubscriptionScheduleService } from "../subscription-schedule.service";
 import {
 	fakePrisma,
 	fakeStripe,
+	LAST_PHASE,
 	plan,
 	subscription,
 	subscriptionSchedule,
@@ -154,6 +155,76 @@ describe("SubscriptionScheduleService", () => {
 			}) as never,
 		);
 		expect(res).toBeNull();
+	});
+
+	it("read treats a schedule in its last phase as applied", async () => {
+		const { service } = build();
+		const res = await service.read(
+			subscription({ schedule: subscriptionSchedule(LAST_PHASE) }) as never,
+		);
+		expect(res).toBeNull();
+	});
+
+	it("release detaches an applied schedule without a history row", async () => {
+		const { service, stripe, history } = build();
+		const removed = await service.release(
+			subscription({ schedule: subscriptionSchedule(LAST_PHASE) }) as never,
+			"org-1",
+			"owner-1",
+			"replaced",
+		);
+		expect(removed).toBeNull();
+		expect(stripe.subscriptionSchedules.release).toHaveBeenCalledWith("sched_1");
+		expect(history.record).not.toHaveBeenCalled();
+	});
+
+	it("schedule releases an applied schedule silently before creating", async () => {
+		const { service, stripe, history } = build();
+		stripe.subscriptionSchedules.create.mockResolvedValue({
+			id: "sched_2",
+			phases: [{ start_date: PERIOD_START, end_date: PERIOD_END }],
+		});
+		stripe.subscriptionSchedules.update.mockResolvedValue(subscriptionSchedule());
+
+		await service.schedule(
+			subscription({ schedule: subscriptionSchedule(LAST_PHASE) }) as never,
+			"downgrade",
+			{ plan: starter as never, interval: "monthly", priceId: "price_starter_m" },
+			"org-1",
+		);
+
+		expect(stripe.subscriptionSchedules.release).toHaveBeenCalledWith("sched_1");
+		expect(
+			stripe.subscriptionSchedules.release.mock.invocationCallOrder[0],
+		).toBeLessThan(
+			stripe.subscriptionSchedules.create.mock.invocationCallOrder[0],
+		);
+		expect(history.record).not.toHaveBeenCalled();
+	});
+
+	it("detachApplied leaves pending, untagged and released schedules alone", async () => {
+		const { service, stripe } = build();
+		for (const schedule of [
+			subscriptionSchedule(),
+			subscriptionSchedule({ ...LAST_PHASE, metadata: {} }),
+			subscriptionSchedule({ ...LAST_PHASE, status: "released" }),
+		])
+			expect(
+				await service.detachApplied(subscription({ schedule }) as never),
+			).toBe(false);
+		expect(stripe.subscriptionSchedules.release).not.toHaveBeenCalled();
+	});
+
+	it("detachApplied retrieves a schedule given by id", async () => {
+		const { service, stripe } = build();
+		stripe.subscriptionSchedules.retrieve.mockResolvedValue(
+			subscriptionSchedule(LAST_PHASE),
+		);
+		expect(
+			await service.detachApplied(subscription({ schedule: "sched_1" }) as never),
+		).toBe(true);
+		expect(stripe.subscriptionSchedules.retrieve).toHaveBeenCalledWith("sched_1");
+		expect(stripe.subscriptionSchedules.release).toHaveBeenCalledWith("sched_1");
 	});
 
 	it("read ignores a schedule this app did not tag", async () => {

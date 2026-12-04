@@ -3,7 +3,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BillingOrganizationService } from "../billing-organization.service";
 import { BillingSyncService } from "../billing-sync.service";
 import { SubscriptionHistoryService } from "../subscription-history.service";
-import { fakePrisma, fakeRedis, fakeStripe, plan, subscription } from "./fakes";
+import { SubscriptionScheduleService } from "../subscription-schedule.service";
+import {
+	fakePrisma,
+	fakeRedis,
+	fakeStripe,
+	LAST_PHASE,
+	plan,
+	subscription,
+	subscriptionSchedule,
+} from "./fakes";
 
 const PLANS = [
 	plan(),
@@ -54,6 +63,11 @@ function build(orgOverrides: Partial<OrgState> = {}) {
 		stripeService as never,
 		organizations,
 		history,
+		new SubscriptionScheduleService(
+			stripeService as never,
+			organizations,
+			history,
+		),
 	);
 
 	const org: OrgState = {
@@ -185,6 +199,68 @@ describe("BillingSyncService webhook history", () => {
 			dedupeKey: key,
 		});
 		expect(args.update).toEqual({});
+	});
+
+	it("an applied scheduled change releases the schedule left in its last phase", async () => {
+		const { prisma, stripe, deliver } = build();
+		stripe.subscriptionSchedules.retrieve.mockResolvedValue(
+			subscriptionSchedule(LAST_PHASE),
+		);
+		await deliver({
+			id: "evt_applied",
+			type: "customer.subscription.updated",
+			data: {
+				object: subscription({
+					schedule: "sched_1",
+					items: { data: [itemWith("price_starter_m")] },
+				}),
+				previous_attributes: {
+					items: { data: [{ id: "si_1", price: { id: "price_pro_m" } }] },
+				},
+			},
+		});
+
+		expect(stripe.subscriptionSchedules.retrieve).toHaveBeenCalledWith("sched_1");
+		expect(stripe.subscriptionSchedules.release).toHaveBeenCalledWith("sched_1");
+		expect(prisma.subscriptionEvent.upsert).toHaveBeenCalledTimes(1);
+		expect(prisma.subscriptionEvent.upsert.mock.calls[0][0].create.type).toBe(
+			"downgrade_applied",
+		);
+	});
+
+	it("a schedule that has not reached its last phase is kept", async () => {
+		const { stripe, deliver } = build();
+		stripe.subscriptionSchedules.retrieve.mockResolvedValue(
+			subscriptionSchedule(),
+		);
+		await deliver({
+			id: "evt_upgrade",
+			type: "customer.subscription.updated",
+			data: {
+				object: subscription({
+					schedule: "sched_1",
+					items: { data: [itemWith("price_starter_m")] },
+				}),
+				previous_attributes: {
+					items: { data: [{ id: "si_1", price: { id: "price_pro_m" } }] },
+				},
+			},
+		});
+		expect(stripe.subscriptionSchedules.release).not.toHaveBeenCalled();
+	});
+
+	it("an update without a price change does not look at the schedule", async () => {
+		const { stripe, deliver } = build();
+		await deliver({
+			id: "evt_status",
+			type: "customer.subscription.updated",
+			data: {
+				object: subscription({ schedule: "sched_1" }),
+				previous_attributes: { status: "past_due" },
+			},
+		});
+		expect(stripe.subscriptionSchedules.retrieve).not.toHaveBeenCalled();
+		expect(stripe.subscriptionSchedules.release).not.toHaveBeenCalled();
 	});
 
 	it("annual to monthly records cycle_switch_to_monthly_applied", async () => {

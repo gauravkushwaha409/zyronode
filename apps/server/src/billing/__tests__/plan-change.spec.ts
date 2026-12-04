@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { subscription, subscriptionSchedule } from "./fakes";
+import { LAST_PHASE, subscription, subscriptionSchedule } from "./fakes";
 import { build, PERIOD_END, PERIOD_START } from "./lifecycle-harness";
 
 const MONTH = { interval: "month" };
@@ -81,6 +81,25 @@ describe("upgrade", () => {
 		expect(history.record.mock.calls[0][0].metadata).toEqual({
 			reason: "replaced_by_upgrade",
 		});
+	});
+
+	it("upgrade during the last phase detaches the applied schedule silently", async () => {
+		const { billing, stripe, history } = await build();
+		stripe.subscriptions.retrieve.mockResolvedValue(
+			subscription({ schedule: subscriptionSchedule(LAST_PHASE) }),
+		);
+		stripe.subscriptions.update.mockResolvedValue(paidOn("price_biz_m"));
+
+		await billing.upgradeSubscription("owner-1", undefined, 7);
+
+		expect(stripe.subscriptionSchedules.release).toHaveBeenCalledTimes(1);
+		expect(stripe.subscriptionSchedules.release).toHaveBeenCalledWith("sched_1");
+		expect(
+			stripe.subscriptionSchedules.release.mock.invocationCallOrder[0],
+		).toBeLessThan(stripe.subscriptions.update.mock.invocationCallOrder[0]);
+		expect(history.record.mock.calls.map(([row]) => row.type)).toEqual([
+			"upgraded",
+		]);
 	});
 
 	it("upgrade sends no metadata with pending_if_incomplete", async () => {

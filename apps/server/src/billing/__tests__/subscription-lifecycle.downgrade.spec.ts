@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { build, PERIOD_END } from "./lifecycle-harness";
-import { subscription, subscriptionSchedule } from "./fakes";
+import { LAST_PHASE, subscription, subscriptionSchedule } from "./fakes";
 
 describe("SubscriptionLifecycleService downgrade", () => {
 	it("downgrade schedules the cheaper plan for the period end", async () => {
@@ -68,6 +68,39 @@ describe("SubscriptionLifecycleService downgrade", () => {
 		expect(history.record.mock.calls[0][0].metadata).toEqual({
 			reason: "replaced",
 		});
+	});
+
+	it("a downgrade during the last phase releases the applied schedule silently, then creates", async () => {
+		const { lifecycle, stripe, history } = await build();
+		stripe.subscriptions.retrieve.mockResolvedValue(
+			subscription({
+				schedule: subscriptionSchedule({
+					id: "sched_old",
+					...LAST_PHASE,
+					metadata: {
+						kind: "switch_to_monthly",
+						organizationId: "org-1",
+						targetPlanId: "plan-pro",
+						targetInterval: "monthly",
+					},
+				}),
+			}),
+		);
+
+		await lifecycle.scheduleDowngrade("owner-1", undefined, { plan_id: 3 });
+
+		expect(stripe.subscriptionSchedules.release).toHaveBeenCalledTimes(1);
+		expect(stripe.subscriptionSchedules.release).toHaveBeenCalledWith(
+			"sched_old",
+		);
+		expect(
+			stripe.subscriptionSchedules.release.mock.invocationCallOrder[0],
+		).toBeLessThan(
+			stripe.subscriptionSchedules.create.mock.invocationCallOrder[0],
+		);
+		expect(history.record.mock.calls.map(([row]) => row.type)).toEqual([
+			"downgrade_scheduled",
+		]);
 	});
 
 	it("downgrade refuses a more expensive plan", async () => {

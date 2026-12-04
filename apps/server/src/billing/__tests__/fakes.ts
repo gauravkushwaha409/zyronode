@@ -98,3 +98,11 @@ export function subscriptionSchedule(overrides: Record<string, any> = {}) {
 		...overrides,
 	};
 }
+
+/**
+ * `current_phase` of a `subscriptionSchedule()` whose change has applied: it
+ * is in its last phase, which Stripe keeps active until that phase ends.
+ */
+export const LAST_PHASE = {
+	current_phase: { start_date: 1767225600, end_date: 1769904000 },
+};

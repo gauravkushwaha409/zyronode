@@ -5,6 +5,7 @@ import { SubscriptionScheduleService } from "../subscription-schedule.service";
 import {
 	fakePrisma,
 	fakeStripe,
+	LAST_PHASE,
 	plan,
 	subscription,
 	subscriptionSchedule,
@@ -95,6 +96,23 @@ describe("SubscriptionLifecycleService cancel/resume", () => {
 		expect(history.record.mock.calls[0][0].metadata).toEqual({
 			reason: "replaced",
 		});
+	});
+
+	it("cancel during the last phase detaches the applied schedule silently", async () => {
+		const { service, stripe, history } = await build();
+		stripe.subscriptions.retrieve.mockResolvedValue(
+			subscription({ schedule: subscriptionSchedule(LAST_PHASE) }),
+		);
+		stripe.subscriptions.update.mockResolvedValue(subscription());
+		await service.cancel("owner-1", undefined, { reasons: [] });
+		expect(stripe.subscriptionSchedules.release).toHaveBeenCalledTimes(1);
+		expect(stripe.subscriptionSchedules.release).toHaveBeenCalledWith("sched_1");
+		expect(
+			stripe.subscriptionSchedules.release.mock.invocationCallOrder[0],
+		).toBeLessThan(stripe.subscriptions.update.mock.invocationCallOrder[0]);
+		expect(history.record.mock.calls.map(([row]) => row.type)).toEqual([
+			"cancellation_scheduled",
+		]);
 	});
 
 	it("cancel leaves an existing cancellation alone", async () => {

@@ -42,9 +42,35 @@ function isScheduledChangeKind(kind: unknown): kind is ScheduledChangeKind {
 	return kind === "downgrade" || kind === "switch_to_monthly";
 }
 
+/** The change a schedule this app created and tagged is waiting to apply. */
+function taggedTarget(schedule: Stripe.SubscriptionSchedule): {
+	kind: ScheduledChangeKind;
+	targetPlanId: string;
+	targetInterval: PlanInterval;
+} | null {
+	if (!PENDING_SCHEDULE_STATUSES.has(schedule.status)) return null;
+	const { kind, targetPlanId, targetInterval } = schedule.metadata ?? {};
+	if (!isScheduledChangeKind(kind) || !targetPlanId) return null;
+	if (targetInterval !== "monthly" && targetInterval !== "annually") return null;
+	return { kind, targetPlanId, targetInterval };
+}
+
+/**
+ * Whether the schedule has entered its last phase: the change has applied.
+ * Stripe releases the schedule only when that phase ends, a whole month or
+ * year later, so until then it still looks active.
+ */
+function inLastPhase(schedule: Stripe.SubscriptionSchedule) {
+	const last = schedule.phases[1];
+	const current = schedule.current_phase;
+	return Boolean(last && current && current.start_date >= last.start_date);
+}
+
 @Injectable()
 export class SubscriptionScheduleService {
 	private readonly logger = new Logger(SubscriptionScheduleService.name);
+	/** Subscriptions whose applied schedule this service already released. */
+	private readonly detached = new WeakSet<Stripe.Subscription>();
 
 	constructor(
 		private stripeService: StripeService,
@@ -65,35 +91,54 @@ export class SubscriptionScheduleService {
 				};
 		}
 
-		const schedule =
-			typeof sub.schedule === "string"
-				? await this.stripeService
-						.getClient()
-						.subscriptionSchedules.retrieve(sub.schedule)
-				: sub.schedule;
-		if (!schedule || !PENDING_SCHEDULE_STATUSES.has(schedule.status)) return null;
-
-		const { kind, targetPlanId, targetInterval } = schedule.metadata ?? {};
-		if (!isScheduledChangeKind(kind) || !targetPlanId) return null;
-		if (targetInterval !== "monthly" && targetInterval !== "annually")
-			return null;
+		const schedule = await this.loadSchedule(sub);
+		const target = schedule ? taggedTarget(schedule) : null;
+		if (!schedule || !target || inLastPhase(schedule)) return null;
 		const startsAt =
 			schedule.phases[1]?.start_date ?? schedule.phases[0]?.end_date;
 		if (!startsAt) return null;
 		return {
-			kind,
+			kind: target.kind,
 			scheduleId: schedule.id,
-			planId: targetPlanId,
-			interval: targetInterval,
+			planId: target.targetPlanId,
+			interval: target.targetInterval,
 			effectiveAt: new Date(startsAt * 1000),
 		};
+	}
+
+	/**
+	 * Releases a schedule of ours whose change has already applied (it is in
+	 * its last phase). Nothing is cancelled, so no history row is written. A
+	 * schedule left attached would make Stripe refuse `cancel_at_period_end`
+	 * and a new `from_subscription` schedule. Returns whether one was released.
+	 */
+	async detachApplied(sub: Stripe.Subscription): Promise<boolean> {
+		if (this.detached.has(sub)) return false;
+		const schedule = await this.loadSchedule(sub);
+		if (!schedule || !taggedTarget(schedule) || !inLastPhase(schedule))
+			return false;
+		await this.stripeService
+			.getClient()
+			.subscriptionSchedules.release(schedule.id);
+		this.detached.add(sub);
+		return true;
+	}
+
+	private async loadSchedule(
+		sub: Stripe.Subscription,
+	): Promise<Stripe.SubscriptionSchedule | null> {
+		if (!sub.schedule) return null;
+		return typeof sub.schedule === "string"
+			? this.stripeService.getClient().subscriptionSchedules.retrieve(sub.schedule)
+			: sub.schedule;
 	}
 
 	/**
 	 * Attaches a two-phase schedule: the current price until the period ends,
 	 * then the target price. Stripe applies phase 2 at renewal without
 	 * proration and releases the subscription afterwards. Any scheduled change
-	 * must be released first: Stripe allows one schedule per subscription.
+	 * must be released first: Stripe allows one schedule per subscription. A
+	 * schedule whose change already applied is released here, silently.
 	 */
 	async schedule(
 		sub: Stripe.Subscription,
@@ -105,6 +150,7 @@ export class SubscriptionScheduleService {
 		if (!currentPriceId)
 			throw new BadRequestException("The subscription has no items");
 
+		await this.detachApplied(sub);
 		const stripe = this.stripeService.getClient();
 		const created = await stripe.subscriptionSchedules.create({
 			from_subscription: sub.id,
@@ -150,13 +196,18 @@ export class SubscriptionScheduleService {
 		return { effectiveAt: new Date(current.end_date * 1000) };
 	}
 
-	/** Removes the scheduled change, if any, and records who removed it. */
+	/**
+	 * Removes the scheduled change, if any, and records who removed it. A
+	 * schedule whose change already applied is only detached: nothing was
+	 * cancelled, so it writes no row and returns null.
+	 */
 	async release(
 		sub: Stripe.Subscription,
 		organizationId: string,
 		actorId: string,
 		reason?: ReleaseReason,
 	): Promise<ScheduledChange | null> {
+		if (await this.detachApplied(sub)) return null;
 		const change = await this.read(sub);
 		if (!change) return null;
 

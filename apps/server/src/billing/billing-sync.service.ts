@@ -19,6 +19,7 @@ import {
 	type SubscriptionEventType,
 	SubscriptionHistoryService,
 } from "./subscription-history.service";
+import { SubscriptionScheduleService } from "./subscription-schedule.service";
 
 /** Stripe statuses a subscription never leaves. */
 const TERMINAL_STATUSES = new Set(["canceled", "incomplete_expired"]);
@@ -50,6 +51,7 @@ export class BillingSyncService {
 		private stripeService: StripeService,
 		private organizations: BillingOrganizationService,
 		private history: SubscriptionHistoryService,
+		private schedules: SubscriptionScheduleService,
 	) {}
 
 	private async planForSubscription(
@@ -284,7 +286,10 @@ export class BillingSyncService {
 		if (!synced) return;
 		const organizationId = synced.organization.id;
 
-		await this.recordAppliedPlanChange(organizationId, sub, previous);
+		if (await this.recordAppliedPlanChange(organizationId, sub, previous))
+			// A scheduled change that just applied leaves its schedule active
+			// until the new phase ends; detach it so the next change can start.
+			await this.schedules.detachApplied(sub);
 
 		const statusType = statusChangeType(previous.status, sub.status);
 		if (statusType)
@@ -298,17 +303,19 @@ export class BillingSyncService {
 	/**
 	 * An applied price change. Keyed like the endpoints' own row for the same
 	 * change, so whichever writer lands second only fills in the actor.
+	 * Returns whether the price changed.
 	 */
 	private async recordAppliedPlanChange(
 		organizationId: string,
 		sub: Stripe.Subscription,
 		previous: Partial<Stripe.Subscription>,
-	) {
+	): Promise<boolean> {
 		const item = subscriptionItem(sub);
 		const oldPrice = previous.items?.data?.[0]?.price;
 		const newPriceId = priceIdOf(item?.price);
 		const oldPriceId = priceIdOf(oldPrice);
-		if (!item || !newPriceId || !oldPriceId || oldPriceId === newPriceId) return;
+		if (!item || !newPriceId || !oldPriceId || oldPriceId === newPriceId)
+			return false;
 
 		const [from, to] = await Promise.all([
 			this.organizations.pricedPlan(oldPrice),
@@ -318,7 +325,7 @@ export class BillingSyncService {
 			this.logger.warn(
 				`Skipping history for ${sub.id}: price ${oldPriceId} -> ${newPriceId} is not one of our plans`,
 			);
-			return;
+			return true;
 		}
 		await this.history.record({
 			organizationId,
@@ -328,6 +335,7 @@ export class BillingSyncService {
 			actorId: null,
 			dedupeKey: planChangeKey(sub.id, newPriceId, item.current_period_start),
 		});
+		return true;
 	}
 
 	private async onSubscriptionDeleted(
