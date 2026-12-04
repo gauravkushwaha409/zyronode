@@ -25,9 +25,9 @@ export const ENDPOINTS = {
 		// zyronode server endpoints (implemented)
 		PORTAL: (organizationId: string) =>
 			`/billing/organizations/${organizationId}/portal-session`,
-		// chatboq-parity paths for the billing-subscription feature; the
-		// services resolve against mock-billing-http until the server routes
-		// land (swap the constructors back to apiClient then).
+		// chatboq-parity paths for the billing-subscription feature. Routes in
+		// REAL_ROUTES (mock-billing-http) hit the server; the rest (access,
+		// usage, start-trial, storage, invoices) are still mocked there.
 		PLANS: "/billing/plans",
 		WORKSPACE_PLANS: "/billing/subscriptions/plans",
 		ACCESS: {

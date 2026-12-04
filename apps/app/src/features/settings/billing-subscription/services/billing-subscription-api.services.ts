@@ -64,9 +64,9 @@ import type { UpcomingInvoiceQuery } from "../types/upcoming-invoice.types";
 import type { CheckStorageMutation, UsageQuery } from "../types/usage.types";
 import { mockBillingHttp } from "./mock-billing-http";
 
-// The chatboq-parity billing routes are not on the server yet, so the feature
-// resolves against the mock transport. Swap this (and the two blob calls) back
-// to `apiClient` once they land.
+// Subscription lifecycle, plans, history and upcoming-invoice routes are real
+// (see REAL_ROUTES in mock-billing-http); the transport forwards those to
+// `apiClient` and still mocks access, usage, trial, storage and invoices.
 const billingHttp: AxiosInstance = mockBillingHttp;
 
 class BillingSubscriptionApiService extends BaseAPIService {

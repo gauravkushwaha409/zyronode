@@ -3,14 +3,51 @@ import type {
 	AxiosRequestConfig,
 	AxiosResponse,
 } from "@package/api-client";
+import { apiClient } from "@/lib";
 
 /**
- * Mock transport for the Billing & Subscription feature. The real server
- * routes are not ported yet, so the services resolve every call against
- * sample payloads shaped like the chatboq API. Swap the two service
- * constructors back to `apiClient` (and the two blob methods in
- * `billing-subscription-api.services.ts`) when the server lands.
+ * Transport for the Billing & Subscription feature. Routes listed in
+ * `REAL_ROUTES` are implemented on the server and forwarded to `apiClient`;
+ * every other call resolves against sample payloads shaped like the chatboq
+ * API. Remove a route from the mock (and add it to `REAL_ROUTES`) as the
+ * server implements it.
  */
+
+export const REAL_ROUTES: ReadonlyArray<{
+	method: "GET" | "POST";
+	path: string;
+}> = [
+	{ method: "GET", path: "/billing/plans" },
+	{ method: "GET", path: "/billing/subscriptions/plans" },
+	{ method: "GET", path: "/billing/subscriptions/current" },
+	{ method: "GET", path: "/billing/subscriptions/history" },
+	{ method: "GET", path: "/billing/subscriptions/upcoming-invoice" },
+	{ method: "POST", path: "/billing/subscriptions/upgrade/preview" },
+	{ method: "POST", path: "/billing/subscriptions/upgrade" },
+	{ method: "POST", path: "/billing/subscriptions/pending-change/complete" },
+	{ method: "POST", path: "/billing/subscriptions/cancel" },
+	{ method: "POST", path: "/billing/subscriptions/resume" },
+	{ method: "POST", path: "/billing/subscriptions/downgrade/preview" },
+	{ method: "POST", path: "/billing/subscriptions/downgrade" },
+	{ method: "POST", path: "/billing/subscriptions/downgrade/cancel" },
+	{
+		method: "POST",
+		path: "/billing/subscriptions/cycle/switch-to-annual/preview",
+	},
+	{ method: "POST", path: "/billing/subscriptions/cycle/switch-to-annual" },
+	{
+		method: "POST",
+		path: "/billing/subscriptions/cycle/schedule-switch-to-monthly/preview",
+	},
+	{
+		method: "POST",
+		path: "/billing/subscriptions/cycle/schedule-switch-to-monthly",
+	},
+	{
+		method: "POST",
+		path: "/billing/subscriptions/cycle/cancel-scheduled-switch",
+	},
+];
 
 type MockHandler = (
 	url: string,
@@ -1055,6 +1092,10 @@ async function request(
 	body?: unknown,
 	config?: AxiosRequestConfig,
 ): Promise<AxiosResponse> {
+	const path = url.split("?")[0];
+	if (REAL_ROUTES.some((r) => r.method === method && r.path === path)) {
+		return apiClient.request({ ...config, method, url, data: body });
+	}
 	const route = resolve(method, url);
 	if (!route) {
 		return envelope(
