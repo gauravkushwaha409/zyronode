@@ -176,17 +176,27 @@ export class SubscriptionLifecycleService {
 			});
 
 		await this.schedules.release(sub, organization.id, userId, "replaced");
-		const { effectiveAt } = await this.schedules.schedule(
-			sub,
-			"downgrade",
-			target,
-			organization.id,
-		);
+		let effectiveAt: Date;
+		if (target.toFree) {
+			await this.stripeService.getClient().subscriptions.update(sub.id, {
+				cancel_at_period_end: true,
+				metadata: { downgradeToPlanId: target.plan.id },
+			});
+			const end = sub.cancel_at ?? subscriptionItem(sub)?.current_period_end;
+			effectiveAt = new Date((end ?? 0) * 1000);
+		} else {
+			({ effectiveAt } = await this.schedules.schedule(
+				sub,
+				"downgrade",
+				{ ...target, priceId: target.priceId as string },
+				organization.id,
+			));
+		}
 		await this.historyService.record({
 			organizationId: organization.id,
 			type: "downgrade_scheduled",
 			actorId: userId,
-			from: { planId: target.current.id, interval: target.interval },
+			from: { planId: target.current.id, interval: target.currentInterval },
 			to: { planId: target.plan.id, interval: target.interval },
 		});
 		return {
@@ -223,14 +233,18 @@ export class SubscriptionLifecycleService {
 	}
 
 	/**
-	 * A paid downgrade: a different, cheaper plan at the subscription's own
-	 * interval, with a Stripe price to switch to.
+	 * A downgrade: a different, cheaper plan, at the subscription's own
+	 * interval with a Stripe price to switch to, or Free (a cancellation).
 	 */
 	private async downgradeTarget(
 		organization: BillingOrganization,
 		sub: Stripe.Subscription,
 		planId: number,
 	) {
+		if (sub.cancel_at_period_end && !sub.metadata?.downgradeToPlanId)
+			throw downgradeNotAllowed(
+				"Resume the subscription before scheduling a downgrade",
+			);
 		const interval = intervalForPrice(subscriptionItem(sub)?.price);
 		const currentPriceId = subscriptionPriceId(sub);
 		const current =
@@ -240,22 +254,31 @@ export class SubscriptionLifecycleService {
 		const target = await this.organizations.findPlanVariant(planId);
 		if (!current || !target)
 			throw downgradeNotAllowed("This plan cannot be scheduled as a downgrade");
-		// Task 6 adds the downgrade to Free (a cancellation at period end).
-		if (target.plan.slug === "free")
-			throw downgradeNotAllowed("Downgrading to Free is not available yet");
-		const priceId = this.organizations.planPriceId(target.plan, target.interval);
-		if (!priceId) throw downgradeNotAllowed("This plan cannot be bought online");
-		if (target.plan.id === current.id || target.interval !== interval)
+		const toFree = target.plan.slug === "free";
+		// Free has no Stripe price and only a monthly variant: it is reached by
+		// cancelling at period end, from either interval.
+		const priceId = toFree
+			? null
+			: this.organizations.planPriceId(target.plan, target.interval);
+		if (!toFree && !priceId)
+			throw downgradeNotAllowed("This plan cannot be bought online");
+		if (
+			target.plan.id === current.id ||
+			(!toFree && target.interval !== interval)
+		)
 			throw downgradeNotAllowed(
 				"A downgrade must move to another plan on the same billing cycle",
 			);
 		if (planPrice(target.plan, interval) >= planPrice(current, interval))
 			throw downgradeNotAllowed("A downgrade must move to a cheaper plan");
-		if (sub.cancel_at_period_end && !sub.metadata?.downgradeToPlanId)
-			throw downgradeNotAllowed(
-				"Resume the subscription before scheduling a downgrade",
-			);
-		return { plan: target.plan, interval, priceId, current };
+		return {
+			plan: target.plan,
+			interval: toFree ? ("monthly" as const) : interval,
+			priceId,
+			current,
+			toFree,
+			currentInterval: interval,
+		};
 	}
 
 	private async overLimitFeatures(

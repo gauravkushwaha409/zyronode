@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import type Stripe from "stripe";
 import type { Plan } from "../generated/prisma/client";
 import { StripeService } from "../stripe/stripe.service";
@@ -44,6 +44,8 @@ function isScheduledChangeKind(kind: unknown): kind is ScheduledChangeKind {
 
 @Injectable()
 export class SubscriptionScheduleService {
+	private readonly logger = new Logger(SubscriptionScheduleService.name);
+
 	constructor(
 		private stripeService: StripeService,
 		private organizations: BillingOrganizationService,
@@ -135,7 +137,14 @@ export class SubscriptionScheduleService {
 			});
 		} catch (error) {
 			// An untagged schedule would block the next change: detach it.
-			await stripe.subscriptionSchedules.release(created.id);
+			try {
+				await stripe.subscriptionSchedules.release(created.id);
+			} catch (cleanupError) {
+				this.logger.error(
+					`Could not release schedule ${created.id} after a failed update`,
+					cleanupError instanceof Error ? cleanupError.stack : String(cleanupError),
+				);
+			}
 			throw error;
 		}
 		return { effectiveAt: new Date(current.end_date * 1000) };

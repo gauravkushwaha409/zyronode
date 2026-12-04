@@ -97,6 +97,28 @@ describe("SubscriptionScheduleService", () => {
 		expect(stripe.subscriptionSchedules.release).toHaveBeenCalledWith("sched_1");
 	});
 
+	it("schedule rethrows the update error when the cleanup release also fails", async () => {
+		const { service, stripe } = build();
+		stripe.subscriptionSchedules.create.mockResolvedValue({
+			id: "sched_1",
+			phases: [{ start_date: PERIOD_START, end_date: PERIOD_END }],
+		});
+		const updateError = new Error("update failed");
+		stripe.subscriptionSchedules.update.mockRejectedValue(updateError);
+		stripe.subscriptionSchedules.release.mockRejectedValue(
+			new Error("release failed"),
+		);
+
+		await expect(
+			service.schedule(
+				subscription() as never,
+				"downgrade",
+				{ plan: starter as never, interval: "monthly", priceId: "price_starter_m" },
+				"org-1",
+			),
+		).rejects.toBe(updateError);
+	});
+
 	it("read returns the target of an active schedule", async () => {
 		const { service, stripe } = build();
 		const res = await service.read(
