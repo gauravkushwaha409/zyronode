@@ -8,6 +8,13 @@ const freeTagged = () =>
 		metadata: { downgradeToPlanId: "plan-free" },
 	});
 
+const noPeriodEnd = () =>
+	subscription({
+		items: {
+			data: [{ price: { id: "price_pro_m", recurring: { interval: "month" } } }],
+		},
+	});
+
 describe("downgrade to Free", () => {
 	it("yearly subscriber can downgrade to Free", async () => {
 		const { lifecycle, stripe, history } = await build({ members: 1 });
@@ -100,5 +107,29 @@ describe("downgrade to Free", () => {
 			metadata: { downgradeToPlanId: "" },
 		});
 		expect(stripe.subscriptionSchedules.create).toHaveBeenCalled();
+	});
+
+	it("Free downgrade without a Stripe period end uses the workspace's", async () => {
+		const { lifecycle, stripe } = await build({ members: 1 });
+		stripe.subscriptions.retrieve.mockResolvedValue(noPeriodEnd());
+		const res = await lifecycle.scheduleDowngrade("owner-1", undefined, {
+			plan_id: 1,
+		});
+		expect(res.effective_at).toBe(new Date(PERIOD_END * 1000).toISOString());
+	});
+
+	it("Free downgrade reports no date when no period end is known", async () => {
+		const { lifecycle, stripe, prisma } = await build({ members: 1 });
+		prisma.organization.findUnique.mockResolvedValue({
+			id: "org-1",
+			stripeSubscriptionId: "sub_1",
+			subscriptionPeriodEnd: null,
+			plan: null,
+		});
+		stripe.subscriptions.retrieve.mockResolvedValue(noPeriodEnd());
+		const res = await lifecycle.scheduleDowngrade("owner-1", undefined, {
+			plan_id: 1,
+		});
+		expect(res.effective_at).toBeNull();
 	});
 });

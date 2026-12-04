@@ -25,7 +25,7 @@ export type SubscriptionEventType =
 	| "cycle_switch_to_monthly_cancelled"
 	| "cycle_switch_to_monthly_applied";
 
-interface PlanRef {
+export interface PlanRef {
 	planId: string;
 	interval: PlanInterval;
 }

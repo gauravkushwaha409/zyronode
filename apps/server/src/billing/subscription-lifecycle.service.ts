@@ -6,6 +6,7 @@ import {
 import type Stripe from "stripe";
 import type { Plan } from "../generated/prisma/client";
 import { StripeService } from "../stripe/stripe.service";
+import { BillingService, type PlanChangeTarget } from "./billing.service";
 import { BillingOrganizationService } from "./billing-organization.service";
 import type { CancelSubscriptionDto } from "./dto/cancel-subscription.dto";
 import type { ListHistoryQueryDto } from "./dto/list-history-query.dto";
@@ -31,6 +32,15 @@ type BillingOrganization = Awaited<
 	ReturnType<BillingOrganizationService["ownerOrganization"]>
 >;
 
+/** A downgrade either cancels into Free or schedules a cheaper paid price. */
+type DowngradeTarget = {
+	current: Plan;
+	currentInterval: PlanInterval;
+} & (
+	| { toFree: true; plan: Plan; interval: "monthly" }
+	| { toFree: false; plan: Plan; interval: PlanInterval; priceId: string }
+);
+
 function isoDate(seconds: number | null | undefined) {
 	return seconds ? new Date(seconds * 1000).toISOString() : null;
 }
@@ -46,6 +56,13 @@ function downgradeNotAllowed(message: string) {
 	});
 }
 
+function cycleSwitchNotAllowed(message: string) {
+	return new BadRequestException({
+		message,
+		error_code: "cycle_switch_not_allowed",
+	});
+}
+
 @Injectable()
 export class SubscriptionLifecycleService {
 	constructor(
@@ -53,6 +70,7 @@ export class SubscriptionLifecycleService {
 		private stripeService: StripeService,
 		private historyService: SubscriptionHistoryService,
 		private schedules: SubscriptionScheduleService,
+		private billing: BillingService,
 	) {}
 
 	async cancel(
@@ -176,21 +194,28 @@ export class SubscriptionLifecycleService {
 			});
 
 		await this.schedules.release(sub, organization.id, userId, "replaced");
-		let effectiveAt: Date;
+		let effectiveAt: string | null;
 		if (target.toFree) {
 			await this.stripeService.getClient().subscriptions.update(sub.id, {
 				cancel_at_period_end: true,
 				metadata: { downgradeToPlanId: target.plan.id },
 			});
-			const end = sub.cancel_at ?? subscriptionItem(sub)?.current_period_end;
-			effectiveAt = new Date((end ?? 0) * 1000);
+			effectiveAt =
+				isoDate(sub.cancel_at ?? subscriptionItem(sub)?.current_period_end) ??
+				organization.subscriptionPeriodEnd?.toISOString() ??
+				null;
 		} else {
-			({ effectiveAt } = await this.schedules.schedule(
+			const scheduled = await this.schedules.schedule(
 				sub,
 				"downgrade",
-				{ ...target, priceId: target.priceId as string },
+				{
+					plan: target.plan,
+					interval: target.interval,
+					priceId: target.priceId,
+				},
 				organization.id,
-			));
+			);
+			effectiveAt = scheduled.effectiveAt.toISOString();
 		}
 		await this.historyService.record({
 			organizationId: organization.id,
@@ -205,7 +230,7 @@ export class SubscriptionLifecycleService {
 				target.plan.serialId,
 				target.interval,
 			),
-			effective_at: effectiveAt.toISOString(),
+			effective_at: effectiveAt,
 			over_limit_features: [] as OverLimitFeature[],
 		};
 	}
@@ -240,45 +265,206 @@ export class SubscriptionLifecycleService {
 		organization: BillingOrganization,
 		sub: Stripe.Subscription,
 		planId: number,
-	) {
+	): Promise<DowngradeTarget> {
 		if (sub.cancel_at_period_end && !sub.metadata?.downgradeToPlanId)
 			throw downgradeNotAllowed(
 				"Resume the subscription before scheduling a downgrade",
 			);
-		const interval = intervalForPrice(subscriptionItem(sub)?.price);
+		const { current, interval } = await this.currentPlan(organization, sub);
+		const target = await this.organizations.findPlanVariant(planId);
+		if (!current || !target)
+			throw downgradeNotAllowed("This plan cannot be scheduled as a downgrade");
+		const sameCycleOnly = () =>
+			downgradeNotAllowed(
+				"A downgrade must move to another plan on the same billing cycle",
+			);
+
+		let result: DowngradeTarget;
+		if (target.plan.slug === "free") {
+			// Free has no Stripe price and only a monthly variant: it is reached
+			// by cancelling at period end, from either interval.
+			result = {
+				toFree: true,
+				plan: target.plan,
+				interval: "monthly",
+				current,
+				currentInterval: interval,
+			};
+		} else {
+			const priceId = this.organizations.planPriceId(target.plan, target.interval);
+			if (!priceId) throw downgradeNotAllowed("This plan cannot be bought online");
+			if (target.interval !== interval) throw sameCycleOnly();
+			result = {
+				toFree: false,
+				plan: target.plan,
+				interval,
+				priceId,
+				current,
+				currentInterval: interval,
+			};
+		}
+		if (target.plan.id === current.id) throw sameCycleOnly();
+		if (planPrice(target.plan, interval) >= planPrice(current, interval))
+			throw downgradeNotAllowed("A downgrade must move to a cheaper plan");
+		return result;
+	}
+
+	async previewSwitchToAnnual(
+		userId: string,
+		organizationId: string | undefined,
+		dto: PlanTargetDto,
+	) {
+		const target = await this.annualTarget(userId, organizationId, dto.plan_id);
+		return this.billing.previewPlanChange(userId, organizationId, target);
+	}
+
+	/** The upgrade path: charged now, resumes or replaces pending changes. */
+	async switchToAnnual(
+		userId: string,
+		organizationId: string | undefined,
+		dto: PlanTargetDto,
+	) {
+		const target = await this.annualTarget(userId, organizationId, dto.plan_id);
+		return this.billing.applyPlanChange(
+			userId,
+			organizationId,
+			target,
+			"cycle_switched_to_annual",
+		);
+	}
+
+	async previewSwitchToMonthly(
+		userId: string,
+		organizationId: string | undefined,
+		dto: PlanTargetDto,
+	) {
+		const organization = await this.organizations.ownerOrganization(
+			userId,
+			organizationId,
+		);
+		const sub = await this.loadSubscription(organization);
+		await this.monthlyTarget(organization, sub, dto.plan_id);
+		return { effective_at: isoDate(subscriptionItem(sub)?.current_period_end) };
+	}
+
+	async scheduleSwitchToMonthly(
+		userId: string,
+		organizationId: string | undefined,
+		dto: PlanTargetDto,
+	) {
+		const organization = await this.organizations.ownerOrganization(
+			userId,
+			organizationId,
+		);
+		const sub = await this.loadSubscription(organization);
+		const target = await this.monthlyTarget(organization, sub, dto.plan_id);
+
+		await this.schedules.release(sub, organization.id, userId, "replaced");
+		const { effectiveAt } = await this.schedules.schedule(
+			sub,
+			"switch_to_monthly",
+			target,
+			organization.id,
+		);
+		await this.historyService.record({
+			organizationId: organization.id,
+			type: "cycle_switch_to_monthly_scheduled",
+			actorId: userId,
+			from: { planId: target.plan.id, interval: "annually" },
+			to: { planId: target.plan.id, interval: "monthly" },
+		});
+		return {
+			subscription_uuid: sub.id,
+			scheduled_downgrade_plan_id: planVariantId(target.plan.serialId, "monthly"),
+			effective_at: effectiveAt.toISOString(),
+		};
+	}
+
+	async cancelScheduledSwitch(
+		userId: string,
+		organizationId: string | undefined,
+	) {
+		const organization = await this.organizations.ownerOrganization(
+			userId,
+			organizationId,
+		);
+		const sub = await this.loadSubscription(organization);
+		const change = await this.schedules.read(sub);
+		if (change?.kind !== "switch_to_monthly")
+			throw new BadRequestException({
+				message: "No switch to monthly billing is scheduled",
+				error_code: "no_scheduled_change",
+			});
+		await this.schedules.release(sub, organization.id, userId);
+		return { subscription_uuid: sub.id, scheduled_downgrade_plan_id: null };
+	}
+
+	/** The current plan's yearly variant, from a monthly subscription. */
+	private async annualTarget(
+		userId: string,
+		organizationId: string | undefined,
+		planId: number,
+	): Promise<PlanChangeTarget> {
+		const organization = await this.organizations.ownerOrganization(
+			userId,
+			organizationId,
+		);
+		const sub = await this.loadSubscription(organization);
+		const { current, interval } = await this.currentPlan(organization, sub);
+		const target = await this.organizations.findPlanVariant(planId);
+		if (
+			!current ||
+			!target ||
+			target.plan.id !== current.id ||
+			target.interval !== "annually" ||
+			interval !== "monthly"
+		)
+			throw cycleSwitchNotAllowed(
+				"Only a monthly subscription can switch to its plan's yearly price",
+			);
+		return target;
+	}
+
+	/** The current plan's monthly variant, from a yearly subscription. */
+	private async monthlyTarget(
+		organization: BillingOrganization,
+		sub: Stripe.Subscription,
+		planId: number,
+	) {
+		if (sub.cancel_at_period_end && !sub.metadata?.downgradeToPlanId)
+			throw cycleSwitchNotAllowed(
+				"Resume the subscription before switching to monthly billing",
+			);
+		const { current, interval } = await this.currentPlan(organization, sub);
+		const target = await this.organizations.findPlanVariant(planId);
+		const priceId = target
+			? this.organizations.planPriceId(target.plan, "monthly")
+			: null;
+		if (
+			!current ||
+			!target ||
+			!priceId ||
+			target.plan.id !== current.id ||
+			target.interval !== "monthly" ||
+			interval !== "annually"
+		)
+			throw cycleSwitchNotAllowed(
+				"Only a yearly subscription can switch to its plan's monthly price",
+			);
+		return { plan: target.plan, interval: "monthly" as const, priceId };
+	}
+
+	/** The plan the subscription's price sells, else the stored plan. */
+	private async currentPlan(
+		organization: BillingOrganization,
+		sub: Stripe.Subscription,
+	) {
 		const currentPriceId = subscriptionPriceId(sub);
 		const current =
 			(currentPriceId
 				? await this.organizations.planForPrice(currentPriceId)
 				: null) ?? organization.plan;
-		const target = await this.organizations.findPlanVariant(planId);
-		if (!current || !target)
-			throw downgradeNotAllowed("This plan cannot be scheduled as a downgrade");
-		const toFree = target.plan.slug === "free";
-		// Free has no Stripe price and only a monthly variant: it is reached by
-		// cancelling at period end, from either interval.
-		const priceId = toFree
-			? null
-			: this.organizations.planPriceId(target.plan, target.interval);
-		if (!toFree && !priceId)
-			throw downgradeNotAllowed("This plan cannot be bought online");
-		if (
-			target.plan.id === current.id ||
-			(!toFree && target.interval !== interval)
-		)
-			throw downgradeNotAllowed(
-				"A downgrade must move to another plan on the same billing cycle",
-			);
-		if (planPrice(target.plan, interval) >= planPrice(current, interval))
-			throw downgradeNotAllowed("A downgrade must move to a cheaper plan");
-		return {
-			plan: target.plan,
-			interval: toFree ? ("monthly" as const) : interval,
-			priceId,
-			current,
-			toFree,
-			currentInterval: interval,
-		};
+		return { current, interval: intervalForPrice(subscriptionItem(sub)?.price) };
 	}
 
 	private async overLimitFeatures(

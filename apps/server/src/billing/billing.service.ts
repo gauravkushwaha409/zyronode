@@ -20,15 +20,55 @@ import {
 	type PlanInterval,
 	planVariantId,
 	STRIPE_STATUS_MAP,
+	subscriptionItem,
+	subscriptionPriceId,
 } from "./plan-variant";
+import {
+	type PlanRef,
+	planChangeKey,
+	SubscriptionHistoryService,
+} from "./subscription-history.service";
 import {
 	type ScheduledChange,
 	SubscriptionScheduleService,
 } from "./subscription-schedule.service";
 
 type PlanChangeStatus = "applied" | "requires_action";
+export type PlanChangeKind = "upgraded" | "cycle_switched_to_annual";
+
+export interface PlanChangeTarget {
+	plan: Plan;
+	interval: PlanInterval;
+}
+
+export interface PlanChangeResult {
+	status: PlanChangeStatus;
+	client_secret: string | null;
+	subscription_uuid: string;
+	/** Still the old plan while `status` is `requires_action`. */
+	plan_id: number;
+	subscription_status: string;
+}
+
 const SINGLE_INTERVAL_PLAN_SLUGS = new Set(["free", "enterprise"]);
 const CONTACT_SALES_PLAN_SLUGS = new Set(["enterprise"]);
+
+function planRef(target: PlanChangeTarget): PlanRef {
+	return { planId: target.plan.id, interval: target.interval };
+}
+
+function priceIdOf(price: Stripe.Price | string | null | undefined) {
+	return typeof price === "string" ? price : price?.id;
+}
+
+/** The old price: the one credited by the change's proration line. */
+function replacedPriceId(invoice: Stripe.Invoice) {
+	const credit = invoice.lines?.data.find(
+		(line) =>
+			line.amount < 0 && line.parent?.subscription_item_details?.proration,
+	);
+	return priceIdOf(credit?.pricing?.price_details?.price);
+}
 
 @Injectable()
 export class BillingService {
@@ -39,6 +79,7 @@ export class BillingService {
 		private organizations: BillingOrganizationService,
 		private sync: BillingSyncService,
 		private schedules: SubscriptionScheduleService,
+		private history: SubscriptionHistoryService,
 		@Inject(appConfig.KEY) private app: ConfigType<typeof appConfig>,
 	) {}
 
@@ -211,7 +252,7 @@ export class BillingService {
 				error_code: "subscription_not_found",
 			});
 		return stripe.subscriptions.retrieve(stripeSubscriptionId, {
-			expand: ["items.data.price"],
+			expand: ["items.data.price", "schedule"],
 		});
 	}
 
@@ -220,7 +261,7 @@ export class BillingService {
 		status: PlanChangeStatus,
 		clientSecret: string | null,
 		planId: number,
-	) {
+	): PlanChangeResult {
 		return {
 			status,
 			client_secret: clientSecret,
@@ -231,38 +272,93 @@ export class BillingService {
 		};
 	}
 
+	private async requirePlanVariant(
+		planId: string | number,
+	): Promise<PlanChangeTarget> {
+		const target = await this.organizations.findPlanVariant(planId);
+		if (!target)
+			throw new NotFoundException({
+				message: "Plan not found",
+				error_code: "checkout_plan_unavailable",
+			});
+		return target;
+	}
+
+	private requirePriceId(target: PlanChangeTarget) {
+		const priceId = this.organizations.planPriceId(target.plan, target.interval);
+		if (!priceId)
+			throw new BadRequestException({
+				message: "This plan has no Stripe price for the current interval",
+				error_code: "checkout_plan_unavailable",
+			});
+		return priceId;
+	}
+
+	/** The plan and interval a Stripe price sells, if it is one of ours. */
+	private async pricedPlan(
+		priceId: string | undefined,
+	): Promise<PlanChangeTarget | null> {
+		const plan = priceId ? await this.organizations.planForPrice(priceId) : null;
+		if (!plan) return null;
+		return {
+			plan,
+			interval: plan.stripeAnnualPriceId === priceId ? "annually" : "monthly",
+		};
+	}
+
+	/**
+	 * One history row per applied change. The webhook writes the same key
+	 * with no actor; whichever lands second only fills in the actor.
+	 */
+	private recordPlanChange(
+		organizationId: string,
+		actorId: string,
+		kind: PlanChangeKind,
+		subscriptionId: string,
+		from: PlanChangeTarget | null,
+		to: PlanChangeTarget,
+		applied: { priceId: string; periodStart: number },
+	) {
+		return this.history.record({
+			organizationId,
+			type: kind,
+			actorId,
+			from: from ? planRef(from) : null,
+			to: planRef(to),
+			dedupeKey: planChangeKey(
+				subscriptionId,
+				applied.priceId,
+				applied.periodStart,
+			),
+		});
+	}
+
 	async previewUpgrade(
 		userId: string,
 		organizationId: string | undefined,
 		planId: string | number,
+	) {
+		const target = await this.requirePlanVariant(planId);
+		return this.previewPlanChange(userId, organizationId, target);
+	}
+
+	/** The prorated charge `applyPlanChange` would invoice today. */
+	async previewPlanChange(
+		userId: string,
+		organizationId: string | undefined,
+		target: PlanChangeTarget,
 	) {
 		const stripe = this.requireStripe();
 		const organization = await this.organizations.ownerOrganization(
 			userId,
 			organizationId,
 		);
-		const targetPlan = await this.organizations.findPlanVariant(planId);
-		if (!targetPlan)
-			throw new NotFoundException({
-				message: "Plan not found",
-				error_code: "checkout_plan_unavailable",
-			});
-
 		const subscription = await this.loadSubscriptionForChange(
 			organization.stripeSubscriptionId,
 		);
-		const item = subscription.items.data[0];
+		const item = subscriptionItem(subscription);
 		if (!item) throw new BadRequestException("The subscription has no items");
-
-		const priceId = this.organizations.planPriceId(
-			targetPlan.plan,
-			targetPlan.interval,
-		);
-		if (!priceId)
-			throw new BadRequestException({
-				message: "This plan has no Stripe price for the current interval",
-				error_code: "checkout_plan_unavailable",
-			});
+		const priceId = this.requirePriceId(target);
 
 		const preview = await stripe.invoices.createPreview({
 			subscription: subscription.id,
@@ -286,66 +382,74 @@ export class BillingService {
 		};
 	}
 
-	/**
-	 * Swaps the subscription item and immediately invoices the proration. With
-	 * `pending_if_incomplete` the change is only applied once the invoice is
-	 * paid, so a declined or abandoned bank check leaves the old plan in place.
-	 */
 	async upgradeSubscription(
 		userId: string,
 		organizationId: string | undefined,
 		planId: string | number,
 	) {
+		const target = await this.requirePlanVariant(planId);
+		return this.applyPlanChange(userId, organizationId, target, "upgraded");
+	}
+
+	/**
+	 * Swaps the subscription item and immediately invoices the proration. With
+	 * `pending_if_incomplete` the change is only applied once the invoice is
+	 * paid, so a declined or abandoned bank check leaves the old plan in place.
+	 *
+	 * A pending cancellation is resumed first, or a scheduled change released.
+	 * Neither is undone if the payment then fails (owner decision).
+	 */
+	async applyPlanChange(
+		userId: string,
+		organizationId: string | undefined,
+		target: PlanChangeTarget,
+		kind: PlanChangeKind,
+	): Promise<PlanChangeResult> {
 		const stripe = this.requireStripe();
 		const organization = await this.organizations.ownerOrganization(
 			userId,
 			organizationId,
 		);
-		const targetPlan = await this.organizations.findPlanVariant(planId);
-		if (!targetPlan)
-			throw new NotFoundException({
-				message: "Plan not found",
-				error_code: "checkout_plan_unavailable",
-			});
-
 		const subscription = await this.loadSubscriptionForChange(
 			organization.stripeSubscriptionId,
 		);
-		const item = subscription.items.data[0];
+		const item = subscriptionItem(subscription);
 		if (!item) throw new BadRequestException("The subscription has no items");
+		const priceId = this.requirePriceId(target);
+		const from = await this.pricedPlan(subscriptionPriceId(subscription));
 
-		const priceId = this.organizations.planPriceId(
-			targetPlan.plan,
-			targetPlan.interval,
-		);
-		if (!priceId)
-			throw new BadRequestException({
-				message: "This plan has no Stripe price for the current interval",
-				error_code: "checkout_plan_unavailable",
-			});
+		await this.clearPendingChange(subscription, organization.id, userId);
 
-		const prorationDate = Math.floor(Date.now() / 1000);
+		// Stripe accepts only a few parameters alongside `pending_if_incomplete`;
+		// `metadata` is not one of them.
 		const updated = await stripe.subscriptions.update(subscription.id, {
 			items: [{ id: item.id, price: priceId }],
 			proration_behavior: "always_invoice",
 			payment_behavior: "pending_if_incomplete",
-			proration_date: prorationDate,
-			metadata: {
-				...subscription.metadata,
-				organizationId: organization.id,
-				pendingPlanId: targetPlan.plan.id,
-			},
+			proration_date: Math.floor(Date.now() / 1000),
 			expand: ["latest_invoice"],
 		});
 
 		const invoice = updated.latest_invoice as Stripe.Invoice | null;
 		if (invoice?.status === "paid") {
 			await this.sync.syncOrganizationSubscription(updated);
+			await this.recordPlanChange(
+				organization.id,
+				userId,
+				kind,
+				updated.id,
+				from,
+				target,
+				{
+					priceId,
+					periodStart: (subscriptionItem(updated) ?? item).current_period_start,
+				},
+			);
 			return this.planChangeResponse(
 				updated,
 				"applied",
 				null,
-				planVariantId(targetPlan.plan.serialId, targetPlan.interval),
+				planVariantId(target.plan.serialId, target.interval),
 			);
 		}
 
@@ -377,14 +481,45 @@ export class BillingService {
 	}
 
 	/**
+	 * Auto-resume a pending cancellation (and drop a Free-downgrade tag), or
+	 * release a scheduled change, before the price changes.
+	 */
+	private async clearPendingChange(
+		subscription: Stripe.Subscription,
+		organizationId: string,
+		userId: string,
+	) {
+		if (subscription.cancel_at_period_end) {
+			await this.requireStripe().subscriptions.update(subscription.id, {
+				cancel_at_period_end: false,
+				metadata: { downgradeToPlanId: "" },
+			});
+			await this.history.record({
+				organizationId,
+				type: "resumed",
+				actorId: userId,
+			});
+			return;
+		}
+		await this.schedules.release(
+			subscription,
+			organizationId,
+			userId,
+			"replaced_by_upgrade",
+		);
+	}
+
+	/**
 	 * Called after Stripe.js finished the bank's check (or when a redirect
 	 * brought the member back). The pending update is applied by Stripe once
-	 * the invoice is paid; until then the caller should poll.
+	 * the invoice is paid; until then the caller should poll. The webhook may
+	 * already have mirrored the new plan, so an applied change is recognised
+	 * by its paid `subscription_update` invoice, not by the stored plan.
 	 */
 	async completePendingPlanChange(
 		userId: string,
 		organizationId: string | undefined,
-	) {
+	): Promise<PlanChangeResult> {
 		const stripe = this.requireStripe();
 		const organization = await this.organizations.ownerOrganization(
 			userId,
@@ -403,43 +538,32 @@ export class BillingService {
 		const invoice = subscription.latest_invoice as Stripe.Invoice | null;
 
 		if (subscription.pending_update) {
-			if (invoice?.status === "paid") {
-				const synced = await this.sync.syncOrganizationSubscription(
-					subscription,
-					true,
-				);
-				const pendingPrice =
-					subscription.pending_update.subscription_items?.[0]?.price;
-				return this.planChangeResponse(
-					subscription,
-					"applied",
-					null,
-					synced?.plan
-						? planVariantId(synced.plan.serialId, intervalForPrice(pendingPrice))
-						: 0,
-				);
-			}
-			throw new ConflictException({
-				message: "The plan change payment is still pending",
-				error_code: "plan_change_payment_pending",
-			});
+			if (invoice?.status !== "paid")
+				throw new ConflictException({
+					message: "The plan change payment is still pending",
+					error_code: "plan_change_payment_pending",
+				});
+			await this.sync.syncOrganizationSubscription(subscription, true);
+			return this.completedPlanChange(
+				organization.id,
+				userId,
+				subscription,
+				subscriptionPriceId(subscription),
+				subscription.pending_update.subscription_items?.[0],
+			);
 		}
 
-		const currentPriceId = subscription.items.data[0]?.price?.id;
-		const plan = currentPriceId
-			? await this.organizations.planForPrice(currentPriceId)
-			: null;
-		if (plan && plan.id !== organization.planId) {
-			const synced = await this.sync.syncOrganizationSubscription(subscription);
-			const appliedPlan = synced?.plan ?? plan;
-			return this.planChangeResponse(
+		if (
+			invoice?.status === "paid" &&
+			invoice.billing_reason === "subscription_update"
+		) {
+			await this.sync.syncOrganizationSubscription(subscription);
+			return this.completedPlanChange(
+				organization.id,
+				userId,
 				subscription,
-				"applied",
-				null,
-				planVariantId(
-					appliedPlan.serialId,
-					this.subscriptionPlanInterval(subscription),
-				),
+				replacedPriceId(invoice),
+				subscriptionItem(subscription),
 			);
 		}
 
@@ -447,6 +571,42 @@ export class BillingService {
 			message: "No plan change is pending",
 			error_code: "plan_change_not_pending",
 		});
+	}
+
+	private async completedPlanChange(
+		organizationId: string,
+		userId: string,
+		subscription: Stripe.Subscription,
+		fromPriceId: string | undefined,
+		appliedItem: Stripe.SubscriptionItem | undefined,
+	) {
+		const priceId = appliedItem ? priceIdOf(appliedItem.price) : undefined;
+		const to = await this.pricedPlan(priceId);
+		if (!appliedItem || !priceId || !to)
+			return this.planChangeResponse(subscription, "applied", null, 0);
+
+		const from = await this.pricedPlan(fromPriceId);
+		const kind: PlanChangeKind =
+			from?.plan.id === to.plan.id &&
+			from.interval === "monthly" &&
+			to.interval === "annually"
+				? "cycle_switched_to_annual"
+				: "upgraded";
+		await this.recordPlanChange(
+			organizationId,
+			userId,
+			kind,
+			subscription.id,
+			from,
+			to,
+			{ priceId, periodStart: appliedItem.current_period_start },
+		);
+		return this.planChangeResponse(
+			subscription,
+			"applied",
+			null,
+			planVariantId(to.plan.serialId, to.interval),
+		);
 	}
 
 	async createCheckoutSession(

@@ -77,6 +77,60 @@ export class SubscriptionLifecycleController {
 		return this.lifecycle.cancelScheduledDowngrade(userId, organizationId);
 	}
 
+	@Post("cycle/switch-to-annual/preview")
+	@HttpCode(200)
+	@ApiOperation({ summary: "Preview the prorated charge to switch to yearly" })
+	previewSwitchToAnnual(
+		@Body() dto: PlanTargetDto,
+		@CurrentUser("id") userId: string,
+		@ActiveOrganizationId() organizationId: string | undefined,
+	) {
+		return this.lifecycle.previewSwitchToAnnual(userId, organizationId, dto);
+	}
+
+	@Post("cycle/switch-to-annual")
+	@HttpCode(200)
+	@ApiOperation({ summary: "Switch to yearly billing now" })
+	switchToAnnual(
+		@Body() dto: PlanTargetDto,
+		@CurrentUser("id") userId: string,
+		@ActiveOrganizationId() organizationId: string | undefined,
+	) {
+		return this.lifecycle.switchToAnnual(userId, organizationId, dto);
+	}
+
+	@Post("cycle/schedule-switch-to-monthly/preview")
+	@HttpCode(200)
+	@ApiOperation({ summary: "Preview when a switch to monthly takes effect" })
+	previewSwitchToMonthly(
+		@Body() dto: PlanTargetDto,
+		@CurrentUser("id") userId: string,
+		@ActiveOrganizationId() organizationId: string | undefined,
+	) {
+		return this.lifecycle.previewSwitchToMonthly(userId, organizationId, dto);
+	}
+
+	@Post("cycle/schedule-switch-to-monthly")
+	@HttpCode(200)
+	@ApiOperation({ summary: "Switch to monthly billing at the period end" })
+	scheduleSwitchToMonthly(
+		@Body() dto: PlanTargetDto,
+		@CurrentUser("id") userId: string,
+		@ActiveOrganizationId() organizationId: string | undefined,
+	) {
+		return this.lifecycle.scheduleSwitchToMonthly(userId, organizationId, dto);
+	}
+
+	@Post("cycle/cancel-scheduled-switch")
+	@HttpCode(200)
+	@ApiOperation({ summary: "Cancel the scheduled switch to monthly billing" })
+	cancelScheduledSwitch(
+		@CurrentUser("id") userId: string,
+		@ActiveOrganizationId() organizationId: string | undefined,
+	) {
+		return this.lifecycle.cancelScheduledSwitch(userId, organizationId);
+	}
+
 	@Get("history")
 	@ApiOperation({ summary: "List subscription history events" })
 	history(

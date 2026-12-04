@@ -38,8 +38,8 @@ const PLANS = [
 		serialId: 4,
 		monthlyPrice: 50,
 		annualPrice: 500,
-		stripeMonthlyPriceId: "price_business_m",
-		stripeAnnualPriceId: "price_business_y",
+		stripeMonthlyPriceId: "price_biz_m",
+		stripeAnnualPriceId: "price_biz_y",
 		maxMembers: null,
 	}),
 	plan({
@@ -104,19 +104,22 @@ export async function build(opts: { members?: number } = {}) {
 		organizations,
 		history as never,
 	);
+	const sync = { syncOrganizationSubscription: vi.fn().mockResolvedValue(null) };
+	const billing = new BillingService(
+		prisma as never,
+		stripeService as never,
+		organizations,
+		sync as never,
+		schedules,
+		history as never,
+		{ appUrl: "http://localhost" } as never,
+	);
 	const lifecycle = new SubscriptionLifecycleService(
 		organizations,
 		stripeService as never,
 		history as never,
 		schedules,
+		billing,
 	);
-	const billing = new BillingService(
-		prisma as never,
-		stripeService as never,
-		organizations,
-		{} as never,
-		schedules,
-		{ appUrl: "http://localhost" } as never,
-	);
-	return { lifecycle, billing, stripe, history, prisma };
+	return { lifecycle, billing, stripe, history, prisma, sync };
 }
