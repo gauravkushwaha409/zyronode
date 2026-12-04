@@ -55,6 +55,32 @@ function taggedTarget(schedule: Stripe.SubscriptionSchedule): {
 	return { kind, targetPlanId, targetInterval };
 }
 
+type PhaseDiscountParam =
+	Stripe.SubscriptionScheduleUpdateParams.Phase.Discount;
+
+function idOf(ref: string | { id: string } | null | undefined) {
+	return typeof ref === "string" ? ref : ref?.id;
+}
+
+/**
+ * A phase's discounts as update params. Stripe replaces a phase's params on
+ * update, so the discounts `from_subscription` copied in must be sent back.
+ * An existing discount is reused (keeping its remaining duration) before a
+ * promotion code or coupon would create a new one.
+ */
+function discountParams(
+	phase: Stripe.SubscriptionSchedule.Phase,
+): PhaseDiscountParam[] {
+	return (phase.discounts ?? []).flatMap((d): PhaseDiscountParam[] => {
+		const discount = idOf(d.discount);
+		if (discount) return [{ discount }];
+		const promotionCode = idOf(d.promotion_code);
+		if (promotionCode) return [{ promotion_code: promotionCode }];
+		const coupon = idOf(d.coupon);
+		return coupon ? [{ coupon }] : [];
+	});
+}
+
 /**
  * Whether the schedule has entered its last phase: the change has applied.
  * Stripe releases the schedule only when that phase ends, a whole month or
@@ -156,6 +182,11 @@ export class SubscriptionScheduleService {
 			from_subscription: sub.id,
 		});
 		const current = created.phases[0];
+		const currentItem = current.items?.[0];
+		const quantity = currentItem?.quantity ?? 1;
+		const taxRates = (currentItem?.tax_rates ?? []).map((rate) => rate.id);
+		const discounts = discountParams(current);
+		const keptDiscounts = discounts.length ? { discounts } : {};
 		try {
 			await stripe.subscriptionSchedules.update(created.id, {
 				end_behavior: "release",
@@ -167,12 +198,20 @@ export class SubscriptionScheduleService {
 				},
 				phases: [
 					{
-						items: [{ price: currentPriceId, quantity: 1 }],
+						items: [
+							{
+								price: currentPriceId,
+								quantity,
+								...(taxRates.length ? { tax_rates: taxRates } : {}),
+							},
+						],
+						...keptDiscounts,
 						start_date: current.start_date,
 						end_date: current.end_date,
 					},
 					{
-						items: [{ price: target.priceId, quantity: 1 }],
+						items: [{ price: target.priceId, quantity }],
+						...keptDiscounts,
 						duration: {
 							interval: target.interval === "annually" ? "year" : "month",
 							interval_count: 1,

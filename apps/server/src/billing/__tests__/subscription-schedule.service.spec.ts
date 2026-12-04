@@ -77,6 +77,60 @@ describe("SubscriptionScheduleService", () => {
 		expect(res).toEqual({ effectiveAt: new Date(PERIOD_END * 1000) });
 	});
 
+	it("schedule keeps the copied discounts, quantity and tax rates", async () => {
+		const { service, stripe } = build();
+		stripe.subscriptionSchedules.create.mockResolvedValue({
+			id: "sched_1",
+			phases: [
+				{
+					start_date: PERIOD_START,
+					end_date: PERIOD_END,
+					discounts: [
+						{ coupon: null, discount: "di_1", promotion_code: null },
+						{ coupon: { id: "co_1" }, discount: null, promotion_code: null },
+						{ coupon: null, discount: null, promotion_code: "promo_1" },
+					],
+					items: [
+						{
+							price: "price_pro_m",
+							quantity: 3,
+							tax_rates: [{ id: "txr_1" }],
+						},
+					],
+				},
+			],
+		});
+		stripe.subscriptionSchedules.update.mockResolvedValue(subscriptionSchedule());
+
+		await service.schedule(
+			subscription() as never,
+			"downgrade",
+			{ plan: starter as never, interval: "monthly", priceId: "price_starter_m" },
+			"org-1",
+		);
+
+		const discounts = [
+			{ discount: "di_1" },
+			{ coupon: "co_1" },
+			{ promotion_code: "promo_1" },
+		];
+		const [, params] = stripe.subscriptionSchedules.update.mock.calls[0];
+		expect(params.phases).toEqual([
+			{
+				items: [{ price: "price_pro_m", quantity: 3, tax_rates: ["txr_1"] }],
+				discounts,
+				start_date: PERIOD_START,
+				end_date: PERIOD_END,
+			},
+			{
+				items: [{ price: "price_starter_m", quantity: 3 }],
+				discounts,
+				duration: { interval: "month", interval_count: 1 },
+				proration_behavior: "none",
+			},
+		]);
+	});
+
 	it("schedule releases the new schedule when the phases cannot be set", async () => {
 		const { service, stripe } = build();
 		stripe.subscriptionSchedules.create.mockResolvedValue({
