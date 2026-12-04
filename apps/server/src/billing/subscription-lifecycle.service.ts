@@ -19,6 +19,10 @@ import {
 	subscriptionItem,
 	subscriptionPriceId,
 } from "./plan-variant";
+import {
+	notScheduledReason,
+	toUpcomingInvoice,
+} from "./upcoming-invoice.mapper";
 import { SubscriptionHistoryService } from "./subscription-history.service";
 import { SubscriptionScheduleService } from "./subscription-schedule.service";
 
@@ -148,6 +152,43 @@ export class SubscriptionLifecycleService {
 			organizationId,
 		);
 		return this.historyService.list(organization.id, query.limit, query.offset);
+	}
+
+	async upcomingInvoice(userId: string, organizationId: string | undefined) {
+		const { organization } = await this.organizations.memberOrganization(
+			userId,
+			organizationId,
+		);
+		if (!organization.stripeSubscriptionId)
+			return {
+				scheduled: false as const,
+				reason: "no_paid_subscription" as const,
+				ends_at: null,
+			};
+		const sub = await this.loadSubscription(organization);
+		const change = await this.schedules.read(sub);
+		const none = notScheduledReason(organization, sub, change);
+		if (none) return { scheduled: false as const, ...none };
+
+		const preview = await this.stripeService.getClient().invoices.createPreview({
+			subscription: sub.id,
+			expand: ["total_discount_amounts.discount"],
+		});
+		let scheduledChange: { plan_name: string; effective_at: string } | null =
+			null;
+		if (change && change.kind !== "downgrade_to_free") {
+			const target = await this.organizations.findPlanVariant(change.planId);
+			if (target)
+				scheduledChange = {
+					plan_name: target.plan.name,
+					effective_at: change.effectiveAt.toISOString(),
+				};
+		}
+		return toUpcomingInvoice(
+			preview,
+			intervalForPrice(subscriptionItem(sub)?.price),
+			scheduledChange,
+		);
 	}
 
 	async previewDowngrade(

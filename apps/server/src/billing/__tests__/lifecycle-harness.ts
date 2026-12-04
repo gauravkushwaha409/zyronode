@@ -23,6 +23,7 @@ const PLANS = [
 	}),
 	plan({
 		id: "plan-starter",
+		name: "Starter",
 		slug: "starter",
 		serialId: 2,
 		monthlyPrice: 10,
@@ -62,6 +63,8 @@ function findPlan({ where }: { where: any }) {
 		if (where.OR)
 			return where.OR.some(
 				(c: Record<string, string>) =>
+					(c.id && c.id === p.id) ||
+					(c.slug && c.slug === p.slug) ||
 					(c.stripeMonthlyPriceId &&
 						c.stripeMonthlyPriceId === p.stripeMonthlyPriceId) ||
 					(c.stripeAnnualPriceId && c.stripeAnnualPriceId === p.stripeAnnualPriceId),

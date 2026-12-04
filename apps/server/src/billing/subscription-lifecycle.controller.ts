@@ -131,6 +131,15 @@ export class SubscriptionLifecycleController {
 		return this.lifecycle.cancelScheduledSwitch(userId, organizationId);
 	}
 
+	@Get("upcoming-invoice")
+	@ApiOperation({ summary: "The next invoice Stripe will send, or why none" })
+	upcomingInvoice(
+		@CurrentUser("id") userId: string,
+		@ActiveOrganizationId() organizationId: string | undefined,
+	) {
+		return this.lifecycle.upcomingInvoice(userId, organizationId);
+	}
+
 	@Get("history")
 	@ApiOperation({ summary: "List subscription history events" })
 	history(
