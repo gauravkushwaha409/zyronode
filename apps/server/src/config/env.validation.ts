@@ -39,6 +39,14 @@ class EnvironmentVariables {
 	SERVER_PORT?: string;
 
 	@IsOptionalEnv()
+	@IsString()
+	STRIPE_SECRET_KEY?: string;
+
+	@IsOptionalEnv()
+	@IsString()
+	STRIPE_WEBHOOK_SECRET?: string;
+
+	@IsOptionalEnv()
 	@IsPort()
 	APP_PORT?: string;
 

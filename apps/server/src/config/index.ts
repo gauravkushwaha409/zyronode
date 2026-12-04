@@ -6,6 +6,7 @@ import { callsConfig } from "./calls.config";
 import { databaseConfig } from "./database.config";
 import { firebaseConfig } from "./firebase.config";
 import { redisConfig } from "./redis.config";
+import { stripeConfig } from "./stripe.config";
 
 export { validateEnv } from "./env.validation";
 export {
@@ -17,6 +18,7 @@ export {
 	databaseConfig,
 	firebaseConfig,
 	redisConfig,
+	stripeConfig,
 };
 
 /** Every namespace, registered once by ConfigModule.forRoot in AppModule. */
@@ -29,4 +31,5 @@ export const configNamespaces = [
 	databaseConfig,
 	firebaseConfig,
 	redisConfig,
+	stripeConfig,
 ];

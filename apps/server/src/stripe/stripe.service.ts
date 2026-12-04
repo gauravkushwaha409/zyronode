@@ -1,15 +1,30 @@
-import { Injectable, InternalServerErrorException } from "@nestjs/common";
+import {
+  Inject,
+  Injectable,
+  InternalServerErrorException,
+} from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import Stripe from "stripe";
+import { stripeConfig } from "../config/stripe.config";
 
 @Injectable()
 export class StripeService {
-	private readonly client = process.env.STRIPE_SECRET_KEY
-		? new Stripe(process.env.STRIPE_SECRET_KEY)
-		: null;
+  private readonly client: Stripe | null;
 
-	getClient() {
-		if (!this.client)
-			throw new InternalServerErrorException("Stripe is not configured");
-		return this.client;
-	}
+  constructor(
+    @Inject(stripeConfig.KEY)
+    private readonly config: ConfigType<typeof stripeConfig>,
+  ) {
+    this.client = config.secretKey ? new Stripe(config.secretKey) : null;
+  }
+
+  getClient(): Stripe {
+    if (!this.client)
+      throw new InternalServerErrorException("Stripe is not configured");
+    return this.client;
+  }
+
+  webhookSecret(): string | undefined {
+    return this.config.webhookSecret;
+  }
 }

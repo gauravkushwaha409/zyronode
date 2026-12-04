@@ -2,16 +2,20 @@ import {
 	BadRequestException,
 	ConflictException,
 	ForbiddenException,
+	Inject,
 	Injectable,
 	InternalServerErrorException,
 	Logger,
 	NotFoundException,
 } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import Stripe from "stripe";
+import { appConfig } from "../config";
 import type { Plan } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { RedisKey } from "../redis/redis.keys";
 import { RedisService } from "../redis/redis.service";
+import { StripeService } from "../stripe/stripe.service";
 import { SYSTEM_ROLE_IDS } from "../role/role.constants";
 
 const STRIPE_STATUS_MAP: Record<string, string> = {
@@ -51,19 +55,15 @@ function planVariantInterval(planId: number): PlanInterval {
 @Injectable()
 export class BillingService {
 	private readonly logger = new Logger(BillingService.name);
-	private readonly stripe = process.env.STRIPE_SECRET_KEY
-		? new Stripe(process.env.STRIPE_SECRET_KEY)
-		: null;
-
 	constructor(
 		private prisma: PrismaService,
 		private redis: RedisService,
+		private stripeService: StripeService,
+		@Inject(appConfig.KEY) private app: ConfigType<typeof appConfig>,
 	) {}
 
 	private requireStripe() {
-		if (!this.stripe)
-			throw new InternalServerErrorException("Stripe is not configured");
-		return this.stripe;
+		return this.stripeService.getClient();
 	}
 
 	private async ownerOrganization(organizationId: string, userId: string) {
@@ -264,9 +264,9 @@ export class BillingService {
 		const plan = organization.plan;
 
 		let subscription: Stripe.Subscription | null = null;
-		if (this.stripe && organization.stripeSubscriptionId) {
+		if (organization.stripeSubscriptionId) {
 			try {
-				subscription = await this.stripe.subscriptions.retrieve(
+				subscription = await this.requireStripe().subscriptions.retrieve(
 					organization.stripeSubscriptionId,
 					{ expand: ["items.data.price"] },
 				);
@@ -681,17 +681,12 @@ export class BillingService {
 				where: { id: organizationId },
 				data: { stripeCustomerId: customer },
 			});
-		const appUrl =
-			process.env.VITE_APP_URL?.replace(
-				/\$\{([^}]+)\}|\$([A-Z0-9_]+)/g,
-				(_, b, c) => process.env[b ?? c] ?? "",
-			) ?? "http://localhost:3000";
 		const session = await stripe.checkout.sessions.create({
 			mode: "subscription",
 			customer,
 			line_items: [{ price: priceId, quantity: 1 }],
-			success_url: `${appUrl}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
-			cancel_url: `${appUrl}/billing`,
+			success_url: `${this.app.appUrl}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
+			cancel_url: `${this.app.appUrl}/billing`,
 			metadata: { organizationId, planId: plan.id },
 			subscription_data: { metadata: { organizationId, planId: plan.id } },
 		});
@@ -705,28 +700,24 @@ export class BillingService {
 			throw new NotFoundException(
 				"No Stripe customer exists for this organization",
 			);
-		const appUrl =
-			process.env.VITE_APP_URL?.replace(
-				/\$\{([^}]+)\}|\$([A-Z0-9_]+)/g,
-				(_, b, c) => process.env[b ?? c] ?? "",
-			) ?? "http://localhost:3000";
 		const session = await stripe.billingPortal.sessions.create({
 			customer: organization.stripeCustomerId,
-			return_url: `${appUrl}/billing`,
+			return_url: `${this.app.appUrl}/billing`,
 		});
 		return { message: "Portal session created", data: { url: session.url } };
 	}
 
 	async handleWebhook(rawBody: Buffer | undefined, signature: string) {
 		const stripe = this.requireStripe();
-		if (!rawBody || !signature || !process.env.STRIPE_WEBHOOK_SECRET)
+		const webhookSecret = this.stripeService.webhookSecret();
+		if (!rawBody || !signature || !webhookSecret)
 			throw new ForbiddenException("Invalid Stripe webhook request");
 		let event: Stripe.Event;
 		try {
 			event = stripe.webhooks.constructEvent(
 				rawBody,
 				signature,
-				process.env.STRIPE_WEBHOOK_SECRET,
+				webhookSecret,
 			);
 		} catch {
 			throw new ForbiddenException("Invalid Stripe webhook signature");
