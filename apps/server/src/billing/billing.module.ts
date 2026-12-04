@@ -4,16 +4,19 @@ import { BillingController } from "./billing.controller";
 import { BillingOrganizationService } from "./billing-organization.service";
 import { BillingSyncService } from "./billing-sync.service";
 import { BillingService } from "./billing.service";
+import { SubscriptionLifecycleController } from "./subscription-lifecycle.controller";
+import { SubscriptionLifecycleService } from "./subscription-lifecycle.service";
 import { SubscriptionHistoryService } from "./subscription-history.service";
 
 @Module({
 	imports: [StripeModule],
-	controllers: [BillingController],
+	controllers: [BillingController, SubscriptionLifecycleController],
 	providers: [
 		BillingOrganizationService,
 		BillingSyncService,
 		BillingService,
 		SubscriptionHistoryService,
+		SubscriptionLifecycleService,
 	],
 })
 export class BillingModule {}

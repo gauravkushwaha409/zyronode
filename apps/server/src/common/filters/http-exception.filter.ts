@@ -22,6 +22,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
 		let message = "Internal server error";
 		let errorCode: string | null = null;
+		let errors: Record<string, unknown> | undefined;
 
 		if (typeof exceptionResponse === "object" && exceptionResponse !== null) {
 			const resp = exceptionResponse as Record<string, unknown>;
@@ -37,6 +38,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
 			if (typeof resp.error_code === "string") {
 				errorCode = resp.error_code;
 			}
+
+			if (typeof resp.errors === "object" && resp.errors !== null) {
+				errors = resp.errors as Record<string, unknown>;
+			}
 		} else if (typeof exceptionResponse === "string") {
 			message = exceptionResponse;
 		}
@@ -46,6 +51,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
 			status_code: statusCode,
 			error: message,
 			error_code: errorCode,
+			...(errors ? { errors } : {}),
 		});
 	}
 }

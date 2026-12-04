@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import type { Prisma } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { type PlanInterval, planVariantId } from "./plan-variant";
 
@@ -35,7 +36,7 @@ export interface RecordEventInput {
 	from?: PlanRef | null;
 	to?: PlanRef | null;
 	actorId?: string | null;
-	metadata?: Record<string, unknown>;
+	metadata?: Prisma.InputJsonValue;
 	dedupeKey?: string;
 }
 
@@ -64,8 +65,7 @@ export class SubscriptionHistoryService {
 			toPlanId: input.to?.planId ?? null,
 			toInterval: input.to?.interval ?? null,
 			actorId: input.actorId ?? null,
-			// biome-ignore lint/suspicious/noExplicitAny: Prisma JSON input
-			metadata: (input.metadata ?? undefined) as any,
+			metadata: input.metadata,
 		};
 		if (!input.dedupeKey) {
 			await this.prisma.subscriptionEvent.create({ data });
@@ -82,7 +82,7 @@ export class SubscriptionHistoryService {
 		const [rows, total] = await Promise.all([
 			this.prisma.subscriptionEvent.findMany({
 				where: { organizationId },
-				orderBy: { createdAt: "desc" },
+				orderBy: [{ createdAt: "desc" as const }, { id: "desc" as const }],
 				take: limit,
 				skip: offset,
 			}),
@@ -98,10 +98,8 @@ export class SubscriptionHistoryService {
 		const variant = (planId: string | null, interval: string | null) => {
 			const serial = planId ? serials.get(planId) : undefined;
 			if (serial === undefined) return null;
-			return planVariantId(
-				serial,
-				interval === "annually" ? "annually" : "monthly",
-			);
+			if (interval !== "monthly" && interval !== "annually") return null;
+			return planVariantId(serial, interval);
 		};
 		return {
 			items: rows.map((r) => ({

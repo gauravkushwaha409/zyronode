@@ -79,4 +79,29 @@ describe("SubscriptionHistoryService", () => {
 			offset: 0,
 		});
 	});
+
+	it("list orders with an id tiebreaker and nulls unknown intervals", async () => {
+		prisma.subscriptionEvent.findMany.mockResolvedValue([
+			{
+				id: "e2",
+				type: "upgraded",
+				fromPlanId: "plan-pro",
+				fromInterval: "weekly",
+				toPlanId: "plan-pro",
+				toInterval: "monthly",
+				actorId: null,
+				createdAt: new Date("2026-12-01T00:00:00Z"),
+			},
+		]);
+		prisma.subscriptionEvent.count.mockResolvedValue(1);
+		prisma.plan.findMany.mockResolvedValue([plan({ serialId: 3 })]);
+		const res = await service.list("org-1", 20, 0);
+		expect(prisma.subscriptionEvent.findMany).toHaveBeenCalledWith(
+			expect.objectContaining({
+				orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+			}),
+		);
+		expect(res.items[0].from_plan_id).toBeNull();
+		expect(res.items[0].to_plan_id).toBe(5);
+	});
 });
