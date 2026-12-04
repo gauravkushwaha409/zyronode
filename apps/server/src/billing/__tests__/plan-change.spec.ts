@@ -102,6 +102,33 @@ describe("upgrade", () => {
 		]);
 	});
 
+	it.each([
+		["the same price", () => subscription(), 5],
+		["a cheaper plan", () => subscription(), 3],
+		["the same plan's monthly price from yearly", yearlyPro, 5],
+	])("upgrade refuses %s without touching Stripe", async (_, sub, plan_id) => {
+		const { billing, stripe, history } = await build();
+		stripe.subscriptions.retrieve.mockResolvedValue({
+			...sub(),
+			cancel_at_period_end: true,
+			schedule: subscriptionSchedule(),
+		});
+
+		for (const call of [
+			() => billing.upgradeSubscription("owner-1", undefined, plan_id),
+			() => billing.previewUpgrade("owner-1", undefined, plan_id),
+		])
+			await expect(call()).rejects.toMatchObject({
+				status: 400,
+				response: { error_code: "plan_change_not_upgrade" },
+			});
+
+		expect(stripe.subscriptions.update).not.toHaveBeenCalled();
+		expect(stripe.subscriptionSchedules.release).not.toHaveBeenCalled();
+		expect(stripe.invoices.createPreview).not.toHaveBeenCalled();
+		expect(history.record).not.toHaveBeenCalled();
+	});
+
 	it("upgrade sends no metadata with pending_if_incomplete", async () => {
 		const { billing, stripe } = await build();
 		stripe.subscriptions.retrieve.mockResolvedValue(
@@ -136,24 +163,19 @@ describe("upgrade", () => {
 		});
 	});
 
-	it("records the type the webhook would write for the same change", async () => {
+	it("upgrade judges by the classification the webhook uses", async () => {
 		const { billing, stripe, history } = await build();
 		stripe.subscriptions.retrieve.mockResolvedValue(subscription());
-		stripe.subscriptions.update.mockResolvedValue(
-			paidOn("price_starter_y", YEAR),
-		);
 
-		// Pro monthly $20 -> Starter annual $100 ($8.33 a month).
-		await billing.upgradeSubscription("owner-1", undefined, 4);
+		// Pro monthly $20 -> Starter annual $100 ($8.33 a month): a downgrade.
+		await expect(
+			billing.upgradeSubscription("owner-1", undefined, 4),
+		).rejects.toMatchObject({
+			response: { error_code: "plan_change_not_upgrade" },
+		});
 
-		expect(history.record).toHaveBeenCalledWith(
-			expect.objectContaining({
-				type: "downgrade_applied",
-				from: { planId: "plan-pro", interval: "monthly" },
-				to: { planId: "plan-starter", interval: "annually" },
-				dedupeKey: "plan-change:sub_1:price_starter_y:1764547200",
-			}),
-		);
+		expect(stripe.subscriptions.update).not.toHaveBeenCalled();
+		expect(history.record).not.toHaveBeenCalled();
 	});
 
 	it("an upgrade waiting for the bank's check records nothing yet", async () => {

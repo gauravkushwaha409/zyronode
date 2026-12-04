@@ -372,7 +372,12 @@ export class SubscriptionLifecycleService {
 		dto: PlanTargetDto,
 	) {
 		const target = await this.annualTarget(userId, organizationId, dto.plan_id);
-		return this.billing.previewPlanChange(userId, organizationId, target);
+		return this.billing.previewPlanChange(
+			userId,
+			organizationId,
+			target,
+			"cycle_switched_to_annual",
+		);
 	}
 
 	/** The upgrade path: charged now, resumes or replaces pending changes. */

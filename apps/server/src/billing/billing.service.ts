@@ -323,7 +323,7 @@ export class BillingService {
 		planId: string | number,
 	) {
 		const target = await this.requirePlanVariant(planId);
-		return this.previewPlanChange(userId, organizationId, target);
+		return this.previewPlanChange(userId, organizationId, target, "upgraded");
 	}
 
 	/** The prorated charge `applyPlanChange` would invoice today. */
@@ -331,6 +331,7 @@ export class BillingService {
 		userId: string,
 		organizationId: string | undefined,
 		target: PlanChangeTarget,
+		kind: PlanChangeKind,
 	) {
 		const stripe = this.requireStripe();
 		const organization = await this.organizations.ownerOrganization(
@@ -343,6 +344,13 @@ export class BillingService {
 		const item = subscriptionItem(subscription);
 		if (!item) throw new BadRequestException("The subscription has no items");
 		const priceId = this.requirePriceId(target);
+		if (kind === "upgraded")
+			this.assertUpgrade(
+				subscription,
+				await this.organizations.pricedPlan(item.price),
+				target,
+				priceId,
+			);
 
 		const preview = await stripe.invoices.createPreview({
 			subscription: subscription.id,
@@ -403,6 +411,8 @@ export class BillingService {
 		const from = await this.organizations.pricedPlan(
 			subscriptionItem(subscription)?.price,
 		);
+		if (kind === "upgraded")
+			this.assertUpgrade(subscription, from, target, priceId);
 
 		await this.clearPendingChange(subscription, organization.id, userId);
 
@@ -464,6 +474,28 @@ export class BillingService {
 					)
 				: 0,
 		);
+	}
+
+	/**
+	 * The upgrade route only moves to a dearer price. Anything else would be
+	 * applied at once, with a credit, and would first resume a cancellation or
+	 * release a scheduled change. A current price that no plan sells is only
+	 * checked for being a different price.
+	 */
+	private assertUpgrade(
+		subscription: Stripe.Subscription,
+		from: PlanChangeTarget | null,
+		target: PlanChangeTarget,
+		priceId: string,
+	) {
+		if (
+			priceId === subscriptionPriceId(subscription) ||
+			(from && classifyPlanChange(from, target) !== "upgraded")
+		)
+			throw new BadRequestException({
+				message: "Only a move to a more expensive plan is an upgrade",
+				error_code: "plan_change_not_upgrade",
+			});
 	}
 
 	/**
