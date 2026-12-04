@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BillingOrganizationService } from "../billing-organization.service";
 import { BillingSyncService } from "../billing-sync.service";
+import { SubscriptionHistoryService } from "../subscription-history.service";
 import { fakePrisma, fakeRedis, fakeStripe, plan, subscription } from "./fakes";
 
 function build() {
@@ -17,6 +18,7 @@ function build() {
 		redis as never,
 		stripeService as never,
 		organizations,
+		new SubscriptionHistoryService(prisma as never),
 	);
 	return { prisma, redis, stripe, sync };
 }
