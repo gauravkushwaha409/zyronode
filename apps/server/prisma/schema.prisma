@@ -67,6 +67,7 @@ model Organization {
   teams         Team[]
   teamInvitations TeamInvitation[]
   pushTokens    PushToken[]
+  subscriptionEvents SubscriptionEvent[]
 
   // back-relation for lastOrg
   lastOrgUsers User[] @relation("UserLastOrg")
@@ -559,4 +560,25 @@ model PushToken {
 enum RoleScope {
   PLATFORM
   ORGANIZATION
+}
+
+// Append-only history of subscription lifecycle changes.
+model SubscriptionEvent {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  type           String
+  fromPlanId     String?
+  fromInterval   String?
+  toPlanId       String?
+  toInterval     String?
+  actorId        String?
+  metadata       Json?
+  /// Makes recording idempotent across webhook retries and the endpoint that caused the change.
+  dedupeKey      String?      @unique
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, createdAt])
+  @@map("subscription_events")
 }

@@ -10,6 +10,12 @@ export function fakePrisma() {
 		organizationMember: { findFirst: vi.fn(), findUnique: vi.fn() },
 		user: { findUnique: vi.fn() },
 		plan: { findFirst: vi.fn(), findMany: vi.fn() },
+		subscriptionEvent: {
+			create: vi.fn(),
+			upsert: vi.fn(),
+			findMany: vi.fn(),
+			count: vi.fn(),
+		},
 	};
 }
 
