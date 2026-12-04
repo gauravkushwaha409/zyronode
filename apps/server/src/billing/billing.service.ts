@@ -416,8 +416,8 @@ export class BillingService {
 
 		await this.clearPendingChange(subscription, organization.id, userId);
 
-		// Stripe accepts only a few parameters alongside `pending_if_incomplete`;
-		// `metadata` is not one of them.
+		// No `metadata`: the subscription already carries `organizationId`
+		// from checkout, and this change has nothing to add.
 		const updated = await stripe.subscriptions.update(subscription.id, {
 			items: [{ id: item.id, price: priceId }],
 			proration_behavior: "always_invoice",

@@ -48,6 +48,23 @@ describe("downgrade to Free", () => {
 		expect(res.effective_at).toBe(new Date(PERIOD_END * 1000).toISOString());
 	});
 
+	it("re-targeting a Free downgrade to Free changes nothing", async () => {
+		const { lifecycle, stripe, history } = await build({ members: 1 });
+		stripe.subscriptions.retrieve.mockResolvedValue(freeTagged());
+		const res = await lifecycle.scheduleDowngrade("owner-1", undefined, {
+			plan_id: 1,
+		});
+		expect(stripe.subscriptions.update).not.toHaveBeenCalled();
+		expect(stripe.subscriptionSchedules.create).not.toHaveBeenCalled();
+		expect(history.record).not.toHaveBeenCalled();
+		expect(res).toEqual({
+			subscription_uuid: "sub_1",
+			scheduled_downgrade_plan_id: 1,
+			effective_at: new Date(PERIOD_END * 1000).toISOString(),
+			over_limit_features: [],
+		});
+	});
+
 	it("Free downgrade still applies the over-limit check", async () => {
 		const { lifecycle, stripe } = await build({ members: 3 });
 		stripe.subscriptions.retrieve.mockResolvedValue(subscription());

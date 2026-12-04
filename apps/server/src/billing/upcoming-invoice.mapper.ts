@@ -25,6 +25,9 @@ export function notScheduledReason(
 	if (!sub || !organization.stripeSubscriptionId)
 		return { reason: "no_paid_subscription", ends_at: null };
 	if (sub.status === "trialing") return { reason: "trialing", ends_at: null };
+	// An ended subscription may still carry the cancellation or Free flag.
+	if (sub.status === "canceled" || sub.status === "incomplete_expired")
+		return { reason: "ended", ends_at: null };
 	const periodEnd = iso(
 		sub.cancel_at ?? subscriptionItem(sub)?.current_period_end,
 	);
@@ -38,8 +41,6 @@ export function notScheduledReason(
 	if (sub.status === "past_due")
 		return { reason: "payment_pending", ends_at: null };
 	if (sub.status === "paused") return { reason: "suspended", ends_at: null };
-	if (sub.status === "canceled" || sub.status === "incomplete_expired")
-		return { reason: "ended", ends_at: null };
 	return null;
 }
 

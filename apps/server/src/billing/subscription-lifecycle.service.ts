@@ -60,6 +60,9 @@ function downgradeNotAllowed(message: string) {
 	});
 }
 
+/** Stripe statuses a subscription never leaves. */
+const ENDED_STATUSES = new Set(["canceled", "incomplete_expired"]);
+
 function cycleSwitchNotAllowed(message: string) {
 	return new BadRequestException({
 		message,
@@ -86,7 +89,7 @@ export class SubscriptionLifecycleService {
 			userId,
 			organizationId,
 		);
-		const sub = await this.loadSubscription(organization);
+		const sub = await this.loadLiveSubscription(organization);
 		if (sub.cancel_at_period_end && !sub.metadata?.downgradeToPlanId)
 			return {
 				subscription_uuid: sub.id,
@@ -121,7 +124,7 @@ export class SubscriptionLifecycleService {
 			userId,
 			organizationId,
 		);
-		const sub = await this.loadSubscription(organization);
+		const sub = await this.loadLiveSubscription(organization);
 		if (!sub.cancel_at_period_end || sub.metadata?.downgradeToPlanId)
 			throw new BadRequestException({
 				message: "No cancellation is scheduled",
@@ -239,6 +242,23 @@ export class SubscriptionLifecycleService {
 		);
 		const sub = await this.loadSubscription(organization);
 		const target = await this.downgradeTarget(organization, sub, dto.plan_id);
+		const response = (effectiveAt: string | null) => ({
+			subscription_uuid: sub.id,
+			scheduled_downgrade_plan_id: planVariantId(
+				target.plan.serialId,
+				target.interval,
+			),
+			effective_at: effectiveAt,
+			over_limit_features: [] as OverLimitFeature[],
+		});
+		// Already tagged for this Free plan: nothing to change or record.
+		if (
+			target.toFree &&
+			sub.cancel_at_period_end &&
+			sub.metadata?.downgradeToPlanId === target.plan.id
+		)
+			return response(this.freeDowngradeEffectiveAt(organization, sub));
+
 		const overLimit = await this.overLimitFeatures(organization.id, target.plan);
 		if (overLimit.length)
 			throw new UnprocessableEntityException({
@@ -257,10 +277,7 @@ export class SubscriptionLifecycleService {
 				cancel_at_period_end: true,
 				metadata: { downgradeToPlanId: target.plan.id },
 			});
-			effectiveAt =
-				isoDate(sub.cancel_at ?? subscriptionItem(sub)?.current_period_end) ??
-				organization.subscriptionPeriodEnd?.toISOString() ??
-				null;
+			effectiveAt = this.freeDowngradeEffectiveAt(organization, sub);
 		} else {
 			const scheduled = await this.schedules.schedule(
 				sub,
@@ -281,15 +298,19 @@ export class SubscriptionLifecycleService {
 			from: { planId: target.current.id, interval: target.currentInterval },
 			to: { planId: target.plan.id, interval: target.interval },
 		});
-		return {
-			subscription_uuid: sub.id,
-			scheduled_downgrade_plan_id: planVariantId(
-				target.plan.serialId,
-				target.interval,
-			),
-			effective_at: effectiveAt,
-			over_limit_features: [] as OverLimitFeature[],
-		};
+		return response(effectiveAt);
+	}
+
+	/** When a Free downgrade (a cancellation at period end) takes effect. */
+	private freeDowngradeEffectiveAt(
+		organization: BillingOrganization,
+		sub: Stripe.Subscription,
+	) {
+		return (
+			isoDate(sub.cancel_at ?? subscriptionItem(sub)?.current_period_end) ??
+			organization.subscriptionPeriodEnd?.toISOString() ??
+			null
+		);
 	}
 
 	async cancelScheduledDowngrade(
@@ -540,6 +561,19 @@ export class SubscriptionLifecycleService {
 					{ feature_key: "agents", used_value: members, new_limit: plan.maxMembers },
 				]
 			: [];
+	}
+
+	/** The subscription, refused once it has ended: Stripe would reject it. */
+	private async loadLiveSubscription(organization: {
+		stripeSubscriptionId: string | null;
+	}): Promise<Stripe.Subscription> {
+		const sub = await this.loadSubscription(organization);
+		if (ENDED_STATUSES.has(sub.status))
+			throw new BadRequestException({
+				message: "This workspace has no subscription",
+				error_code: "subscription_not_found",
+			});
+		return sub;
 	}
 
 	private async loadSubscription(organization: {

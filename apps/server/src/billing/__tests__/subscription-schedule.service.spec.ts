@@ -1,3 +1,4 @@
+import { Logger } from "@nestjs/common";
 import { describe, expect, it, vi } from "vitest";
 import { BillingOrganizationService } from "../billing-organization.service";
 import { SubscriptionScheduleService } from "../subscription-schedule.service";
@@ -163,15 +164,30 @@ describe("SubscriptionScheduleService", () => {
 		stripe.subscriptionSchedules.release.mockRejectedValue(
 			new Error("release failed"),
 		);
+		const logged = vi
+			.spyOn(Logger.prototype, "error")
+			.mockImplementation(() => undefined);
 
-		await expect(
-			service.schedule(
-				subscription() as never,
-				"downgrade",
-				{ plan: starter as never, interval: "monthly", priceId: "price_starter_m" },
-				"org-1",
-			),
-		).rejects.toBe(updateError);
+		try {
+			await expect(
+				service.schedule(
+					subscription() as never,
+					"downgrade",
+					{
+						plan: starter as never,
+						interval: "monthly",
+						priceId: "price_starter_m",
+					},
+					"org-1",
+				),
+			).rejects.toBe(updateError);
+			expect(logged).toHaveBeenCalledWith(
+				"Could not release schedule sched_1 after a failed update",
+				expect.stringContaining("release failed"),
+			);
+		} finally {
+			logged.mockRestore();
+		}
 	});
 
 	it("read returns the target of an active schedule", async () => {

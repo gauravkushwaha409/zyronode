@@ -174,6 +174,26 @@ describe("SubscriptionLifecycleService cancel/resume", () => {
 		});
 	});
 
+	it.each([
+		"canceled",
+		"incomplete_expired",
+	])("cancel and resume refuse a subscription that is %s", async (status) => {
+		const { service, stripe, history } = await build();
+		stripe.subscriptions.retrieve.mockResolvedValue(
+			subscription({ status, cancel_at_period_end: true }),
+		);
+		for (const call of [
+			() => service.cancel("owner-1", undefined, { reasons: [] }),
+			() => service.resume("owner-1", undefined),
+		])
+			await expect(call()).rejects.toMatchObject({
+				status: 400,
+				response: { error_code: "subscription_not_found" },
+			});
+		expect(stripe.subscriptions.update).not.toHaveBeenCalled();
+		expect(history.record).not.toHaveBeenCalled();
+	});
+
 	it("write routes refuse a member", async () => {
 		const { service, stripe } = await build({ role: "member-role" });
 		await expect(

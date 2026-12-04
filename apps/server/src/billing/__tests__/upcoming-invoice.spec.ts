@@ -63,6 +63,23 @@ describe("notScheduledReason", () => {
 				ends_at: null,
 			});
 	});
+	it("ended wins over a cancellation or Free downgrade flag left on it", () => {
+		const freeDowngrade = {
+			kind: "downgrade_to_free",
+			planId: "plan-free",
+			interval: "monthly",
+			effectiveAt: new Date(1767225600 * 1000),
+		} as const;
+		for (const status of ["canceled", "incomplete_expired"])
+			for (const change of [null, freeDowngrade])
+				expect(
+					notScheduledReason(
+						org,
+						sub({ status, cancel_at_period_end: true }),
+						change,
+					),
+				).toEqual({ reason: "ended", ends_at: null });
+	});
 	it("active subscription has a reason of null", () => {
 		expect(notScheduledReason(org, sub(), null)).toBeNull();
 	});
