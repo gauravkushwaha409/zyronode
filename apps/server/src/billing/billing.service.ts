@@ -53,6 +53,8 @@ export interface PlanChangeResult {
 
 const SINGLE_INTERVAL_PLAN_SLUGS = new Set(["free", "enterprise"]);
 const CONTACT_SALES_PLAN_SLUGS = new Set(["enterprise"]);
+/** Mirrored statuses of a held subscription that checkout may not replace. */
+const ACTIVE_SUBSCRIPTION_STATUSES = new Set(["active", "trialing"]);
 
 /** The old price: the one credited by the change's proration line. */
 function replacedPriceId(invoice: Stripe.Invoice) {
@@ -598,6 +600,16 @@ export class BillingService {
 			userId,
 			organizationId,
 		);
+		// The webhook would ignore a second subscription while this one is in
+		// good standing, and the customer would pay for both.
+		if (
+			organization.stripeSubscriptionId &&
+			ACTIVE_SUBSCRIPTION_STATUSES.has(organization.subscriptionStatus ?? "")
+		)
+			throw new ConflictException({
+				message: "This workspace already has an active subscription",
+				error_code: "subscription_already_active",
+			});
 		const plan = await this.prisma.plan.findFirst({
 			where: { id: planId, isActive: true },
 		});

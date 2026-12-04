@@ -34,6 +34,8 @@ export function fakeStripe() {
 		},
 		invoices: { createPreview: vi.fn() },
 		webhooks: { constructEvent: vi.fn() },
+		customers: { create: vi.fn() },
+		checkout: { sessions: { create: vi.fn() } },
 	};
 }
 
