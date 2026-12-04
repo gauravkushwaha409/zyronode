@@ -7,53 +7,23 @@ import { RedisService } from "../redis/redis.service";
 import { StripeService } from "../stripe/stripe.service";
 import { BillingOrganizationService } from "./billing-organization.service";
 import {
-	intervalForPrice,
-	type PlanInterval,
+	classifyPlanChange,
+	planRef,
+	priceIdOf,
 	STRIPE_STATUS_MAP,
 	subscriptionItem,
 } from "./plan-variant";
 import {
 	eventKey,
-	type PlanRef,
 	planChangeKey,
 	type SubscriptionEventType,
 	SubscriptionHistoryService,
 } from "./subscription-history.service";
 
-type StripePrice = Stripe.Price | string | null | undefined;
-
-interface PricedPlan {
-	plan: Plan;
-	interval: PlanInterval;
-}
-
-function priceIdOf(price: StripePrice) {
-	return typeof price === "string" ? price : price?.id;
-}
-
-function planRef(priced: PricedPlan): PlanRef {
-	return { planId: priced.plan.id, interval: priced.interval };
-}
-
-function priceAt(priced: PricedPlan) {
-	return priced.interval === "annually"
-		? priced.plan.annualPrice
-		: priced.plan.monthlyPrice;
-}
-
-function planChangeType(
-	from: PricedPlan,
-	to: PricedPlan,
-): SubscriptionEventType {
-	if (from.plan.id === to.plan.id) {
-		if (from.interval === "annually" && to.interval === "monthly")
-			return "cycle_switch_to_monthly_applied";
-		if (from.interval === "monthly" && to.interval === "annually")
-			return "cycle_switched_to_annual";
-		return "upgraded";
-	}
-	return priceAt(to) < priceAt(from) ? "downgrade_applied" : "upgraded";
-}
+/** Stripe statuses a subscription never leaves. */
+const TERMINAL_STATUSES = new Set(["canceled", "incomplete_expired"]);
+/** Mirrored statuses of a workspace whose subscription has ended. */
+const ENDED_STATUSES = new Set(["cancelled", "expired"]);
 
 /** Status transitions worth a history row, from Stripe's raw status names. */
 function statusChangeType(
@@ -77,20 +47,6 @@ export class BillingSyncService {
 		private organizations: BillingOrganizationService,
 		private history: SubscriptionHistoryService,
 	) {}
-
-	/** The plan and interval a Stripe price sells, if it is one of ours. */
-	private async pricedPlan(price: StripePrice): Promise<PricedPlan | null> {
-		const priceId = priceIdOf(price);
-		const plan = priceId ? await this.organizations.planForPrice(priceId) : null;
-		if (!plan) return null;
-		const interval =
-			typeof price !== "string" && price?.recurring
-				? intervalForPrice(price)
-				: plan.stripeAnnualPriceId === priceId
-					? "annually"
-					: "monthly";
-		return { plan, interval };
-	}
 
 	private async planForSubscription(
 		subscription: Stripe.Subscription,
@@ -133,6 +89,37 @@ export class BillingSyncService {
 		return null;
 	}
 
+	/**
+	 * Whether `subscription` may be written onto `organization`. A workspace
+	 * keeps the subscription it holds; another one may take over only if it is
+	 * live and the held one has ended. An ended subscription never re-attaches
+	 * (late or retried events after a Free hand-over or a newer checkout).
+	 */
+	private mayMirror(
+		organization: {
+			id: string;
+			stripeSubscriptionId: string | null;
+			subscriptionStatus: string | null;
+		},
+		subscription: Stripe.Subscription,
+	) {
+		const held = organization.stripeSubscriptionId;
+		if (held === subscription.id) return true;
+		if (TERMINAL_STATUSES.has(subscription.status)) {
+			this.logger.warn(
+				`Ignoring ended Stripe subscription ${subscription.id}: organization ${organization.id} no longer holds it`,
+			);
+			return false;
+		}
+		if (held && !ENDED_STATUSES.has(organization.subscriptionStatus ?? "")) {
+			this.logger.warn(
+				`Ignoring Stripe subscription ${subscription.id}: organization ${organization.id} holds live subscription ${held}`,
+			);
+			return false;
+		}
+		return true;
+	}
+
 	private async invalidateOrganizationMembers(organizationId: string) {
 		const organization = await this.prisma.organization.findUnique({
 			where: { id: organizationId },
@@ -160,6 +147,7 @@ export class BillingSyncService {
 			);
 			return null;
 		}
+		if (!this.mayMirror(organization, subscription)) return null;
 
 		const plan = await this.planForSubscription(subscription, usePendingPlan);
 		const item = usePendingPlan
@@ -237,7 +225,9 @@ export class BillingSyncService {
 		const sub = event.data.object;
 		const synced = await this.syncOrganizationSubscription(sub);
 		if (!synced) return;
-		const priced = await this.pricedPlan(subscriptionItem(sub)?.price);
+		const priced = await this.organizations.pricedPlan(
+			subscriptionItem(sub)?.price,
+		);
 		await this.history.record({
 			organizationId: synced.organization.id,
 			type: "created",
@@ -282,8 +272,8 @@ export class BillingSyncService {
 		if (!item || !newPriceId || !oldPriceId || oldPriceId === newPriceId) return;
 
 		const [from, to] = await Promise.all([
-			this.pricedPlan(oldPrice),
-			this.pricedPlan(item.price),
+			this.organizations.pricedPlan(oldPrice),
+			this.organizations.pricedPlan(item.price),
 		]);
 		if (!from || !to) {
 			this.logger.warn(
@@ -293,7 +283,7 @@ export class BillingSyncService {
 		}
 		await this.history.record({
 			organizationId,
-			type: planChangeType(from, to),
+			type: classifyPlanChange(from, to),
 			from: planRef(from),
 			to: planRef(to),
 			actorId: null,
@@ -333,18 +323,28 @@ export class BillingSyncService {
 			this.logger.warn(`No organization matches Stripe subscription ${sub.id}`);
 			return;
 		}
-		await this.prisma.organization.update({
-			where: { id: organization.id },
-			data: {
-				planId: freePlanId,
-				stripeSubscriptionId: null,
-				subscriptionPeriodEnd: null,
-				subscriptionStatus: "active",
-			},
-		});
-		await this.invalidateOrganizationMembers(organization.id);
+		// A retry after the hand-over finds the workspace already on Free and
+		// only (re)writes the history row.
+		const handedOver =
+			organization.stripeSubscriptionId === null &&
+			organization.planId === freePlanId;
+		if (!handedOver) {
+			if (!this.mayMirror(organization, sub)) return;
+			await this.prisma.organization.update({
+				where: { id: organization.id },
+				data: {
+					planId: freePlanId,
+					stripeSubscriptionId: null,
+					subscriptionPeriodEnd: null,
+					subscriptionStatus: "active",
+				},
+			});
+			await this.invalidateOrganizationMembers(organization.id);
+		}
 
-		const from = await this.pricedPlan(subscriptionItem(sub)?.price);
+		const from = await this.organizations.pricedPlan(
+			subscriptionItem(sub)?.price,
+		);
 		await this.history.record({
 			organizationId: organization.id,
 			type: "downgrade_applied",

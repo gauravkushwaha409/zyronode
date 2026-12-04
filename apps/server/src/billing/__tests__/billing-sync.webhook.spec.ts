@@ -31,7 +31,14 @@ const PLANS = [
 
 const PERIOD_START = 1767225600;
 
-function build() {
+interface OrgState {
+	id: string;
+	planId: string;
+	stripeSubscriptionId: string | null;
+	subscriptionStatus: string | null;
+}
+
+function build(orgOverrides: Partial<OrgState> = {}) {
 	const prisma = fakePrisma();
 	const redis = fakeRedis();
 	const stripe = fakeStripe();
@@ -49,11 +56,24 @@ function build() {
 		history,
 	);
 
-	prisma.organization.findFirst.mockResolvedValue({
+	const org: OrgState = {
 		id: "org-1",
 		planId: "plan-pro",
 		stripeSubscriptionId: "sub_1",
-	});
+		subscriptionStatus: "active",
+		...orgOverrides,
+	};
+	// Matches by subscription id first, then falls back to the customer.
+	prisma.organization.findFirst.mockImplementation(
+		/* biome-ignore lint/suspicious/noExplicitAny: Prisma where clause */
+		async ({ where }: any) => {
+			if ("stripeSubscriptionId" in where)
+				return where.stripeSubscriptionId === org.stripeSubscriptionId
+					? { ...org }
+					: null;
+			return where.stripeCustomerId === "cus_1" ? { ...org } : null;
+		},
+	);
 	prisma.organization.findUnique.mockResolvedValue({
 		members: [{ userId: "user-1" }, { userId: "user-2" }],
 	});
@@ -78,7 +98,7 @@ function build() {
 		stripe.webhooks.constructEvent.mockReturnValue(event);
 		return sync.handleWebhook(Buffer.from("{}"), "sig");
 	};
-	return { prisma, redis, deliver };
+	return { prisma, redis, stripe, deliver };
 }
 
 function itemWith(priceId: string, interval: "month" | "year" = "month") {
@@ -227,6 +247,36 @@ describe("BillingSyncService webhook history", () => {
 			type: "upgraded",
 			fromPlanId: "plan-starter",
 			toPlanId: "plan-pro",
+		});
+	});
+
+	it("annual Starter to monthly Pro records upgraded (monthly equivalents)", async () => {
+		const { prisma, deliver } = build();
+		await deliver({
+			id: "evt_3e",
+			type: "customer.subscription.updated",
+			data: {
+				object: subscription({ items: { data: [itemWith("price_pro_m")] } }),
+				previous_attributes: {
+					items: {
+						data: [
+							{
+								id: "si_1",
+								price: { id: "price_starter_y", recurring: { interval: "year" } },
+							},
+						],
+					},
+				},
+			},
+		});
+
+		const [args] = prisma.subscriptionEvent.upsert.mock.calls[0];
+		expect(args.create).toMatchObject({
+			type: "upgraded",
+			fromPlanId: "plan-starter",
+			fromInterval: "annually",
+			toPlanId: "plan-pro",
+			toInterval: "monthly",
 		});
 	});
 
@@ -391,6 +441,133 @@ describe("BillingSyncService webhook history", () => {
 		expect(args.create).toMatchObject({
 			organizationId: "org-1",
 			type: "cancelled",
+		});
+	});
+});
+
+describe("BillingSyncService webhook ownership", () => {
+	const endedOnFree = () =>
+		subscription({
+			status: "canceled",
+			cancel_at_period_end: true,
+			metadata: { downgradeToPlanId: "plan-free" },
+		});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it("late events for a subscription handed over to Free change nothing", async () => {
+		const warn = vi
+			.spyOn(Logger.prototype, "warn")
+			.mockImplementation(() => undefined);
+		const { prisma, redis, stripe, deliver } = build({
+			planId: "plan-free",
+			stripeSubscriptionId: null,
+		});
+		stripe.subscriptions.retrieve.mockResolvedValue(endedOnFree());
+
+		await deliver({
+			id: "evt_10",
+			type: "invoice.paid",
+			data: {
+				object: {
+					status: "paid",
+					parent: { subscription_details: { subscription: "sub_1" } },
+				},
+			},
+		});
+		await deliver({
+			id: "evt_11",
+			type: "customer.subscription.updated",
+			data: {
+				object: endedOnFree(),
+				previous_attributes: { status: "active" },
+			},
+		});
+
+		expect(prisma.organization.update).not.toHaveBeenCalled();
+		expect(redis.del).not.toHaveBeenCalled();
+		expect(prisma.subscriptionEvent.upsert).not.toHaveBeenCalled();
+		expect(warn).toHaveBeenCalledTimes(2);
+	});
+
+	it("a deleted event for an old subscription leaves the newer one alone", async () => {
+		const warn = vi
+			.spyOn(Logger.prototype, "warn")
+			.mockImplementation(() => undefined);
+		const { prisma, deliver } = build({ stripeSubscriptionId: "sub_2" });
+
+		await deliver({
+			id: "evt_12",
+			type: "customer.subscription.deleted",
+			data: { object: endedOnFree() },
+		});
+		await deliver({
+			id: "evt_13",
+			type: "customer.subscription.deleted",
+			data: { object: subscription({ status: "canceled" }) },
+		});
+
+		expect(prisma.organization.update).not.toHaveBeenCalled();
+		expect(prisma.subscriptionEvent.upsert).not.toHaveBeenCalled();
+		expect(warn).toHaveBeenCalledTimes(2);
+	});
+
+	it("a retried Free hand-over still writes its history row", async () => {
+		const { prisma, deliver } = build({
+			planId: "plan-free",
+			stripeSubscriptionId: null,
+		});
+
+		await deliver({
+			id: "evt_8",
+			type: "customer.subscription.deleted",
+			data: { object: endedOnFree() },
+		});
+
+		expect(prisma.organization.update).not.toHaveBeenCalled();
+		const [args] = prisma.subscriptionEvent.upsert.mock.calls[0];
+		expect(args.where).toEqual({ dedupeKey: "evt:evt_8" });
+		expect(args.create).toMatchObject({ type: "downgrade_applied" });
+	});
+
+	it("created attaches a new subscription to a workspace with none", async () => {
+		const { prisma, deliver } = build({
+			planId: "plan-free",
+			stripeSubscriptionId: null,
+			subscriptionStatus: "active",
+		});
+
+		await deliver({
+			id: "evt_14",
+			type: "customer.subscription.created",
+			data: { object: subscription({ id: "sub_2" }) },
+		});
+
+		expect(prisma.organization.update).toHaveBeenCalledWith({
+			where: { id: "org-1" },
+			data: expect.objectContaining({
+				stripeSubscriptionId: "sub_2",
+				planId: "plan-pro",
+				subscriptionStatus: "active",
+			}),
+		});
+		expect(prisma.subscriptionEvent.upsert).toHaveBeenCalledTimes(1);
+	});
+
+	it("created replaces a subscription that has ended", async () => {
+		const { prisma, deliver } = build({ subscriptionStatus: "cancelled" });
+
+		await deliver({
+			id: "evt_15",
+			type: "customer.subscription.created",
+			data: { object: subscription({ id: "sub_2" }) },
+		});
+
+		expect(prisma.organization.update).toHaveBeenCalledWith({
+			where: { id: "org-1" },
+			data: expect.objectContaining({ stripeSubscriptionId: "sub_2" }),
 		});
 	});
 });

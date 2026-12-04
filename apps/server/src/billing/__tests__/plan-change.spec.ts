@@ -117,6 +117,26 @@ describe("upgrade", () => {
 		});
 	});
 
+	it("records the type the webhook would write for the same change", async () => {
+		const { billing, stripe, history } = await build();
+		stripe.subscriptions.retrieve.mockResolvedValue(subscription());
+		stripe.subscriptions.update.mockResolvedValue(
+			paidOn("price_starter_y", YEAR),
+		);
+
+		// Pro monthly $20 -> Starter annual $100 ($8.33 a month).
+		await billing.upgradeSubscription("owner-1", undefined, 4);
+
+		expect(history.record).toHaveBeenCalledWith(
+			expect.objectContaining({
+				type: "downgrade_applied",
+				from: { planId: "plan-pro", interval: "monthly" },
+				to: { planId: "plan-starter", interval: "annually" },
+				dedupeKey: "plan-change:sub_1:price_starter_y:1764547200",
+			}),
+		);
+	});
+
 	it("an upgrade waiting for the bank's check records nothing yet", async () => {
 		const { billing, stripe, history } = await build();
 		stripe.subscriptions.retrieve.mockResolvedValue(subscription());

@@ -7,7 +7,14 @@ import {
 import type { Plan } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { SYSTEM_ROLE_IDS } from "../role/role.constants";
-import { type PlanInterval, planVariantInterval } from "./plan-variant";
+import {
+	type PlanInterval,
+	type PricedPlan,
+	priceIdOf,
+	pricedPlanInterval,
+	planVariantInterval,
+	type StripePriceRef,
+} from "./plan-variant";
 
 @Injectable()
 export class BillingOrganizationService {
@@ -114,6 +121,13 @@ export class BillingOrganizationService {
 		return interval === "annually"
 			? plan.stripeAnnualPriceId
 			: plan.stripeMonthlyPriceId;
+	}
+
+	/** The plan and interval a Stripe price sells, if it is one of ours. */
+	async pricedPlan(price: StripePriceRef): Promise<PricedPlan | null> {
+		const priceId = priceIdOf(price);
+		const plan = priceId ? await this.planForPrice(priceId) : null;
+		return plan ? { plan, interval: pricedPlanInterval(plan, price) } : null;
 	}
 
 	planForPrice(priceId: string): Promise<Plan | null> {

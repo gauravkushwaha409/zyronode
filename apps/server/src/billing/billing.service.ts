@@ -16,15 +16,18 @@ import { BillingOrganizationService } from "./billing-organization.service";
 import { BillingSyncService } from "./billing-sync.service";
 import {
 	basePlanSlug,
+	classifyPlanChange,
 	intervalForPrice,
 	type PlanInterval,
+	type PricedPlan,
+	planRef,
 	planVariantId,
+	priceIdOf,
 	STRIPE_STATUS_MAP,
 	subscriptionItem,
 	subscriptionPriceId,
 } from "./plan-variant";
 import {
-	type PlanRef,
 	planChangeKey,
 	SubscriptionHistoryService,
 } from "./subscription-history.service";
@@ -34,12 +37,10 @@ import {
 } from "./subscription-schedule.service";
 
 type PlanChangeStatus = "applied" | "requires_action";
+/** What the caller meant; the recorded type is classified from the plans. */
 export type PlanChangeKind = "upgraded" | "cycle_switched_to_annual";
 
-export interface PlanChangeTarget {
-	plan: Plan;
-	interval: PlanInterval;
-}
+export type PlanChangeTarget = PricedPlan;
 
 export interface PlanChangeResult {
 	status: PlanChangeStatus;
@@ -52,14 +53,6 @@ export interface PlanChangeResult {
 
 const SINGLE_INTERVAL_PLAN_SLUGS = new Set(["free", "enterprise"]);
 const CONTACT_SALES_PLAN_SLUGS = new Set(["enterprise"]);
-
-function planRef(target: PlanChangeTarget): PlanRef {
-	return { planId: target.plan.id, interval: target.interval };
-}
-
-function priceIdOf(price: Stripe.Price | string | null | undefined) {
-	return typeof price === "string" ? price : price?.id;
-}
 
 /** The old price: the one credited by the change's proration line. */
 function replacedPriceId(invoice: Stripe.Invoice) {
@@ -294,21 +287,10 @@ export class BillingService {
 		return priceId;
 	}
 
-	/** The plan and interval a Stripe price sells, if it is one of ours. */
-	private async pricedPlan(
-		priceId: string | undefined,
-	): Promise<PlanChangeTarget | null> {
-		const plan = priceId ? await this.organizations.planForPrice(priceId) : null;
-		if (!plan) return null;
-		return {
-			plan,
-			interval: plan.stripeAnnualPriceId === priceId ? "annually" : "monthly",
-		};
-	}
-
 	/**
-	 * One history row per applied change. The webhook writes the same key
-	 * with no actor; whichever lands second only fills in the actor.
+	 * One history row per applied change. The webhook writes the same key and
+	 * the same classified type with no actor; whichever lands second only
+	 * fills in the actor. `kind` is used only when the old price is not ours.
 	 */
 	private recordPlanChange(
 		organizationId: string,
@@ -321,7 +303,7 @@ export class BillingService {
 	) {
 		return this.history.record({
 			organizationId,
-			type: kind,
+			type: from ? classifyPlanChange(from, to) : kind,
 			actorId,
 			from: from ? planRef(from) : null,
 			to: planRef(to),
@@ -416,7 +398,9 @@ export class BillingService {
 		const item = subscriptionItem(subscription);
 		if (!item) throw new BadRequestException("The subscription has no items");
 		const priceId = this.requirePriceId(target);
-		const from = await this.pricedPlan(subscriptionPriceId(subscription));
+		const from = await this.organizations.pricedPlan(
+			subscriptionItem(subscription)?.price,
+		);
 
 		await this.clearPendingChange(subscription, organization.id, userId);
 
@@ -580,22 +564,16 @@ export class BillingService {
 		fromPriceId: string | undefined,
 		appliedItem: Stripe.SubscriptionItem | undefined,
 	) {
-		const priceId = appliedItem ? priceIdOf(appliedItem.price) : undefined;
-		const to = await this.pricedPlan(priceId);
+		const priceId = priceIdOf(appliedItem?.price);
+		const to = await this.organizations.pricedPlan(appliedItem?.price);
 		if (!appliedItem || !priceId || !to)
 			return this.planChangeResponse(subscription, "applied", null, 0);
 
-		const from = await this.pricedPlan(fromPriceId);
-		const kind: PlanChangeKind =
-			from?.plan.id === to.plan.id &&
-			from.interval === "monthly" &&
-			to.interval === "annually"
-				? "cycle_switched_to_annual"
-				: "upgraded";
+		const from = await this.organizations.pricedPlan(fromPriceId);
 		await this.recordPlanChange(
 			organizationId,
 			userId,
-			kind,
+			"upgraded",
 			subscription.id,
 			from,
 			to,
