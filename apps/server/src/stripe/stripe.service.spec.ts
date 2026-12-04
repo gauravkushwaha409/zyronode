@@ -17,4 +17,13 @@ describe("StripeService", () => {
 		});
 		expect(s.getClient()).toBe(s.getClient());
 	});
+
+	it("webhookSecret returns the configured secret and isConfigured reflects the key", () => {
+		const s = new StripeService({
+			secretKey: undefined,
+			webhookSecret: "whsec_x",
+		});
+		expect(s.webhookSecret()).toBe("whsec_x");
+		expect(s.isConfigured()).toBe(false);
+	});
 });

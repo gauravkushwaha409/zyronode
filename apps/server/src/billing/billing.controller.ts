@@ -15,13 +15,18 @@ import type { Request } from "express";
 import { CurrentUser } from "../common/decorator/current-user.decorator";
 import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
 import { CreateCheckoutSessionDto } from "../organization/dto/create-checkout-session.dto";
+import { ActiveOrganizationId } from "./active-organization.decorator";
+import { BillingSyncService } from "./billing-sync.service";
 import { BillingService } from "./billing.service";
 import { ChangePlanDto } from "./dto/change-plan.dto";
 
 @ApiTags("Billing")
 @Controller("billing")
 export class BillingController {
-	constructor(private readonly billing: BillingService) {}
+	constructor(
+		private readonly billing: BillingService,
+		private readonly sync: BillingSyncService,
+	) {}
 
 	@Post("organizations/:organizationId/checkout-session")
 	@UseGuards(JwtAuthGuard)
@@ -48,13 +53,9 @@ export class BillingController {
 	previewUpgrade(
 		@Body() dto: ChangePlanDto,
 		@CurrentUser("id") userId: string,
-		@Req() request: Request,
+		@ActiveOrganizationId() organizationId: string | undefined,
 	) {
-		return this.billing.previewUpgrade(
-			userId,
-			this.currentOrganizationId(request),
-			dto.plan_id,
-		);
+		return this.billing.previewUpgrade(userId, organizationId, dto.plan_id);
 	}
 
 	@Post("subscriptions/upgrade")
@@ -65,13 +66,9 @@ export class BillingController {
 	upgrade(
 		@Body() dto: ChangePlanDto,
 		@CurrentUser("id") userId: string,
-		@Req() request: Request,
+		@ActiveOrganizationId() organizationId: string | undefined,
 	) {
-		return this.billing.upgradeSubscription(
-			userId,
-			this.currentOrganizationId(request),
-			dto.plan_id,
-		);
+		return this.billing.upgradeSubscription(userId, organizationId, dto.plan_id);
 	}
 
 	@Post("subscriptions/pending-change/complete")
@@ -81,12 +78,9 @@ export class BillingController {
 	@ApiOperation({ summary: "Finish a plan change after the bank's check" })
 	completePendingPlanChange(
 		@CurrentUser("id") userId: string,
-		@Req() request: Request,
+		@ActiveOrganizationId() organizationId: string | undefined,
 	) {
-		return this.billing.completePendingPlanChange(
-			userId,
-			this.currentOrganizationId(request),
-		);
+		return this.billing.completePendingPlanChange(userId, organizationId);
 	}
 
 	@Get("plans")
@@ -111,12 +105,9 @@ export class BillingController {
 	@ApiOperation({ summary: "Get the active workspace's current subscription" })
 	getCurrentSubscription(
 		@CurrentUser("id") userId: string,
-		@Req() request: Request,
+		@ActiveOrganizationId() organizationId: string | undefined,
 	) {
-		return this.billing.getCurrentSubscription(
-			userId,
-			this.currentOrganizationId(request),
-		);
+		return this.billing.getCurrentSubscription(userId, organizationId);
 	}
 
 	@Post("organizations/:organizationId/portal-session")
@@ -134,10 +125,6 @@ export class BillingController {
 		@Headers("stripe-signature") signature: string,
 		@Req() request: RawBodyRequest<Request>,
 	) {
-		return this.billing.handleWebhook(request.rawBody, signature);
-	}
-
-	private currentOrganizationId(request: Request) {
-		return request.cookies?.organization as string | undefined;
+		return this.sync.handleWebhook(request.rawBody, signature);
 	}
 }
