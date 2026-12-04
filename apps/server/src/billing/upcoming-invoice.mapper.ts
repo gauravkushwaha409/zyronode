@@ -63,18 +63,17 @@ export function toUpcomingInvoice(
 		period_start: iso(line.period?.start),
 		period_end: iso(line.period?.end),
 	}));
-	const taxes = (preview.total_taxes ?? []).map((tax) => {
-		/* biome-ignore lint/suspicious/noExplicitAny: tax_rate is an id unless expanded */
-		const rate = tax.tax_rate_details?.tax_rate as any;
-		const expanded = rate && typeof rate !== "string" ? rate : null;
-		return {
-			name: expanded?.display_name ?? "Tax",
-			rate_percent: Number(expanded?.percentage ?? 0),
-			jurisdiction: expanded?.jurisdiction ?? null,
-			amount: tax.amount,
-			inclusive: tax.tax_behavior === "inclusive",
-		};
-	});
+	// stripe@23 types `tax_rate_details.tax_rate` as an id string and the API
+	// does not expand it, so the tax's name, rate and jurisdiction are not
+	// available here: they get neutral placeholders. Amount and inclusivity
+	// are real.
+	const taxes = (preview.total_taxes ?? []).map((tax) => ({
+		name: "Tax",
+		rate_percent: 0,
+		jurisdiction: null,
+		amount: tax.amount,
+		inclusive: tax.tax_behavior === "inclusive",
+	}));
 	const first = preview.lines.data[0]?.period;
 	return {
 		scheduled: true as const,

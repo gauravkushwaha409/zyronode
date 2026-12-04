@@ -3,7 +3,7 @@ import {
 	Injectable,
 	UnprocessableEntityException,
 } from "@nestjs/common";
-import type Stripe from "stripe";
+import Stripe from "stripe";
 import type { Plan } from "../generated/prisma/client";
 import { StripeService } from "../stripe/stripe.service";
 import { BillingService, type PlanChangeTarget } from "./billing.service";
@@ -170,10 +170,26 @@ export class SubscriptionLifecycleService {
 		const none = notScheduledReason(organization, sub, change);
 		if (none) return { scheduled: false as const, ...none };
 
-		const preview = await this.stripeService.getClient().invoices.createPreview({
-			subscription: sub.id,
-			expand: ["total_discount_amounts.discount"],
-		});
+		let preview: Stripe.Invoice;
+		try {
+			preview = await this.stripeService.getClient().invoices.createPreview({
+				subscription: sub.id,
+				expand: ["total_discount_amounts.discount"],
+			});
+		} catch (error) {
+			if (
+				error instanceof Stripe.errors.StripeInvalidRequestError &&
+				error.code === "invoice_upcoming_none"
+			)
+				return {
+					scheduled: false as const,
+					reason: "ended" as const,
+					ends_at: isoDate(
+						sub.cancel_at ?? subscriptionItem(sub)?.current_period_end,
+					),
+				};
+			throw error;
+		}
 		let scheduledChange: { plan_name: string; effective_at: string } | null =
 			null;
 		if (change && change.kind !== "downgrade_to_free") {

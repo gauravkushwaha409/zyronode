@@ -1,3 +1,4 @@
+import Stripe from "stripe";
 import { describe, expect, it } from "vitest";
 import {
 	notScheduledReason,
@@ -125,7 +126,79 @@ describe("toUpcomingInvoice", () => {
 	});
 });
 
+describe("toUpcomingInvoice taxes", () => {
+	it("maps tax amounts and inclusivity, summing tax_total", () => {
+		const preview = {
+			currency: "usd",
+			period_end: 1767225600,
+			next_payment_attempt: null,
+			lines: { data: [] },
+			total_discount_amounts: [],
+			total_taxes: [
+				{ amount: 300, tax_behavior: "exclusive" },
+				{ amount: 50, tax_behavior: "inclusive" },
+			],
+			automatic_tax: { enabled: true },
+			subtotal: 1000,
+			total_excluding_tax: 1000,
+			total: 1350,
+			amount_due: 1350,
+		};
+		const res = toUpcomingInvoice(preview as never, "annually", null);
+		expect(res.taxes).toEqual([
+			{
+				name: "Tax",
+				rate_percent: 0,
+				jurisdiction: null,
+				amount: 300,
+				inclusive: false,
+			},
+			{
+				name: "Tax",
+				rate_percent: 0,
+				jurisdiction: null,
+				amount: 50,
+				inclusive: true,
+			},
+		]);
+		expect(res.tax_total).toBe(350);
+		expect(res.tax_calculated).toBe(true);
+	});
+});
+
 describe("SubscriptionLifecycleService.upcomingInvoice", () => {
+	it("maps invoice_upcoming_none to ended", async () => {
+		const { lifecycle, stripe } = await build();
+		stripe.subscriptions.retrieve.mockResolvedValue(subscription());
+		stripe.invoices.createPreview.mockRejectedValue(
+			new Stripe.errors.StripeInvalidRequestError({
+				type: "invalid_request_error",
+				code: "invoice_upcoming_none",
+				message: "none",
+			}),
+		);
+		expect(await lifecycle.upcomingInvoice("u1", undefined)).toEqual({
+			scheduled: false,
+			reason: "ended",
+			ends_at: PERIOD_END_ISO,
+		});
+	});
+
+	it("rethrows other Stripe errors", async () => {
+		const { lifecycle, stripe } = await build();
+		stripe.subscriptions.retrieve.mockResolvedValue(subscription());
+		stripe.invoices.createPreview.mockRejectedValue(
+			new Stripe.errors.StripeInvalidRequestError({
+				type: "invalid_request_error",
+				code: "something_else",
+				message: "boom",
+			}),
+		);
+		await expect(lifecycle.upcomingInvoice("u1", undefined)).rejects.toThrow(
+			"boom",
+		);
+	});
+
 	it("workspace without subscription returns no_paid_subscription without calling Stripe", async () => {
 		const { lifecycle, stripe, prisma } = await build();
 		prisma.organization.findUnique.mockResolvedValue({
