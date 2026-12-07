@@ -56,6 +56,10 @@ model Organization {
   industry      String?
   planId        String?
   plan          Plan?                @relation(fields: [planId], references: [id], onDelete: SetNull)
+  stripeCustomerId       String? @unique
+  stripeSubscriptionId   String? @unique
+  subscriptionStatus     String?
+  subscriptionPeriodEnd  DateTime?
   isActive      Boolean              @default(true)
   visitors      Visitor[]
   members       OrganizationMember[]
@@ -63,6 +67,7 @@ model Organization {
   teams         Team[]
   teamInvitations TeamInvitation[]
   pushTokens    PushToken[]
+  subscriptionEvents SubscriptionEvent[]
 
   // back-relation for lastOrg
   lastOrgUsers User[] @relation("UserLastOrg")
@@ -78,11 +83,16 @@ model Organization {
 // SaaS subscription catalog managed by platform administrators.
 model Plan {
   id             String         @id @default(uuid())
+  /// Stable numeric id exposed to the portal billing API.
+  serialId       Int            @unique @default(autoincrement())
   name           String
   slug           String         @unique
   description    String?
   monthlyPrice   Int            @default(0) // minor currency units
   annualPrice    Int            @default(0) // minor currency units
+  stripeProductId String?
+  stripeMonthlyPriceId String?
+  stripeAnnualPriceId  String?
   maxMembers     Int?
   maxVisitors    Int?
   isActive       Boolean        @default(true)
@@ -550,4 +560,25 @@ model PushToken {
 enum RoleScope {
   PLATFORM
   ORGANIZATION
+}
+
+// Append-only history of subscription lifecycle changes.
+model SubscriptionEvent {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  type           String
+  fromPlanId     String?
+  fromInterval   String?
+  toPlanId       String?
+  toInterval     String?
+  actorId        String?
+  metadata       Json?
+  /// Makes recording idempotent across webhook retries and the endpoint that caused the change.
+  dedupeKey      String?      @unique
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, createdAt])
+  @@map("subscription_events")
 }

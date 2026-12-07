@@ -30,6 +30,7 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/admin/package.json ./apps/admin/
 COPY packages/api-client/package.json ./packages/api-client/
 COPY packages/icons/package.json ./packages/icons/
+COPY packages/hooks/package.json ./packages/hooks/
 COPY packages/query/package.json ./packages/query/
 COPY packages/ui/package.json ./packages/ui/
 COPY packages/typescript-config/package.json ./packages/typescript-config/
@@ -54,6 +55,7 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/admin/package.json ./apps/admin/
 COPY packages/api-client/package.json ./packages/api-client/
 COPY packages/icons/package.json ./packages/icons/
+COPY packages/hooks/package.json ./packages/hooks/
 COPY packages/query/package.json ./packages/query/
 COPY packages/ui/package.json ./packages/ui/
 COPY packages/typescript-config/package.json ./packages/typescript-config/

@@ -116,6 +116,18 @@ const PERMISSIONS = [
 		description: "Change plan and payment details",
 		module: "settings",
 	},
+	{
+		key: "admin.organizations.plan.write",
+		name: "Change organization plans",
+		description: "Change the subscription plan assigned to organizations",
+		module: "admin.organizations",
+	},
+	{
+		key: "admin.organizations.subscription.read",
+		name: "View organization subscriptions",
+		description: "View subscription details for organizations",
+		module: "admin.organizations",
+	},
 ] as const;
 
 const SYSTEM_ROLES = [

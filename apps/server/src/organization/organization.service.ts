@@ -13,6 +13,7 @@ import { RedisService } from "../redis/redis.service";
 import { SYSTEM_ROLE_IDS } from "../role/role.constants";
 import { CreateOrganizationDto } from "./dto/create-organization.dto";
 import { UpdateOrganizationDto } from "./dto/update-organization.dto";
+import { UpdateSubscriptionDto } from "./dto/update-subscription.dto";
 
 const CURRENT_ORG_COOKIE = "organization";
 const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -232,5 +233,92 @@ export class OrganizationService {
 			message: "Organization members fetched successfully",
 			data: members,
 		};
+	}
+
+	/** Active plans an organization can subscribe to. */
+	async listPlans() {
+		const plans = await this.prisma.plan.findMany({
+			where: { isActive: true },
+			orderBy: { monthlyPrice: "asc" },
+		});
+
+		return {
+			message: "Plans fetched successfully",
+			data: plans,
+		};
+	}
+
+	async getSubscription(organizationId: string, userId: string) {
+		await this.assertMembership(organizationId, userId);
+
+		const organization = await this.prisma.organization.findUnique({
+			where: { id: organizationId },
+			select: {
+				id: true,
+				name: true,
+				planId: true,
+				plan: true,
+				stripeCustomerId: true,
+				subscriptionStatus: true,
+				subscriptionPeriodEnd: true,
+			},
+		});
+		if (!organization) {
+			throw new NotFoundException({
+				message: "Organization not found",
+				error_code: "ORGANIZATION_NOT_FOUND",
+			});
+		}
+
+		return {
+			message: "Subscription fetched successfully",
+			data: organization,
+		};
+	}
+
+	/**
+	 * Changes the organization's plan. Only the organization owner may do
+	 * this because it has billing implications for the whole tenant.
+	 */
+	async updateSubscription(
+		organizationId: string,
+		dto: UpdateSubscriptionDto,
+		userId: string,
+	) {
+		const membership = await this.assertMembership(organizationId, userId);
+		if (membership.roleId !== SYSTEM_ROLE_IDS.OWNER) {
+			throw new ForbiddenException({
+				message: "Only the organization owner can change the subscription plan",
+				error_code: "NOT_ORGANIZATION_OWNER",
+			});
+		}
+
+		const plan = await this.prisma.plan.findFirst({
+			where: { id: dto.planId, isActive: true },
+		});
+		if (!plan) {
+			throw new NotFoundException({
+				message: "Plan not found",
+				error_code: "PLAN_NOT_FOUND",
+			});
+		}
+
+		throw new ForbiddenException({
+			message: "Subscriptions must be changed through Stripe Checkout",
+			error_code: "STRIPE_CHECKOUT_REQUIRED",
+		});
+	}
+
+	private async assertMembership(organizationId: string, userId: string) {
+		const membership = await this.prisma.organizationMember.findUnique({
+			where: { userId_organizationId: { userId, organizationId } },
+		});
+		if (!membership) {
+			throw new ForbiddenException({
+				message: "You are not a member of this organization",
+				error_code: "NOT_ORGANIZATION_MEMBER",
+			});
+		}
+		return membership;
 	}
 }

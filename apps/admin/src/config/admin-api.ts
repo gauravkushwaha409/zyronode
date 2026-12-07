@@ -6,11 +6,21 @@ export const ADMIN_ENDPOINTS = {
 	},
 	ORGANIZATIONS: {
 		LIST: "/admin/organizations",
+		UPDATE_PLAN: (organizationId: string) =>
+			`/admin/organizations/${organizationId}/plan`,
+		SUBSCRIPTION: (organizationId: string) =>
+			`/admin/organizations/${organizationId}/subscription`,
 	},
 	PLANS: {
-		LIST: "/admin/plans",
+		LIST: "/admin/all-plan",
 		CREATE: "/admin/plans",
 		UPDATE: (planId: string) => `/admin/plans/${planId}`,
+	},
+	STRIPE: {
+		PRODUCTS: "/admin/stripe/products",
+		PRODUCT: (id: string) => `/admin/stripe/products/${id}`,
+		PRICES: "/admin/stripe/prices",
+		PRICE: (id: string) => `/admin/stripe/prices/${id}`,
 	},
 	USERS: {
 		LIST: "/admin/users",
@@ -36,9 +46,15 @@ export const ADMIN_QUERY_KEY = {
 	},
 	ORGANIZATIONS: {
 		LIST: ["admin", "organizations", "list"] as const,
+		SUBSCRIPTION: (organizationId: string) =>
+			["admin", "organizations", organizationId, "subscription"] as const,
 	},
 	PLANS: {
 		LIST: ["admin", "plans", "list"] as const,
+	},
+	STRIPE: {
+		PRODUCTS: ["admin", "stripe", "products"] as const,
+		PRICES: ["admin", "stripe", "prices"] as const,
 	},
 	USERS: {
 		LIST: ["admin", "users", "list"] as const,

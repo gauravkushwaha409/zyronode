@@ -1,9 +1,13 @@
 {
-  "extends": "../../tsconfig.json",
-  "compilerOptions": {
-    "composite": true,
-    "jsx": "react-jsx"
-  },
-  "include": ["src"],
-  "exclude": ["node_modules", "dist"]
+	"extends": "../../tsconfig.json",
+	"compilerOptions": {
+		"composite": true,
+		"declaration": true,
+		"jsx": "react-jsx",
+		"paths": {
+			"@package/icons": ["../icons/src/index.ts"]
+		}
+	},
+	"include": ["src", "../icons/src"],
+	"exclude": ["node_modules", "dist"]
 }

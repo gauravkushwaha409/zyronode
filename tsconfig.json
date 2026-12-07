@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "skipLibCheck": true,
     "paths": {
       "@package/ui": ["./packages/ui/src/index.ts"],
       "@package/form": ["./packages/form/src/index.ts"],

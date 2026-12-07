@@ -2,8 +2,8 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "composite": true,
-    "declaration": true,
-    "declarationMap": true,
+		"declaration": true,
+		"declarationMap": false,
     "rootDir": "./src",
     "outDir": "./dist"
   },

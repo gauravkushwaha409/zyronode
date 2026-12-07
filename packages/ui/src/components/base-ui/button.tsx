@@ -58,7 +58,8 @@ const buttonVariants = cva(
 			{
 				variant: "primary-shade",
 				selected: true,
-				class: "bg-primary-100 text-primary-600 border-primary-200 border-b-2 border-primary-600",
+				class:
+					"bg-primary-100 text-primary-600 border-primary-200 border-b-2 border-primary-600",
 			},
 			{
 				variant: "outline",
@@ -186,11 +187,11 @@ function Button({
 			data-slot="button"
 			data-variant={variant}
 			data-size={size}
-		data-selected={selected === undefined ? undefined : String(selected)}
-		aria-pressed={selected}
+			data-selected={selected === undefined ? undefined : String(selected)}
+			aria-pressed={selected}
 			disabled={isPending}
 			data-icon-only={isIconOnly || undefined}
-		className={cn(buttonVariants({ variant, size, selected, className }))}
+			className={cn(buttonVariants({ variant, size, selected, className }))}
 			{...props}
 		>
 			{content}

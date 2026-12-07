@@ -1,1 +1,1 @@
-export { type IconProps, Icon } from './Icons';
+export { Icon, type IconProps } from "./Icons";

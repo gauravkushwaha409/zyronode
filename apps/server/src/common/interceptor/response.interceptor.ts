@@ -25,7 +25,7 @@ export class ResponseInterceptor<T>
 		const ctx = context.switchToHttp();
 		const response = ctx.getResponse<Response>();
 		const request = ctx.getRequest<Request>();
-    console.log("request url", request.url);
+		console.log("request url", request.url);
 
 		if (request?.url?.startsWith("/api/v1/docs")) {
 			return next.handle();
@@ -41,7 +41,12 @@ export class ResponseInterceptor<T>
 						: data
 					: data;
 
-				return ApiResponse.success(payload, message, response.statusCode);
+				return ApiResponse.success(
+					payload,
+					message,
+					response.statusCode,
+					data?.pagination,
+				);
 			}),
 		);
 	}

@@ -1,5 +1,6 @@
-export { FormWrapper } from './form-wrapper'
-export { FormInput } from './form-input'
-export { FormPassword } from './form-password'
-export { FormCheckbox } from './form-checkbox'
-export { FormTextarea } from './form-textarea'
+export { FormCheckbox } from "./form-checkbox";
+export { FormInput } from "./form-input";
+export { FormPassword } from "./form-password";
+export { FormSelect } from "./form-select";
+export { FormTextarea } from "./form-textarea";
+export { FormWrapper } from "./form-wrapper";

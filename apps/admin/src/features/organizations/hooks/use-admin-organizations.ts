@@ -1,16 +1,15 @@
 import { useQuery } from "@package/query";
 import { ADMIN_QUERY_KEY } from "@/config/admin-api";
 import { adminOrganizationsService } from "../services/admin-organizations.service";
-import type {
-	AdminOrganizationListError,
-	AdminOrganizationListParams,
-	AdminOrganizationListResponse,
-} from "../types";
+import type { AdminOrganizationListQuery } from "../types";
 
 export function useAdminOrganizationsQuery(
-	params: AdminOrganizationListParams,
+	params: AdminOrganizationListQuery.Params,
 ) {
-	return useQuery<AdminOrganizationListResponse, AdminOrganizationListError>(
+	return useQuery<
+		AdminOrganizationListQuery.Response,
+		AdminOrganizationListQuery.ErrorResponse
+	>(
 		[
 			...ADMIN_QUERY_KEY.ORGANIZATIONS.LIST,
 			params.page,

@@ -8,6 +8,47 @@ export const QUERY_KEY = {
 		MY: ["organization", "my"],
 		MEMBERS: (organizationId: string) =>
 			["organization", organizationId, "members"] as const,
+		PLANS: ["organization", "plans"] as const,
+		CURRENT_SUBSCRIPTION: (organizationId: string) =>
+			["organization", organizationId, "subscription"] as const,
+	},
+	BILLING: {
+		PLANS: ["billing-plans"],
+		// Under PLANS, so every PLANS invalidation also refreshes it.
+		WORKSPACE_PLANS: ["billing-plans", "workspace"],
+		ACCESS_CONTACTS: ["billing-access-contacts"],
+		CURRENT_SUBSCRIPTION: ["billing-current-subscription"],
+		USAGE: ["billing-usage"],
+		UPCOMING_INVOICE: ["billing-upcoming-invoice"],
+		SUBSCRIPTION_HISTORY: ["billing-subscription-history"],
+		CHECKOUT_PREVIEW: (planId: number, addressKey?: string) => [
+			"billing-checkout-preview",
+			planId,
+			...(addressKey ? [{ address: addressKey }] : []),
+		],
+		CURRENT_CHECKOUT_ATTEMPT: ["billing-current-checkout-attempt"],
+		LATEST_CHECKOUT_RESULT: ["billing-latest-checkout-result"] as const,
+		UPGRADE_PREVIEW: (planId: number) => ["billing-upgrade-preview", planId],
+		DOWNGRADE_PREVIEW: (planId: number) => ["billing-downgrade-preview", planId],
+		SWITCH_TO_ANNUAL_PREVIEW: (planId: number) => [
+			"billing-switch-to-annual-preview",
+			planId,
+		],
+		SWITCH_TO_MONTHLY_PREVIEW: (planId: number) => [
+			"billing-switch-to-monthly-preview",
+			planId,
+		],
+		INVOICES: {
+			LIST: (params: Record<string, unknown>) => ["billing-invoices", params],
+			INVALIDATE: ["billing-invoices"],
+		},
+		PAYMENT_METHOD: {
+			MAIN: ["billing-payment-method-main"],
+			LIST: ["billing-payment-method-list"],
+		},
+	},
+	NOTIFICATIONS: {
+		PREFERENCES: ["notification-preferences"],
 	},
 	ROLE: {
 		LIST: (organizationId: string) =>

@@ -1,5 +1,4 @@
 import {
-	Button,
 	cn,
 	PageHeader,
 	StatsCard,
@@ -31,26 +30,11 @@ function RouteComponent() {
 		useState<(typeof TABS)[number]["id"]>("team-invitation");
 	const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
 
-	const openInviteDialog = () => {
-		setActiveTab("team-invitation");
-		setInviteDialogOpen(true);
-	};
-
 	return (
 		<section className="h-full space-y-5 px-11 pt-6">
 			<PageHeader
 				title="Team Management"
 				description="Manage workspace members, departments and access structure."
-				actions={
-					<Button
-						className="w-fit"
-						variant="outline"
-						size="xs"
-						onClick={openInviteDialog}
-					>
-						Invite Team Member
-					</Button>
-				}
 			/>
 			<GrowingTeams />
 			<Stats organizationId={organization} />
@@ -66,15 +50,7 @@ function RouteComponent() {
 }
 
 const GrowingTeams = () => (
-	<section className="px-6 relative overflow-hidden py-5 rounded-[12px] border border-primary-100 bg-primary-25 border border-red-500">
-		<div className="absolute right-0 top-0 z-0 pointer-events-none">
-			<img
-				src="/images/app/settings/team-management.svg"
-				alt="team-management"
-				className="object-contain translate-x-16 opacity-100 w-74 h-36.5"
-				// onError={(e) => (e.currentTarget.style.display = "none")}
-			/>
-		</div>
+	<section className="px-6 relative overflow-hidden py-5 rounded-[12px] border border-primary-100 bg-primary-25">
 		<div className="relative z-10 w-125">
 			<Typography.H6 weight="semibold" className="text-gray-950">
 				Structured access for

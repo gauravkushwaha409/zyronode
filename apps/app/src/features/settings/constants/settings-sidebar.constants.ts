@@ -22,8 +22,14 @@ export const SETTINGS_SIDEBAR_DATA: InnerSidebarData[] = [
 		items: [
 			{
 				label: "Organization Information",
-				href: "/$organization/settings/organization-settings/organization-information",
-			}
+				href:
+					"/$organization/settings/organization-settings/organization-information",
+			},
+			{
+				label: "Billing & Subscription",
+				href:
+					"/$organization/settings/organization-settings/billing-and-subscription",
+			},
 		],
 	},
 	{
