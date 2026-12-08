@@ -75,11 +75,26 @@ export function ProductsList() {
 			id: "name",
 			header: "Product",
 			cell: ({ row }) => (
-				<div>
-					<p className="font-semibold text-gray-950">{row.original.name}</p>
-					<p className="font-mono text-xs text-gray-500">{row.original.id}</p>
-				</div>
+				<p className="font-semibold text-gray-950">{row.original.name}</p>
 			),
+		},
+		{
+			id: "productId",
+			header: "Product ID",
+			cell: ({ row }) => {
+				const handleCopy = async () => {
+					await navigator.clipboard.writeText(row.original.id);
+					toast.success("Product ID copied");
+				};
+				return (
+					<div className="flex items-center gap-2 font-mono text-xs text-gray-500">
+						{row.original.id}
+						<Button size="xs" variant="secondary" onClick={handleCopy}>
+							Copy
+						</Button>
+					</div>
+				);
+			},
 		},
 		{
 			id: "description",
@@ -107,26 +122,33 @@ export function ProductsList() {
 		{
 			id: "actions",
 			header: "Actions",
-			cell: ({ row }) => (
-				<div className="flex gap-2">
-					<Button
-						size="xs"
-						variant="secondary"
-						onClick={() => openEdit(row.original)}
-					>
-						Edit
-					</Button>
-					<Button
-						size="xs"
-						variant="alert"
-						onClick={() =>
-							mutation.mutate({ action: "archiveProduct", id: row.original.id })
-						}
-					>
-						Archive
-					</Button>
-				</div>
-			),
+			cell: ({ row }) => {
+				const isActive = row.original.active;
+				return (
+					<div className="flex gap-2">
+						<Button
+							size="xs"
+							variant="secondary"
+							onClick={() => openEdit(row.original)}
+						>
+							Edit
+						</Button>
+						<Button
+							size="xs"
+							variant={isActive ? "alert" : "success"}
+							onClick={() =>
+								mutation.mutate({
+									action: isActive ? "archiveProduct" : "updateProduct",
+									id: row.original.id,
+									payload: isActive ? undefined : { active: true },
+								})
+							}
+						>
+							{isActive ? "Deactivate" : "Activate"}
+						</Button>
+					</div>
+				);
+			},
 		},
 	];
 

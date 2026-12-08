@@ -1,28 +1,19 @@
+import { useState } from "react";
 import {
 	Badge,
 	Button,
 	type ColumnDef,
 	DialogWrapper,
-	Input,
-	Label,
 	Table,
 	Typography,
-	toast,
 } from "@package/ui";
-import { useState } from "react";
 import {
 	useStripeCatalogMutation,
 	useStripePricesQuery,
+	useStripeProductsQuery,
 } from "../hooks/use-stripe-catalog";
+import { PriceForm } from "./price-form";
 import type { StripeCatalog } from "../types";
-
-function formatDate(unixSeconds: number) {
-	return new Date(unixSeconds * 1000).toLocaleDateString("en-US", {
-		year: "numeric",
-		month: "short",
-		day: "numeric",
-	});
-}
 
 function productName(product: StripeCatalog.Price["product"]) {
 	if (typeof product === "string") return product;
@@ -48,41 +39,20 @@ function formatInterval(price: StripeCatalog.Price) {
 
 export function PricesList() {
 	const pricesQuery = useStripePricesQuery();
+	const productsQuery = useStripeProductsQuery();
+	const products = productsQuery.data?.data.data ?? [];
 	const prices = pricesQuery.data?.data.data ?? [];
 	const mutation = useStripeCatalogMutation();
-	const [open, setOpen] = useState(false);
-	const [form, setForm] = useState({
-		product: "",
-		amount: "",
-		currency: "usd",
-		interval: "month",
-	});
-	const createPrice = () => {
-		const amount = Number(form.amount);
-		if (!form.product.trim() || !Number.isInteger(amount) || amount <= 0) {
-			toast.error("Enter a product and a valid amount in minor currency units");
-			return;
-		}
-		mutation.mutate(
-			{
-				action: "createPrice",
-				payload: {
-					product: form.product.trim(),
-					unit_amount: amount,
-					currency: form.currency.toLowerCase(),
-					recurring: { interval: form.interval },
-				},
-			},
-			{
-				onSuccess: () => {
-					toast.success("Price created successfully");
-					setOpen(false);
-					setForm({ product: "", amount: "", currency: "usd", interval: "month" });
-				},
-				onError: () => toast.error("Unable to create price"),
-			},
-		);
+
+	const [createOpen, setCreateOpen] = useState(false);
+	const [editOpen, setEditOpen] = useState(false);
+	const [editingPrice, setEditingPrice] = useState<StripeCatalog.Price | null>(null);
+
+	const openEdit = (price: StripeCatalog.Price) => {
+		setEditingPrice(price);
+		setEditOpen(true);
 	};
+
 	const columns: ColumnDef<StripeCatalog.Price>[] = [
 		{
 			id: "price",
@@ -128,17 +98,33 @@ export function PricesList() {
 		{
 			id: "actions",
 			header: "Actions",
-			cell: ({ row }) => (
-				<Button
-					size="xs"
-					variant="alert"
-					onClick={() =>
-						mutation.mutate({ action: "archivePrice", id: row.original.id })
-					}
-				>
-					Archive
-				</Button>
-			),
+			cell: ({ row }) => {
+				const isActive = row.original.active;
+				return (
+					<div className="flex gap-2">
+						<Button
+							size="xs"
+							variant="secondary"
+							onClick={() => openEdit(row.original)}
+						>
+							Edit
+						</Button>
+						<Button
+							size="xs"
+							variant={isActive ? "alert" : "success"}
+							onClick={() =>
+								mutation.mutate({
+									action: isActive ? "archivePrice" : "updatePrice",
+									id: row.original.id,
+									payload: isActive ? undefined : { active: true },
+								})
+							}
+						>
+							{isActive ? "Deactivate" : "Activate"}
+						</Button>
+					</div>
+				);
+			},
 		},
 	];
 
@@ -148,62 +134,54 @@ export function PricesList() {
 				<Typography.T3 className="text-gray-500">
 					Prices synced from your Stripe account.
 				</Typography.T3>
-				<Button onClick={() => setOpen(true)}>Create price</Button>
+				<Button onClick={() => setCreateOpen(true)}>Create price</Button>
 			</div>
+
+			{/* Create Price Dialog */}
 			<DialogWrapper
-				open={open}
-				onOpenChange={setOpen}
+				open={createOpen}
+				onOpenChange={setCreateOpen}
 				title="Create price"
 				description="Create a recurring Stripe price for an existing product."
-				footer={
-					<div className="flex justify-end gap-2">
-						<Button variant="secondary" size="sm" onClick={() => setOpen(false)}>
-							Cancel
-						</Button>
-						<Button size="sm" isPending={mutation.isPending} onClick={createPrice}>
-							Create price
-						</Button>
-					</div>
-				}
 			>
-				<div className="grid grid-cols-2 gap-4">
-					<div className="col-span-2 flex flex-col gap-1.5">
-						<Label>Stripe product ID</Label>
-						<Input
-							placeholder="prod_..."
-							value={form.product}
-							onChange={(e) => setForm({ ...form, product: e.target.value })}
-						/>
-					</div>
-					<div className="flex flex-col gap-1.5">
-						<Label>Amount (minor units)</Label>
-						<Input
-							type="number"
-							min="1"
-							value={form.amount}
-							onChange={(e) => setForm({ ...form, amount: e.target.value })}
-						/>
-					</div>
-					<div className="flex flex-col gap-1.5">
-						<Label>Currency</Label>
-						<Input
-							value={form.currency}
-							onChange={(e) => setForm({ ...form, currency: e.target.value })}
-						/>
-					</div>
-					<div className="flex flex-col gap-1.5">
-						<Label>Interval</Label>
-						<select
-							className="h-9 rounded-md border border-gray-300 px-3 text-sm"
-							value={form.interval}
-							onChange={(e) => setForm({ ...form, interval: e.target.value })}
-						>
-							<option value="month">Monthly</option>
-							<option value="year">Yearly</option>
-						</select>
-					</div>
-				</div>
+				<PriceForm
+					mode="create"
+					products={products}
+					isPending={mutation.isPending}
+					onSubmit={(payload) =>
+						mutation.mutate({ action: "createPrice", payload })
+					}
+					onClose={() => setCreateOpen(false)}
+				/>
 			</DialogWrapper>
+
+			{/* Edit Price Dialog */}
+			<DialogWrapper
+				open={editOpen}
+				onOpenChange={setEditOpen}
+				title="Edit price"
+				description={editingPrice ? `Update details for price ${editingPrice.id}` : ""}
+			>
+				<PriceForm
+					mode="edit"
+					products={products}
+					price={editingPrice ?? undefined}
+					isPending={mutation.isPending}
+					onSubmit={(payload) =>
+						editingPrice &&
+						mutation.mutate({
+							action: "updatePrice",
+							id: editingPrice.id,
+							payload,
+						})
+					}
+					onClose={() => {
+						setEditOpen(false);
+						setEditingPrice(null);
+					}}
+				/>
+			</DialogWrapper>
+
 			<Table
 				data={prices}
 				columns={columns}
@@ -218,4 +196,12 @@ export function PricesList() {
 			/>
 		</div>
 	);
+}
+
+function formatDate(unixSeconds: number) {
+	return new Date(unixSeconds * 1000).toLocaleDateString("en-US", {
+		year: "numeric",
+		month: "short",
+		day: "numeric",
+	});
 }

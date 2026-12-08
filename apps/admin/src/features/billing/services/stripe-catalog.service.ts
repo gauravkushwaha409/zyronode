@@ -49,8 +49,8 @@ class StripeCatalogService extends BaseAPIService {
 		) as Promise<StripeCatalog.PricesResponse>;
 	}
 
-	updatePrice(id: string, payload: { active: boolean }) {
-		return super.patch<{ active: boolean }>(
+	updatePrice(id: string, payload: any) {
+		return super.patch<any, any>(
 			ADMIN_ENDPOINTS.STRIPE.PRICE(id),
 			payload,
 		) as Promise<StripeCatalog.PricesResponse>;

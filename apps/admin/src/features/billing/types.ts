@@ -19,6 +19,7 @@ export namespace StripeCatalog {
 		recurring: { interval: string; interval_count: number } | null;
 		type: "one_time" | "recurring";
 		active: boolean;
+		nickname: string | null;
 		created: number;
 		livemode: boolean;
 	}
@@ -27,7 +28,7 @@ export namespace StripeCatalog {
 	export type PricesResponse = ApiResponse<Price[]>;
 	export type ProductResponse = ApiResponse<Product>;
 	export type PriceResponse = ApiResponse<Price>;
-	export type ProductPayload = { name: string; description?: string };
+	export type ProductPayload = { name: string; description?: string; active?: boolean };
 	export type PricePayload = {
 		product: string;
 		currency: string;
