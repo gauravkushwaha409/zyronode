@@ -13,7 +13,6 @@ import {
 } from "@/features/settings/billing-subscription/components/billing-access-gate";
 import {
 	CompareFeatures,
-	EnterprisePlanCard,
 	PlanCard,
 	PlanCardSlider,
 } from "@/features/settings/billing-subscription/components/choose-plan";
@@ -54,11 +53,6 @@ export default function ChoosePlanPage() {
 
 	const currentPlanKey = currentPlan ? planTierKey(currentPlan) : "free";
 	const currentTierIndex = tiers.findIndex((t) => t.key === currentPlanKey);
-
-	// Every contact-sales plan shows, not just the first one: an active plan
-	// with no price (CI-420) is also is_contact_sales, and was previously
-	// dropped by a singular `.find()` here once a real Enterprise plan existed.
-	const contactSalesPlans = plans.filter((plan) => plan.is_contact_sales);
 
 	return (
 		<BillingAccessGate>
@@ -149,13 +143,6 @@ export default function ChoosePlanPage() {
 								/>
 							);
 						})}
-						{contactSalesPlans.map((plan) => (
-							<EnterprisePlanCard
-								key={plan.id}
-								plan={plan}
-								previousPlanName={tiers.at(-1)?.plans[0]?.name}
-							/>
-						))}
 					</PlanCardSlider>
 				)}
 				{!isPlansLoading && <CompareFeatures plans={plans} interval={interval} />}

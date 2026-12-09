@@ -40,9 +40,9 @@ export function groupPlansByTier<P extends BillingPlan>(
 		});
 }
 
-/** Tiers that can be bought or trialled online (everything but contact-sales). */
+/** Tiers that can be bought or trialled online (all tiers from the API). */
 export function selfServeTiers<P extends BillingPlan>(plans: P[]) {
-	return groupPlansByTier(plans.filter((p) => !p.is_contact_sales));
+	return groupPlansByTier(plans);
 }
 
 /** Marketing blurb for the tiers that have one; other tiers show none. */
