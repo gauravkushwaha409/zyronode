@@ -4,10 +4,10 @@ import {
 	FormSelect,
 	useFormContext,
 } from "@package/form";
-import type { StripeCatalog } from "../types";
+import type { Product } from "../types/product";
 
 interface PriceFormProps {
-	products: StripeCatalog.Product[];
+	products: Product[];
 	isDisabled?: boolean;
 }
 
@@ -32,27 +32,27 @@ export function PriceForm({
 	return (
 		<div className="grid grid-cols-2 gap-4">
 			<div className="col-span-2 flex flex-col gap-1.5">
-				<label className="text-sm text-gray-600">Product</label>
 				<FormSelect
 					name="product"
+					label="Product"
 					options={productOptions}
 					emptyMessage="No products found. Create one in the Products tab first."
 					disabled={isDisabled}
 				/>
 			</div>
 			<div className="flex flex-col gap-1.5">
-				<label className="text-sm text-gray-600">Amount (minor units)</label>
 				<FormInput
 					name="amount"
+					label="Amount (minor units)"
 					placeholder="e.g. 2000"
 					inputProps={{ type: "number", min: 1 }}
 					disabled={isDisabled}
 				/>
 			</div>
 			<div className="flex flex-col gap-1.5">
-				<label className="text-sm text-gray-600">Currency</label>
 				<FormSelect
 					name="currency"
+					label="Currency"
 					options={[
 						{ value: "usd", label: "USD" },
 						{ value: "eur", label: "EUR" },
@@ -69,9 +69,9 @@ export function PriceForm({
 				/>
 			</div>
 			<div className="flex flex-col gap-1.5">
-				<label className="text-sm text-gray-600">Interval</label>
 				<FormSelect
 					name="interval"
+					label="Interval"
 					options={[
 						{ value: "month", label: "Monthly" },
 						{ value: "year", label: "Yearly" },
@@ -80,9 +80,9 @@ export function PriceForm({
 				/>
 			</div>
 			<div className="col-span-2 flex flex-col gap-1.5">
-				<label className="text-sm text-gray-600">Nickname (internal display name)</label>
 				<FormInput
 					name="nickname"
+					label="Nickname (internal display name)"
 					placeholder="e.g. Pro Monthly"
 				/>
 			</div>

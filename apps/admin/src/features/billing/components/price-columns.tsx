@@ -1,8 +1,7 @@
 import { Badge, Button, type ColumnDef } from "@package/ui";
-import type { StripeCatalogMutation } from "../hooks/use-stripe-catalog";
-import type { StripeCatalog } from "../types";
+import type { Price } from "../types/price";
 
-function productName(product: StripeCatalog.Price["product"]) {
+function productName(product: Price["product"]) {
 	if (typeof product === "string") return product;
 	return product.name || product.id;
 }
@@ -20,7 +19,7 @@ function formatCurrency(unitAmount: number | null, currency: string) {
 	}).format(unitAmount / 100);
 }
 
-function formatInterval(price: StripeCatalog.Price) {
+function formatInterval(price: Price) {
 	if (!price.recurring) return "One-time";
 	const { interval, interval_count } = price.recurring;
 	if (interval_count > 1) return `Every ${interval_count} ${interval}s`;
@@ -39,11 +38,13 @@ function formatDate(unixSeconds: number) {
 
 export function getPriceColumns({
 	openEdit,
-	mutation,
+	archivePrice,
+	updatePrice,
 }: {
 	openEdit: (id: string) => void;
-	mutation: StripeCatalogMutation;
-}): ColumnDef<StripeCatalog.Price>[] {
+	archivePrice: ReturnType<typeof import("../hooks").useArchivePriceMutation>;
+	updatePrice: ReturnType<typeof import("../hooks").useUpdatePriceMutation>;
+}): ColumnDef<Price>[] {
 	return [
 		{
 			id: "price",
@@ -108,13 +109,16 @@ export function getPriceColumns({
 						<Button
 							size="xs"
 							variant={isActive ? "alert" : "success"}
-							onClick={() =>
-								mutation.mutate({
-									action: isActive ? "archivePrice" : "updatePrice",
-									id: row.original.id,
-									payload: isActive ? undefined : { active: true },
-								})
-							}
+							onClick={() => {
+								if (isActive) {
+									archivePrice.mutate(row.original.id);
+								} else {
+									updatePrice.mutate({
+										id: row.original.id,
+										payload: { active: true },
+									});
+								}
+							}}
 						>
 							{isActive ? "Deactivate" : "Activate"}
 						</Button>

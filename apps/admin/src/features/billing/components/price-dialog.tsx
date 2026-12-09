@@ -1,25 +1,22 @@
 import { DialogWrapper } from "@package/ui";
-import type { StripeCatalog } from "../types";
 import {
-	CreatePriceMutation,
-	EditPriceMutation,
-} from "./price-mutation";
+	usePriceCreateDialog,
+	usePriceEditDialog,
+} from "../hooks/use-price-dialog";
+import type { Price } from "../types/price";
+import type { Product } from "../types/product";
+import { CreatePriceMutation, EditPriceMutation } from "./price-mutation";
 
-export function CreatePriceDialog({
-	products,
-	onClose,
-}: {
-	products: StripeCatalog.Product[];
-	onClose: () => void;
-}) {
+export function CreatePriceDialog({ products }: { products: Product[] }) {
+	const { close } = usePriceCreateDialog();
 	return (
 		<DialogWrapper
 			open
-			onOpenChange={(open) => !open && onClose()}
+			onOpenChange={(open) => !open && close()}
 			title="Create price"
 			description="Create a recurring Stripe price for an existing product."
 		>
-			<CreatePriceMutation products={products} onClose={onClose} />
+			<CreatePriceMutation products={products} />
 		</DialogWrapper>
 	);
 }
@@ -27,20 +24,19 @@ export function CreatePriceDialog({
 export function EditPriceDialog({
 	price,
 	products,
-	onClose,
 }: {
-	price: StripeCatalog.Price;
-	products: StripeCatalog.Product[];
-	onClose: () => void;
+	price: Price;
+	products: Product[];
 }) {
+	const { close } = usePriceEditDialog();
 	return (
 		<DialogWrapper
 			open
-			onOpenChange={(open) => !open && onClose()}
+			onOpenChange={(open) => !open && close()}
 			title="Edit price"
 			description={`Update details for price ${price.id}`}
 		>
-			<EditPriceMutation price={price} products={products} onClose={onClose} />
+			<EditPriceMutation price={price} products={products} />
 		</DialogWrapper>
 	);
 }
