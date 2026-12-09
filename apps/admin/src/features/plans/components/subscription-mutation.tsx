@@ -7,22 +7,23 @@ import {
 	useSubscriptionForm,
 } from "../hooks/form/use-subscription-form";
 import { useSubscriptionMutation } from "../hooks/mutation/use-subscription.mutation";
+import {
+	useSubscriptionCreateDialog,
+	useSubscriptionEditDialog,
+} from "../hooks/use-subscription-dialog";
 import type { Subscription } from "../types";
 import { SubscriptionForm } from "./subscription-form";
 
-export function CreateSubscriptionMutation({
-	onClose,
-}: {
-	onClose: () => void;
-}) {
+export function CreateSubscriptionMutation() {
 	const subscriptionForm = useSubscriptionForm();
 	const subscriptionMutation = useSubscriptionMutation();
+	const { close } = useSubscriptionCreateDialog();
 
 	const handleSubmit = subscriptionForm.form.handleSubmit((data) => {
 		subscriptionMutation.mutate(toSubscriptionPayload(data), {
 			onSuccess: () => {
 				toast.success("Subscription created successfully");
-				onClose();
+				close();
 			},
 			onError: () => toast.error("Unable to create subscription"),
 		});
@@ -40,13 +41,12 @@ export function CreateSubscriptionMutation({
 
 export function EditSubscriptionMutation({
 	subscription,
-	onClose,
 }: {
 	subscription: Subscription;
-	onClose: () => void;
 }) {
 	const subscriptionForm = useSubscriptionForm();
 	const subscriptionMutation = useSubscriptionMutation(subscription.id);
+	const { close } = useSubscriptionEditDialog();
 
 	useEffect(() => {
 		subscriptionForm.form.reset(toFormValues(subscription));
@@ -56,7 +56,7 @@ export function EditSubscriptionMutation({
 		subscriptionMutation.mutate(toSubscriptionPayload(data), {
 			onSuccess: () => {
 				toast.success("Subscription updated successfully");
-				onClose();
+				close();
 			},
 			onError: () => toast.error("Unable to update subscription"),
 		});

@@ -1,38 +1,42 @@
 import { DialogWrapper } from "@package/ui";
+import {
+	useSubscriptionCreateDialog,
+	useSubscriptionEditDialog,
+} from "../hooks/use-subscription-dialog";
 import type { Subscription } from "../types";
 import {
 	CreateSubscriptionMutation,
 	EditSubscriptionMutation,
 } from "./subscription-mutation";
 
-export function CreateSubscriptionDialog({ onClose }: { onClose: () => void }) {
+export function CreateSubscriptionDialog() {
+	const { close } = useSubscriptionCreateDialog();
 	return (
 		<DialogWrapper
 			open
-			onOpenChange={(open) => !open && onClose()}
+			onOpenChange={(open) => !open && close()}
 			title="Create subscription"
 			description="Configure pricing and usage limits for this SaaS subscription."
 		>
-			<CreateSubscriptionMutation onClose={onClose} />
+			<CreateSubscriptionMutation />
 		</DialogWrapper>
 	);
 }
 
 export function EditSubscriptionDialog({
 	subscription,
-	onClose,
 }: {
 	subscription: Subscription;
-	onClose: () => void;
 }) {
+	const { close } = useSubscriptionEditDialog();
 	return (
 		<DialogWrapper
 			open
-			onOpenChange={(open) => !open && onClose()}
+			onOpenChange={(open) => !open && close()}
 			title="Edit subscription"
 			description="Configure pricing and usage limits for this SaaS subscription."
 		>
-			<EditSubscriptionMutation subscription={subscription} onClose={onClose} />
+			<EditSubscriptionMutation subscription={subscription} />
 		</DialogWrapper>
 	);
 }

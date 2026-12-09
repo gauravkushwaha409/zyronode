@@ -1,12 +1,19 @@
-import { FormInput, FormSelect, FormTextarea, useFormContext, useWatch } from "@package/form";
+import {
+	FormInput,
+	FormSelect,
+	FormTextarea,
+	useFormContext,
+	useWatch,
+} from "@package/form";
 import { Button, Typography } from "@package/ui";
 import { useEffect, useMemo } from "react";
 import {
 	useStripePriceQuery,
 	useStripePricesQuery,
 	useStripeProductsQuery,
-} from "@/features/billing/hooks/use-stripe-catalog";
-import type { StripeCatalog } from "@/features/billing/types";
+} from "@/features/billing/hooks";
+import type { Price } from "../../billing/types/price";
+import type { Product } from "../../billing/types/product";
 import type { SubscriptionFormSchema } from "../schema/subscription.schema";
 import type { Subscription } from "../types";
 
@@ -17,7 +24,7 @@ type SelectOption = {
 	label: React.ReactNode;
 };
 
-function productOptionLabel(product: StripeCatalog.Product): React.ReactNode {
+function productOptionLabel(product: Product): React.ReactNode {
 	return (
 		<span className="flex flex-col gap-0.5">
 			<span>{product.name}</span>
@@ -26,7 +33,7 @@ function productOptionLabel(product: StripeCatalog.Product): React.ReactNode {
 	);
 }
 
-function priceOptionLabel(price: StripeCatalog.Price): React.ReactNode {
+function priceOptionLabel(price: Price): React.ReactNode {
 	return (
 		<span className="flex flex-col gap-0.5">
 			<span>
@@ -37,16 +44,16 @@ function priceOptionLabel(price: StripeCatalog.Price): React.ReactNode {
 	);
 }
 
-function priceProductId(price: StripeCatalog.Price): string {
+function priceProductId(price: Price): string {
 	return typeof price.product === "string" ? price.product : price.product.id;
 }
 
-function formatStripeAmount(price: StripeCatalog.Price): string {
+function formatStripeAmount(price: Price): string {
 	if (price.unit_amount == null) return "—";
 	return `${(price.unit_amount / 100).toFixed(2)} ${price.currency.toUpperCase()}`;
 }
 
-function formatStripeInterval(price: StripeCatalog.Price): string {
+function formatStripeInterval(price: Price): string {
 	if (!price.recurring) return "one-time";
 	const count =
 		price.recurring.interval_count > 1
@@ -56,7 +63,7 @@ function formatStripeInterval(price: StripeCatalog.Price): string {
 }
 
 function stripeProductOptions(
-	products: StripeCatalog.Product[],
+	products: Product[],
 	currentValue: string,
 ): SelectOption[] {
 	const hasCurrent =
@@ -75,7 +82,7 @@ function stripeProductOptions(
 }
 
 function stripePriceOptions(
-	prices: StripeCatalog.Price[],
+	prices: Price[],
 	currentValue: string,
 	productId: string,
 	interval: "month" | "year",
@@ -100,11 +107,7 @@ function stripePriceOptions(
 	];
 }
 
-function StripeProductSelect({
-	products,
-}: {
-	products: StripeCatalog.Product[];
-}) {
+function StripeProductSelect({ products }: { products: Product[] }) {
 	const currentValue = useWatch<SubscriptionFormSchema>({
 		name: "stripeProductId",
 		defaultValue: "",
@@ -130,7 +133,7 @@ function StripePriceSelect({
 }: {
 	label: string;
 	hint?: string;
-	prices: StripeCatalog.Price[];
+	prices: Price[];
 	productId: string;
 	interval: "month" | "year";
 }) {
@@ -174,22 +177,23 @@ function StripePriceSelect({
 }
 
 function priceMatchesProduct(
-	price: StripeCatalog.Price,
+	price: Price,
 	productId: string,
 	interval: "month" | "year",
 ) {
 	return (
-		priceProductId(price) === productId &&
-		price.recurring?.interval === interval
+		priceProductId(price) === productId && price.recurring?.interval === interval
 	);
 }
 
 function pickPriceForProduct(
-	prices: StripeCatalog.Price[],
+	prices: Price[],
 	productId: string,
 	interval: "month" | "year",
 ) {
-	const matches = prices.filter((p) => priceMatchesProduct(p, productId, interval));
+	const matches = prices.filter((p) =>
+		priceMatchesProduct(p, productId, interval),
+	);
 	if (matches.length === 0) return undefined;
 	// Prefer active, then most recently created.
 	return (
@@ -218,11 +222,16 @@ export function SubscriptionForm({
 	);
 
 	const selectedProductId =
-		(useWatch<SubscriptionFormSchema>({ name: "stripeProductId" }) as string) || "";
+		(useWatch<SubscriptionFormSchema>({ name: "stripeProductId" }) as string) ||
+		"";
 	const selectedMonthlyPriceId =
-		(useWatch<SubscriptionFormSchema>({ name: "stripeMonthlyPriceId" }) as string) || "";
+		(useWatch<SubscriptionFormSchema>({
+			name: "stripeMonthlyPriceId",
+		}) as string) || "";
 	const selectedAnnualPriceId =
-		(useWatch<SubscriptionFormSchema>({ name: "stripeAnnualPriceId" }) as string) || "";
+		(useWatch<SubscriptionFormSchema>({
+			name: "stripeAnnualPriceId",
+		}) as string) || "";
 
 	useEffect(() => {
 		// When no product is selected, don't force-clear price fields (user may set manually).
@@ -237,25 +246,41 @@ export function SubscriptionForm({
 		const monthlyMatches =
 			currentMonthly &&
 			stripePrices.some(
-				(p) => p.id === currentMonthly && priceMatchesProduct(p, selectedProductId, "month"),
+				(p) =>
+					p.id === currentMonthly &&
+					priceMatchesProduct(p, selectedProductId, "month"),
 			);
 		const annualMatches =
 			currentAnnual &&
 			stripePrices.some(
-				(p) => p.id === currentAnnual && priceMatchesProduct(p, selectedProductId, "year"),
+				(p) =>
+					p.id === currentAnnual &&
+					priceMatchesProduct(p, selectedProductId, "year"),
 			);
 
 		if (!monthlyMatches) {
-			setValue("stripeMonthlyPriceId", monthly?.id ?? "", { shouldDirty: true, shouldValidate: true });
+			setValue("stripeMonthlyPriceId", monthly?.id ?? "", {
+				shouldDirty: true,
+				shouldValidate: true,
+			});
 			if (monthly?.unit_amount != null) {
-				setValue("monthlyPrice", monthly.unit_amount / 100, { shouldDirty: true, shouldValidate: true });
+				setValue("monthlyPrice", monthly.unit_amount / 100, {
+					shouldDirty: true,
+					shouldValidate: true,
+				});
 			}
 		}
 
 		if (!annualMatches) {
-			setValue("stripeAnnualPriceId", annual?.id ?? "", { shouldDirty: true, shouldValidate: true });
+			setValue("stripeAnnualPriceId", annual?.id ?? "", {
+				shouldDirty: true,
+				shouldValidate: true,
+			});
 			if (annual?.unit_amount != null) {
-				setValue("annualPrice", annual.unit_amount / 100, { shouldDirty: true, shouldValidate: true });
+				setValue("annualPrice", annual.unit_amount / 100, {
+					shouldDirty: true,
+					shouldValidate: true,
+				});
 			}
 		}
 	}, [selectedProductId, stripePrices, getValues, setValue]);

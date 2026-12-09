@@ -2,20 +2,21 @@ import {
 	Badge,
 	Button,
 	type ColumnDef,
-	DialogWrapper,
-	Input,
-	Label,
 	Table,
-	Textarea,
 	Typography,
 	toast,
 } from "@package/ui";
-import { useState } from "react";
 import {
-	useStripeCatalogMutation,
+	useArchiveProductMutation,
 	useStripeProductsQuery,
-} from "../hooks/use-stripe-catalog";
-import type { StripeCatalog } from "../types";
+	useUpdateProductMutation,
+} from "../hooks";
+import {
+	useProductCreateDialog,
+	useProductEditDialog,
+} from "../hooks/use-product-dialog";
+import type { Product } from "../types/product";
+import { CreateProductDialog, EditProductDialog } from "./product-dialog";
 
 function formatDate(unixSeconds: number) {
 	return new Date(unixSeconds * 1000).toLocaleDateString("en-US", {
@@ -28,49 +29,15 @@ function formatDate(unixSeconds: number) {
 export function ProductsList() {
 	const productsQuery = useStripeProductsQuery();
 	const products = productsQuery.data?.data.data ?? [];
-	const mutation = useStripeCatalogMutation();
-	const [open, setOpen] = useState(false);
-	const [editing, setEditing] = useState<StripeCatalog.Product | null>(null);
-	const [form, setForm] = useState({ name: "", description: "" });
-	const createProduct = () => {
-		const name = form.name.trim();
-		if (!name) {
-			toast.error("Product name is required");
-			return;
-		}
-		mutation.mutate(
-			{
-				action: editing ? "updateProduct" : "createProduct",
-				id: editing?.id,
-				payload: { name, description: form.description.trim() || undefined },
-			},
-			{
-				onSuccess: () => {
-					toast.success(
-						editing ? "Product updated successfully" : "Product created successfully",
-					);
-					setOpen(false);
-					setEditing(null);
-					setForm({ name: "", description: "" });
-				},
-				onError: () =>
-					toast.error(
-						editing ? "Unable to update product" : "Unable to create product",
-					),
-			},
-		);
-	};
-	const openCreate = () => {
-		setEditing(null);
-		setForm({ name: "", description: "" });
-		setOpen(true);
-	};
-	const openEdit = (product: StripeCatalog.Product) => {
-		setEditing(product);
-		setForm({ name: product.name, description: product.description ?? "" });
-		setOpen(true);
-	};
-	const columns: ColumnDef<StripeCatalog.Product>[] = [
+	const archiveProduct = useArchiveProductMutation();
+	const updateProduct = useUpdateProductMutation();
+
+	const { isOpen: isCreateOpen, open: openCreate } = useProductCreateDialog();
+	const { isOpen: isEditOpen, id, open: openEdit } = useProductEditDialog();
+
+	const editing = id ? products.find((p) => p.id === id) : null;
+
+	const columns: ColumnDef<Product>[] = [
 		{
 			id: "name",
 			header: "Product",
@@ -129,20 +96,23 @@ export function ProductsList() {
 						<Button
 							size="xs"
 							variant="secondary"
-							onClick={() => openEdit(row.original)}
+							onClick={() => openEdit(row.original.id)}
 						>
 							Edit
 						</Button>
 						<Button
 							size="xs"
 							variant={isActive ? "alert" : "success"}
-							onClick={() =>
-								mutation.mutate({
-									action: isActive ? "archiveProduct" : "updateProduct",
-									id: row.original.id,
-									payload: isActive ? undefined : { active: true },
-								})
-							}
+							onClick={() => {
+								if (isActive) {
+									archiveProduct.mutate(row.original.id);
+								} else {
+									updateProduct.mutate({
+										id: row.original.id,
+										payload: { active: true },
+									});
+								}
+							}}
 						>
 							{isActive ? "Deactivate" : "Activate"}
 						</Button>
@@ -160,48 +130,8 @@ export function ProductsList() {
 				</Typography.T3>
 				<Button onClick={openCreate}>Create product</Button>
 			</div>
-			<DialogWrapper
-				open={open}
-				onOpenChange={(value) => {
-					setOpen(value);
-					if (!value) setEditing(null);
-				}}
-				title={editing ? "Edit product" : "Create product"}
-				description={
-					editing
-						? "Update this Stripe product."
-						: "Create a product in your Stripe catalog."
-				}
-				footer={
-					<div className="flex justify-end gap-2">
-						<Button variant="secondary" size="sm" onClick={() => setOpen(false)}>
-							Cancel
-						</Button>
-						<Button size="sm" isPending={mutation.isPending} onClick={createProduct}>
-							{editing ? "Save changes" : "Create product"}
-						</Button>
-					</div>
-				}
-			>
-				<div className="flex flex-col gap-4">
-					<div className="flex flex-col gap-1.5">
-						<Label>Product name</Label>
-						<Input
-							placeholder="e.g. Starter"
-							value={form.name}
-							onChange={(e) => setForm({ ...form, name: e.target.value })}
-						/>
-					</div>
-					<div className="flex flex-col gap-1.5">
-						<Label>Description</Label>
-						<Textarea
-							placeholder="Describe this product"
-							value={form.description}
-							onChange={(e) => setForm({ ...form, description: e.target.value })}
-						/>
-					</div>
-				</div>
-			</DialogWrapper>
+			{isCreateOpen && <CreateProductDialog />}
+			{isEditOpen && editing && <EditProductDialog product={editing} />}
 			<Table
 				data={products}
 				columns={columns}

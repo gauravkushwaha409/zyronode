@@ -1,79 +1,28 @@
-import { Badge, Button, type ColumnDef, Table, Typography } from "@package/ui";
-import { useState } from "react";
+import { Button, Table, Typography } from "@package/ui";
+import {
+	useSubscriptionCreateDialog,
+	useSubscriptionEditDialog,
+} from "../hooks/use-subscription-dialog";
 import { useSubscriptionsQuery } from "../hooks/use-subscriptions";
-import type { Subscription } from "../types";
+import { getSubscriptionColumns } from "./subscription-columns";
 import {
 	CreateSubscriptionDialog,
 	EditSubscriptionDialog,
 } from "./subscription-form-dialog";
 
-const formatPrice = (minorUnits: number) => String(minorUnits);
-
-const formatPriceCurrency = (minorUnits: number) =>
-	new Intl.NumberFormat("en-US", {
-		style: "currency",
-		currency: "USD",
-	}).format(minorUnits / 100);
-
 export function SubscriptionsList() {
-	const [isCreateOpen, setIsCreateOpen] = useState(false);
-	const [editing, setEditing] = useState<Subscription | null>(null);
 	const subscriptionsQuery = useSubscriptionsQuery();
 	const subscriptions = subscriptionsQuery.data?.data.data.items ?? [];
-	const columns: ColumnDef<Subscription>[] = [
-		{
-			id: "name",
-			header: "Subscription",
-			cell: ({ row }) => (
-				<div>
-					<p className="font-semibold text-gray-950">{row.original.name}</p>
-					<p className="text-xs text-gray-500">{row.original.slug}</p>
-				</div>
-			),
-		},
-		{
-			id: "monthly",
-			header: "Monthly",
-			cell: ({ row }) => formatPrice(row.original.monthlyPrice),
-		},
-		{
-			id: "monthlyFormatted",
-			header: "Monthly ($)",
-			cell: ({ row }) => formatPriceCurrency(row.original.monthlyPrice),
-		},
-		{
-			id: "annual",
-			header: "Annual",
-			cell: ({ row }) => formatPrice(row.original.annualPrice),
-		},
-		{
-			id: "annualFormatted",
-			header: "Annual ($)",
-			cell: ({ row }) => formatPriceCurrency(row.original.annualPrice),
-		},
-		{
-			id: "status",
-			header: "Status",
-			cell: ({ row }) => (
-				<Badge variant={row.original.isActive ? "success" : "secondary"} size="sm">
-					{row.original.isActive ? "Active" : "Inactive"}
-				</Badge>
-			),
-		},
-		{
-			id: "actions",
-			header: "",
-			cell: ({ row }) => (
-				<Button
-					size="xs"
-					variant="outline"
-					onClick={() => setEditing(row.original)}
-				>
-					Edit
-				</Button>
-			),
-		},
-	];
+
+	const { isOpen: isCreateOpen, open: openCreate } =
+		useSubscriptionCreateDialog();
+	const { isOpen: isEditOpen, id, open: openEdit } = useSubscriptionEditDialog();
+
+	const editing = id ? subscriptions.find((s) => s.id === id) : null;
+
+	const columns = getSubscriptionColumns({
+		openEdit,
+	});
 
 	return (
 		<div className="space-y-4 p-6">
@@ -86,7 +35,7 @@ export function SubscriptionsList() {
 						Create and manage the subscriptions offered by the SaaS platform.
 					</Typography.T3>
 				</div>
-				<Button onClick={() => setIsCreateOpen(true)}>Create subscription</Button>
+				<Button onClick={openCreate}>Create subscription</Button>
 			</div>
 			<Table
 				data={subscriptions}
@@ -100,15 +49,8 @@ export function SubscriptionsList() {
 					</Typography.T4>
 				}
 			/>
-			{isCreateOpen && (
-				<CreateSubscriptionDialog onClose={() => setIsCreateOpen(false)} />
-			)}
-			{editing !== null && (
-				<EditSubscriptionDialog
-					subscription={editing}
-					onClose={() => setEditing(null)}
-				/>
-			)}
+			{isCreateOpen && <CreateSubscriptionDialog />}
+			{isEditOpen && editing && <EditSubscriptionDialog subscription={editing} />}
 		</div>
 	);
 }

@@ -6,7 +6,8 @@ import {
 	usePriceEditDialog,
 } from "../hooks/use-price-dialog";
 import { usePriceForm } from "../hooks/use-price-form";
-import type { Price, PricePayload } from "../types/price";
+import type { PriceService } from "../services/stripe-catalog.service";
+import type { Price } from "../types/price";
 import type { Product } from "../types/product";
 import { PriceForm } from "./price-form";
 
@@ -28,7 +29,7 @@ export function CreatePriceMutation({ products }: { products: Product[] }) {
 				unit_amount: data.amount,
 				currency: (data.currency ?? "usd").toLowerCase(),
 				recurring: { interval: data.interval as "month" | "year" },
-			} as PricePayload,
+			} as PriceService.CreatePayload,
 			{
 				onSuccess: () => {
 					toast.success("Price created successfully");
