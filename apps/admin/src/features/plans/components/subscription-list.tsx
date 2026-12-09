@@ -7,7 +7,13 @@ import {
 	EditSubscriptionDialog,
 } from "./subscription-form-dialog";
 
-const formatPrice = (minorUnits: number) => (minorUnits / 100).toFixed(2);
+const formatPrice = (minorUnits: number) => String(minorUnits);
+
+const formatPriceCurrency = (minorUnits: number) =>
+	new Intl.NumberFormat("en-US", {
+		style: "currency",
+		currency: "USD",
+	}).format(minorUnits / 100);
 
 export function SubscriptionsList() {
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -31,9 +37,19 @@ export function SubscriptionsList() {
 			cell: ({ row }) => formatPrice(row.original.monthlyPrice),
 		},
 		{
+			id: "monthlyFormatted",
+			header: "Monthly ($)",
+			cell: ({ row }) => formatPriceCurrency(row.original.monthlyPrice),
+		},
+		{
 			id: "annual",
 			header: "Annual",
 			cell: ({ row }) => formatPrice(row.original.annualPrice),
+		},
+		{
+			id: "annualFormatted",
+			header: "Annual ($)",
+			cell: ({ row }) => formatPriceCurrency(row.original.annualPrice),
 		},
 		{
 			id: "status",

@@ -6,6 +6,8 @@ import {
 	DialogWrapper,
 	Table,
 	Typography,
+	cn,
+	toast,
 } from "@package/ui";
 import {
 	useStripeCatalogMutation,
@@ -20,7 +22,12 @@ function productName(product: StripeCatalog.Price["product"]) {
 	return product.name || product.id;
 }
 
-function formatAmount(unitAmount: number | null, currency: string) {
+function formatAmount(unitAmount: number | null) {
+	if (unitAmount == null) return "—";
+	return String(unitAmount);
+}
+
+function formatCurrency(unitAmount: number | null, currency: string) {
 	if (unitAmount == null) return "—";
 	return new Intl.NumberFormat("en-US", {
 		style: "currency",
@@ -40,13 +47,22 @@ function formatInterval(price: StripeCatalog.Price) {
 export function PricesList() {
 	const pricesQuery = useStripePricesQuery();
 	const productsQuery = useStripeProductsQuery();
-	const products = productsQuery.data?.data.data ?? [];
-	const prices = pricesQuery.data?.data.data ?? [];
-	const mutation = useStripeCatalogMutation();
-
 	const [createOpen, setCreateOpen] = useState(false);
 	const [editOpen, setEditOpen] = useState(false);
 	const [editingPrice, setEditingPrice] = useState<StripeCatalog.Price | null>(null);
+	const [intervalFilter, setIntervalFilter] = useState<"all" | "month" | "year" | "one_time">(
+		"all",
+	);
+
+	const products = productsQuery.data?.data.data ?? [];
+	const allPrices = pricesQuery.data?.data.data ?? [];
+
+	const prices = allPrices.filter((price) => {
+		if (intervalFilter === "all") return true;
+		if (intervalFilter === "one_time") return !price.recurring;
+		return price.recurring?.interval === intervalFilter;
+	});
+	const mutation = useStripeCatalogMutation();
 
 	const openEdit = (price: StripeCatalog.Price) => {
 		setEditingPrice(price);
@@ -73,8 +89,13 @@ export function PricesList() {
 		{
 			id: "amount",
 			header: "Amount",
+			cell: ({ row }) => formatAmount(row.original.unit_amount),
+		},
+		{
+			id: "amountFormatted",
+			header: "Amount ($)",
 			cell: ({ row }) =>
-				formatAmount(row.original.unit_amount, row.original.currency),
+				formatCurrency(row.original.unit_amount, row.original.currency),
 		},
 		{
 			id: "interval",
@@ -131,9 +152,61 @@ export function PricesList() {
 	return (
 		<div className="flex flex-col gap-4">
 			<div className="flex items-center justify-between">
-				<Typography.T3 className="text-gray-500">
-					Prices synced from your Stripe account.
-				</Typography.T3>
+				<div className="flex items-center gap-2">
+					<Typography.T3 className="text-gray-500">
+						Prices synced from your Stripe account.
+					</Typography.T3>
+					<div className="flex items-center gap-1">
+						<button
+							type="button"
+							onClick={() => setIntervalFilter("all")}
+							className={cn(
+								"px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer",
+								intervalFilter === "all"
+									? "bg-gray-900 text-white"
+									: "bg-gray-100 text-gray-600 hover:bg-gray-200",
+							)}
+						>
+							All ({allPrices.length})
+						</button>
+						<button
+							type="button"
+							onClick={() => setIntervalFilter("month")}
+							className={cn(
+								"px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer",
+								intervalFilter === "month"
+									? "bg-gray-900 text-white"
+									: "bg-gray-100 text-gray-600 hover:bg-gray-200",
+							)}
+						>
+							Monthly
+						</button>
+						<button
+							type="button"
+							onClick={() => setIntervalFilter("year")}
+							className={cn(
+								"px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer",
+								intervalFilter === "year"
+									? "bg-gray-900 text-white"
+									: "bg-gray-100 text-gray-600 hover:bg-gray-200",
+							)}
+						>
+							Yearly
+						</button>
+						<button
+							type="button"
+							onClick={() => setIntervalFilter("one_time")}
+							className={cn(
+								"px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer",
+								intervalFilter === "one_time"
+									? "bg-gray-900 text-white"
+									: "bg-gray-100 text-gray-600 hover:bg-gray-200",
+							)}
+						>
+							One-time
+						</button>
+					</div>
+				</div>
 				<Button onClick={() => setCreateOpen(true)}>Create price</Button>
 			</div>
 
@@ -149,7 +222,21 @@ export function PricesList() {
 					products={products}
 					isPending={mutation.isPending}
 					onSubmit={(payload) =>
-						mutation.mutate({ action: "createPrice", payload })
+						mutation.mutate(
+							{ action: "createPrice", payload },
+							{
+								onSuccess: () => {
+									setCreateOpen(false);
+									toast.success("Price created successfully");
+								},
+								onError: (err) => {
+									toast.error(
+										err.response?.data?.error ||
+											"Failed to create price"
+									);
+								},
+							}
+						)
 					}
 					onClose={() => setCreateOpen(false)}
 				/>
@@ -169,11 +256,26 @@ export function PricesList() {
 					isPending={mutation.isPending}
 					onSubmit={(payload) =>
 						editingPrice &&
-						mutation.mutate({
-							action: "updatePrice",
-							id: editingPrice.id,
-							payload,
-						})
+						mutation.mutate(
+							{
+								action: "updatePrice",
+								id: editingPrice.id,
+								payload,
+							},
+							{
+								onSuccess: () => {
+									setEditOpen(false);
+									setEditingPrice(null);
+									toast.success("Price updated successfully");
+								},
+								onError: (err) => {
+									toast.error(
+										err.response?.data?.error ||
+											"Failed to update price"
+									);
+								},
+							}
+						)
 					}
 					onClose={() => {
 						setEditOpen(false);

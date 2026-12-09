@@ -1,5 +1,6 @@
-import { FormInput, FormSelect, FormTextarea, useWatch } from "@package/form";
+import { FormInput, FormSelect, FormTextarea, useFormContext, useWatch } from "@package/form";
 import { Button, Typography } from "@package/ui";
+import { useEffect, useMemo } from "react";
 import {
 	useStripePriceQuery,
 	useStripePricesQuery,
@@ -172,6 +173,31 @@ function StripePriceSelect({
 	);
 }
 
+function priceMatchesProduct(
+	price: StripeCatalog.Price,
+	productId: string,
+	interval: "month" | "year",
+) {
+	return (
+		priceProductId(price) === productId &&
+		price.recurring?.interval === interval
+	);
+}
+
+function pickPriceForProduct(
+	prices: StripeCatalog.Price[],
+	productId: string,
+	interval: "month" | "year",
+) {
+	const matches = prices.filter((p) => priceMatchesProduct(p, productId, interval));
+	if (matches.length === 0) return undefined;
+	// Prefer active, then most recently created.
+	return (
+		matches.find((p) => p.active) ??
+		[...matches].sort((a, b) => b.created - a.created)[0]
+	);
+}
+
 export function SubscriptionForm({
 	subscription,
 	isPending = false,
@@ -179,10 +205,84 @@ export function SubscriptionForm({
 	subscription?: Subscription;
 	isPending?: boolean;
 }) {
+	const { setValue, getValues } = useFormContext<SubscriptionFormSchema>();
 	const stripeProductsQuery = useStripeProductsQuery();
 	const stripePricesQuery = useStripePricesQuery();
-	const stripeProducts = stripeProductsQuery.data?.data.data ?? [];
-	const stripePrices = stripePricesQuery.data?.data.data ?? [];
+	const stripeProducts = useMemo(
+		() => stripeProductsQuery.data?.data.data ?? [],
+		[stripeProductsQuery.data?.data.data],
+	);
+	const stripePrices = useMemo(
+		() => stripePricesQuery.data?.data.data ?? [],
+		[stripePricesQuery.data?.data.data],
+	);
+
+	const selectedProductId =
+		(useWatch<SubscriptionFormSchema>({ name: "stripeProductId" }) as string) || "";
+	const selectedMonthlyPriceId =
+		(useWatch<SubscriptionFormSchema>({ name: "stripeMonthlyPriceId" }) as string) || "";
+	const selectedAnnualPriceId =
+		(useWatch<SubscriptionFormSchema>({ name: "stripeAnnualPriceId" }) as string) || "";
+
+	useEffect(() => {
+		// When no product is selected, don't force-clear price fields (user may set manually).
+		if (!selectedProductId || selectedProductId === NONE) return;
+
+		const monthly = pickPriceForProduct(stripePrices, selectedProductId, "month");
+		const annual = pickPriceForProduct(stripePrices, selectedProductId, "year");
+
+		const currentMonthly = (getValues("stripeMonthlyPriceId") as string) || "";
+		const currentAnnual = (getValues("stripeAnnualPriceId") as string) || "";
+
+		const monthlyMatches =
+			currentMonthly &&
+			stripePrices.some(
+				(p) => p.id === currentMonthly && priceMatchesProduct(p, selectedProductId, "month"),
+			);
+		const annualMatches =
+			currentAnnual &&
+			stripePrices.some(
+				(p) => p.id === currentAnnual && priceMatchesProduct(p, selectedProductId, "year"),
+			);
+
+		if (!monthlyMatches) {
+			setValue("stripeMonthlyPriceId", monthly?.id ?? "", { shouldDirty: true, shouldValidate: true });
+			if (monthly?.unit_amount != null) {
+				setValue("monthlyPrice", monthly.unit_amount / 100, { shouldDirty: true, shouldValidate: true });
+			}
+		}
+
+		if (!annualMatches) {
+			setValue("stripeAnnualPriceId", annual?.id ?? "", { shouldDirty: true, shouldValidate: true });
+			if (annual?.unit_amount != null) {
+				setValue("annualPrice", annual.unit_amount / 100, { shouldDirty: true, shouldValidate: true });
+			}
+		}
+	}, [selectedProductId, stripePrices, getValues, setValue]);
+
+	useEffect(() => {
+		// Auto-fill monthly price from the selected Stripe monthly price.
+		if (!selectedMonthlyPriceId || selectedMonthlyPriceId === NONE) return;
+		const price = stripePrices.find((p) => p.id === selectedMonthlyPriceId);
+		if (price?.unit_amount != null) {
+			setValue("monthlyPrice", price.unit_amount / 100, {
+				shouldDirty: true,
+				shouldValidate: true,
+			});
+		}
+	}, [selectedMonthlyPriceId, stripePrices, setValue]);
+
+	useEffect(() => {
+		// Auto-fill annual price from the selected Stripe annual price.
+		if (!selectedAnnualPriceId || selectedAnnualPriceId === NONE) return;
+		const price = stripePrices.find((p) => p.id === selectedAnnualPriceId);
+		if (price?.unit_amount != null) {
+			setValue("annualPrice", price.unit_amount / 100, {
+				shouldDirty: true,
+				shouldValidate: true,
+			});
+		}
+	}, [selectedAnnualPriceId, stripePrices, setValue]);
 
 	return (
 		<div className="flex flex-col gap-4">
@@ -203,6 +303,8 @@ export function SubscriptionForm({
 					name="monthlyPrice"
 					label="Monthly price"
 					placeholder="0.00"
+					disabled={!!subscription}
+					hint="Auto-filled from the selected Stripe monthly price"
 					inputProps={{
 						type: "number",
 						min: 0,
@@ -213,6 +315,8 @@ export function SubscriptionForm({
 					name="annualPrice"
 					label="Annual price"
 					placeholder="0.00"
+					disabled={!!subscription}
+					hint="Auto-filled from the selected Stripe annual price"
 					inputProps={{
 						type: "number",
 						min: 0,
@@ -223,14 +327,14 @@ export function SubscriptionForm({
 					label="Stripe monthly Price ID"
 					hint="Recurring Stripe Price ID."
 					prices={stripePrices}
-					productId={subscription?.stripeProductId ?? ""}
+					productId={selectedProductId === NONE ? "" : selectedProductId}
 					interval="month"
 				/>
 				<StripePriceSelect
 					label="Stripe annual Price ID"
 					hint="Recurring Stripe Price ID."
 					prices={stripePrices}
-					productId={subscription?.stripeProductId ?? ""}
+					productId={selectedProductId === NONE ? "" : selectedProductId}
 					interval="year"
 				/>
 			</div>

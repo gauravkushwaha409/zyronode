@@ -115,10 +115,21 @@ export function PriceForm({
 						/>
 					</div>
 					<div className="flex flex-col gap-1.5">
-						<FormInput
+						<FormSelect
 							name="currency"
 							label="Currency"
-							placeholder="usd"
+							options={[
+								{ value: "usd", label: "USD" },
+								{ value: "eur", label: "EUR" },
+								{ value: "gbp", label: "GBP" },
+								{ value: "cad", label: "CAD" },
+								{ value: "aud", label: "AUD" },
+								{ value: "jpy", label: "JPY" },
+								{ value: "inr", label: "INR" },
+								{ value: "npr", label: "NPR" },
+								{ value: "sgd", label: "SGD" },
+								{ value: "aed", label: "AED" },
+							]}
 						/>
 					</div>
 					<div className="flex flex-col gap-1.5">

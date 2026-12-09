@@ -3,6 +3,7 @@ import { toast } from "@package/ui";
 import { useEffect } from "react";
 import {
 	toFormValues,
+	toSubscriptionPayload,
 	useSubscriptionForm,
 } from "../hooks/form/use-subscription-form";
 import { useSubscriptionMutation } from "../hooks/mutation/use-subscription.mutation";
@@ -18,7 +19,7 @@ export function CreateSubscriptionMutation({
 	const subscriptionMutation = useSubscriptionMutation();
 
 	const handleSubmit = subscriptionForm.form.handleSubmit((data) => {
-		subscriptionMutation.mutate(data, {
+		subscriptionMutation.mutate(toSubscriptionPayload(data), {
 			onSuccess: () => {
 				toast.success("Subscription created successfully");
 				onClose();
@@ -52,7 +53,7 @@ export function EditSubscriptionMutation({
 	}, [subscription, subscriptionForm.form]);
 
 	const handleSubmit = subscriptionForm.form.handleSubmit((data) => {
-		subscriptionMutation.mutate(data, {
+		subscriptionMutation.mutate(toSubscriptionPayload(data), {
 			onSuccess: () => {
 				toast.success("Subscription updated successfully");
 				onClose();
