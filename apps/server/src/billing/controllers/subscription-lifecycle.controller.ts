@@ -8,14 +8,14 @@ import {
 	UseGuards,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
-import { CurrentUser } from "../common/decorator/current-user.decorator";
-import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
-import { ActiveOrganizationId } from "./active-organization.decorator";
-import { CancelSubscriptionDto } from "./dto/cancel-subscription.dto";
-import { ListHistoryQueryDto } from "./dto/list-history-query.dto";
-import { PlanTargetDto } from "./dto/plan-target.dto";
-import { ScheduleDowngradeDto } from "./dto/schedule-downgrade.dto";
-import { SubscriptionLifecycleService } from "./subscription-lifecycle.service";
+import { CurrentUser } from "../../common/decorator/current-user.decorator";
+import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
+import { ActiveOrganizationId } from "../active-organization.decorator";
+import { CancelSubscriptionDto } from "../dto/cancel-subscription.dto";
+import { ListHistoryQueryDto } from "../dto/list-history-query.dto";
+import { PlanTargetDto } from "../dto/plan-target.dto";
+import { ScheduleDowngradeDto } from "../dto/schedule-downgrade.dto";
+import { SubscriptionLifecycleService } from "../services/subscription-lifecycle.service";
 
 @ApiTags("Billing")
 @ApiBearerAuth()

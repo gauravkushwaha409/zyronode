@@ -1,9 +1,9 @@
 import { vi } from "vitest";
-import { BillingOrganizationService } from "../billing-organization.service";
+import { BillingOrganizationService } from "../services/billing-organization.service";
 import { SYSTEM_ROLE_IDS } from "../../role/role.constants";
-import { BillingService } from "../billing.service";
-import { SubscriptionLifecycleService } from "../subscription-lifecycle.service";
-import { SubscriptionScheduleService } from "../subscription-schedule.service";
+import { BillingService } from "../services/billing.service";
+import { SubscriptionLifecycleService } from "../services/subscription-lifecycle.service";
+import { SubscriptionScheduleService } from "../services/subscription-schedule.service";
 import { fakePrisma, fakeStripe, plan, subscriptionSchedule } from "./fakes";
 
 export const PERIOD_START = 1764547200;
@@ -100,7 +100,9 @@ export async function build(opts: { members?: number } = {}) {
 		subscriptionSchedule({ id: "sched_new" }),
 	);
 
-	const organizations = new BillingOrganizationService(prisma as never);
+	const organizations = new BillingOrganizationService(prisma as never, {
+		findOrganizationAndMember: vi.fn(),
+	} as never);
 	const stripeService = { getClient: () => stripe, isConfigured: () => true };
 	const schedules = new SubscriptionScheduleService(
 		stripeService as never,

@@ -1,15 +1,15 @@
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import type Stripe from "stripe";
-import type { Plan } from "../generated/prisma/client";
-import { StripeService } from "../stripe/stripe.service";
-import { BillingOrganizationService } from "./billing-organization.service";
+import { Plan } from "../../generated/prisma/client";
+import { StripeService } from "../../stripe/stripe.service";
 import {
 	intervalForPrice,
 	type PlanInterval,
 	subscriptionItem,
 	subscriptionPriceId,
-} from "./plan-variant";
-import { SubscriptionHistoryService } from "./subscription-history.service";
+} from "../plan-variant";
+import { SubscriptionHistoryService } from "../subscription-history.service";
+import { BillingOrganizationService } from "./billing-organization.service";
 
 export type ScheduledChangeKind = "downgrade" | "switch_to_monthly";
 

@@ -12,13 +12,13 @@ import {
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { Request } from "express";
-import { CurrentUser } from "../common/decorator/current-user.decorator";
-import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
-import { CreateCheckoutSessionDto } from "../organization/dto/create-checkout-session.dto";
-import { ActiveOrganizationId } from "./active-organization.decorator";
-import { BillingSyncService } from "./billing-sync.service";
-import { BillingService } from "./billing.service";
-import { ChangePlanDto } from "./dto/change-plan.dto";
+import { CurrentUser } from "../../common/decorator/current-user.decorator";
+import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
+import { CreateCheckoutSessionDto } from "../../organization/dto/create-checkout-session.dto";
+import { ActiveOrganizationId } from "../active-organization.decorator";
+import { ChangePlanDto } from "../dto/change-plan.dto";
+import { BillingService } from "../services/billing.service";
+import { BillingSyncService } from "../services/billing-sync.service";
 
 @ApiTags("Billing")
 @Controller("billing")
@@ -125,6 +125,7 @@ export class BillingController {
 		@Headers("stripe-signature") signature: string,
 		@Req() request: RawBodyRequest<Request>,
 	) {
+		console.log("Received Stripe webhook:", request.body);
 		return this.sync.handleWebhook(request.rawBody, signature);
 	}
 }

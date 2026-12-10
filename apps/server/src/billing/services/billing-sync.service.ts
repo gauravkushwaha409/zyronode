@@ -1,24 +1,24 @@
 import { ForbiddenException, Injectable, Logger } from "@nestjs/common";
 import type Stripe from "stripe";
-import type { Plan } from "../generated/prisma/client";
-import { PrismaService } from "../prisma/prisma.service";
-import { RedisKey } from "../redis/redis.keys";
-import { RedisService } from "../redis/redis.service";
-import { StripeService } from "../stripe/stripe.service";
-import { BillingOrganizationService } from "./billing-organization.service";
+import { Plan } from "../../generated/prisma/client";
+import { PrismaService } from "../../prisma/prisma.service";
+import { RedisKey } from "../../redis/redis.keys";
+import { RedisService } from "../../redis/redis.service";
+import { StripeService } from "../../stripe/stripe.service";
 import {
 	classifyPlanChange,
 	planRef,
 	priceIdOf,
 	STRIPE_STATUS_MAP,
 	subscriptionItem,
-} from "./plan-variant";
+} from "../plan-variant";
 import {
 	eventKey,
 	planChangeKey,
-	type SubscriptionEventType,
+	SubscriptionEventType,
 	SubscriptionHistoryService,
-} from "./subscription-history.service";
+} from "../subscription-history.service";
+import { BillingOrganizationService } from "./billing-organization.service";
 import { SubscriptionScheduleService } from "./subscription-schedule.service";
 
 /** Stripe statuses a subscription never leaves. */
@@ -230,6 +230,10 @@ export class BillingSyncService {
 			throw new ForbiddenException("Invalid Stripe webhook signature");
 		}
 
+		this.logger.log(
+			`[Stripe Webhook] Received event: ${event.type} (id: ${event.id})`,
+		);
+
 		try {
 			switch (event.type) {
 				case "customer.subscription.created":
@@ -247,6 +251,7 @@ export class BillingSyncService {
 					await this.syncFromInvoice(event.data.object as Stripe.Invoice);
 					break;
 				default:
+					this.logger.log(`[Stripe Webhook] Unhandled event type: ${event.type}`);
 					break;
 			}
 		} catch (error) {

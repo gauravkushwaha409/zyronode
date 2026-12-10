@@ -1,9 +1,9 @@
 import { Logger } from "@nestjs/common";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BillingOrganizationService } from "../billing-organization.service";
+import { BillingOrganizationService } from "../services/billing-organization.service";
 import { BillingSyncService } from "../billing-sync.service";
 import { SubscriptionHistoryService } from "../subscription-history.service";
-import { SubscriptionScheduleService } from "../subscription-schedule.service";
+import { SubscriptionScheduleService } from "../services/subscription-schedule.service";
 import {
 	fakePrisma,
 	fakeRedis,

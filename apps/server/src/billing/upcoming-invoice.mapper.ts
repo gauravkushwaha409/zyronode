@@ -1,7 +1,7 @@
 import type Stripe from "stripe";
 import type { PlanInterval } from "./plan-variant";
 import { subscriptionItem } from "./plan-variant";
-import type { ScheduledChange } from "./subscription-schedule.service";
+import { ScheduledChange } from "./services/subscription-schedule.service";
 
 export type NotScheduledReason =
 	| "no_paid_subscription"

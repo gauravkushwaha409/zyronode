@@ -1,7 +1,7 @@
 import { Logger } from "@nestjs/common";
 import { describe, expect, it, vi } from "vitest";
-import { BillingOrganizationService } from "../billing-organization.service";
-import { SubscriptionScheduleService } from "../subscription-schedule.service";
+import { BillingOrganizationService } from "../services/billing-organization.service";
+import { SubscriptionScheduleService } from "../services/subscription-schedule.service";
 import {
 	fakePrisma,
 	fakeStripe,

@@ -8,12 +8,10 @@ import {
 } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import Stripe from "stripe";
-import { appConfig } from "../config";
-import type { Plan } from "../generated/prisma/client";
-import { PrismaService } from "../prisma/prisma.service";
-import { StripeService } from "../stripe/stripe.service";
-import { BillingOrganizationService } from "./billing-organization.service";
-import { BillingSyncService } from "./billing-sync.service";
+import { appConfig } from "../../config";
+import { Plan } from "../../generated/prisma/client";
+import { PrismaService } from "../../prisma/prisma.service";
+import { StripeService } from "../../stripe/stripe.service";
 import {
 	basePlanSlug,
 	classifyPlanChange,
@@ -26,11 +24,13 @@ import {
 	STRIPE_STATUS_MAP,
 	subscriptionItem,
 	subscriptionPriceId,
-} from "./plan-variant";
+} from "../plan-variant";
 import {
 	planChangeKey,
 	SubscriptionHistoryService,
-} from "./subscription-history.service";
+} from "../subscription-history.service";
+import { BillingOrganizationService } from "./billing-organization.service";
+import { BillingSyncService } from "./billing-sync.service";
 import {
 	type ScheduledChange,
 	SubscriptionScheduleService,
@@ -77,6 +77,10 @@ export class BillingService {
 		@Inject(appConfig.KEY) private app: ConfigType<typeof appConfig>,
 	) {}
 
+	/**
+	 *
+	 * @returns stripe client, or throws if the secret key is not configured.
+	 */
 	private requireStripe() {
 		return this.stripeService.getClient();
 	}
@@ -618,6 +622,14 @@ export class BillingService {
 		);
 	}
 
+	/**
+	 * Create a Stripe checkout session for a given plan and interval.
+	 * @param organizationId
+	 * @param userId
+	 * @param planId
+	 * @param interval
+	 * @returns
+	 */
 	async createCheckoutSession(
 		organizationId: string,
 		userId: string,
@@ -629,8 +641,6 @@ export class BillingService {
 			userId,
 			organizationId,
 		);
-		// The webhook would ignore a second subscription while this one is in
-		// good standing, and the customer would pay for both.
 		if (
 			organization.stripeSubscriptionId &&
 			ACTIVE_SUBSCRIPTION_STATUSES.has(organization.subscriptionStatus ?? "")
@@ -671,7 +681,7 @@ export class BillingService {
 			cancel_url: `${this.app.appUrl}/billing`,
 			metadata: { organizationId, planId: plan.id },
 			subscription_data: { metadata: { organizationId, planId: plan.id } },
-		managed_payments: { enabled: false },
+			managed_payments: { enabled: false },
 		});
 		return { message: "Checkout session created", data: { url: session.url } };
 	}
@@ -690,8 +700,7 @@ export class BillingService {
 			where: { id: planId, isActive: true },
 		});
 		if (!plan) throw new NotFoundException("Plan not found");
-		const price =
-			interval === "year" ? plan.annualPrice : plan.monthlyPrice;
+		const price = interval === "year" ? plan.annualPrice : plan.monthlyPrice;
 		return {
 			plan_id: plan.id,
 			plan_name: plan.name,

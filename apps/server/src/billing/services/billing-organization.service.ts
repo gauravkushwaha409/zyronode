@@ -2,23 +2,26 @@ import {
 	BadRequestException,
 	ForbiddenException,
 	Injectable,
-	NotFoundException,
 } from "@nestjs/common";
-import type { Plan } from "../generated/prisma/client";
-import { PrismaService } from "../prisma/prisma.service";
-import { SYSTEM_ROLE_IDS } from "../role/role.constants";
+import { Plan } from "../../generated/prisma/client";
+import { PrismaService } from "../../prisma/prisma.service";
+import { SYSTEM_ROLE_IDS } from "../../role/role.constants";
 import {
-	type PlanInterval,
-	type PricedPlan,
-	priceIdOf,
-	pricedPlanInterval,
+	PlanInterval,
+	PricedPlan,
 	planVariantInterval,
-	type StripePriceRef,
-} from "./plan-variant";
+	pricedPlanInterval,
+	priceIdOf,
+	StripePriceRef,
+} from "../plan-variant";
+import { OrganizationRepository } from "../repositories/billing-organization.repository";
 
 @Injectable()
 export class BillingOrganizationService {
-	constructor(private prisma: PrismaService) {}
+	constructor(
+		private prisma: PrismaService,
+		private organizationRepository: OrganizationRepository,
+	) {}
 
 	/**
 	 * The billing-subscription routes have no organization in the path: the
@@ -52,25 +55,11 @@ export class BillingOrganizationService {
 		return resolvedId;
 	}
 
-	/** Any member may read the active workspace's billing state. */
 	async memberOrganization(userId: string, organizationId?: string) {
-		const resolvedId = await this.resolveOrganizationId(userId, organizationId);
-		const member = await this.prisma.organizationMember.findUnique({
-			where: {
-				userId_organizationId: { userId, organizationId: resolvedId },
-			},
-		});
-		if (!member)
-			throw new ForbiddenException({
-				message: "You are not a member of this organization",
-				error_code: "NOT_ORGANIZATION_MEMBER",
-			});
-		const organization = await this.prisma.organization.findUnique({
-			where: { id: resolvedId },
-			include: { plan: true },
-		});
-		if (!organization) throw new NotFoundException("Organization not found");
-		return { organization, member };
+		return this.organizationRepository.findOrganizationAndMember(
+			userId,
+			organizationId,
+		);
 	}
 
 	/** Only the owner may change billing. */
