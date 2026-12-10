@@ -17,14 +17,11 @@ import { CheckoutOrderSummary } from "./checkout-order-summary";
 
 type Interval = BillingPlan["interval"];
 
-/** A paid plan with no Stripe price (or contact-sales) cannot be bought. */
+/**
+ * A paid plan with no Stripe price, not active and price less than or equal to 0 cannot be bought.
+ */
 export function isPlanPurchasable(plan: BillingPlan) {
-	return (
-		plan.is_active &&
-		!plan.is_contact_sales &&
-		plan.price > 0 &&
-		plan.has_active_stripe_price
-	);
+	return plan.is_active && plan.price > 0 && plan.has_active_stripe_price;
 }
 
 export function CheckoutPageContent({ search }: { search: CheckoutSearch }) {
@@ -59,20 +56,13 @@ export function CheckoutPageContent({ search }: { search: CheckoutSearch }) {
 		preview.data?.data?.data ??
 		previewError?.response?.data?.errors?.summary ??
 		undefined;
-	const lastQuote = useRef<CheckoutPreview | undefined>(undefined);
+const lastQuote = useRef<CheckoutPreview | undefined>(undefined);
 	if (previewData) lastQuote.current = previewData;
-	// The card form stays mounted on any quote, whatever plan it was for.
-	const anyQuote = previewData ?? lastQuote.current;
 	// What the summary may show: this plan's quote.
 	const matchesNow = (candidate: CheckoutPreview | undefined) =>
 		candidate && candidate.plan_id === plan?.id ? candidate : undefined;
 	const summaryQuote = matchesNow(previewData) ?? matchesNow(lastQuote.current);
 
-	// Only a successful quote for this plan lets Pay be pressed. A quote kept
-	// on screen while a new address is priced is not current.
-	const previewIsCurrent =
-		matchesNow(preview.data?.data?.data ?? undefined) !== undefined &&
-		!preview.isPlaceholderData;
 	const checkout = useCreateCheckoutSessionMutation();
 
 	function switchInterval(interval: Interval) {
@@ -161,7 +151,7 @@ export function CheckoutPageContent({ search }: { search: CheckoutSearch }) {
 					</p>
 					<Button
 						className="w-full"
-						disabled={!anyQuote || !previewIsCurrent || checkout.isPending}
+						disabled={checkout.isPending}
 						isPending={checkout.isPending}
 						showLoading
 						onClick={() => checkout.mutate({ plan_id: plan.id })}

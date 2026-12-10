@@ -36,7 +36,7 @@ export type CurrentSubscriptionPrice = z.infer<
 export namespace CurrentSubscriptionQuery {
 	export interface ResponsePayload extends CurrentSubscriptionPrice {
 		subscription_uuid: string;
-		plan_id: number;
+		plan_id: string;
 		status: SubscriptionStatus;
 		auto_renew: boolean;
 		cancel_at_period_end: boolean;
@@ -51,13 +51,13 @@ export namespace CurrentSubscriptionQuery {
 		 * the workspace never paid (derived by the backend); none otherwise. */
 		trial_state?: "trialing" | "ended" | null;
 		/** With `ended` only: the plan the trial ran on. */
-		trialed_plan_id?: number | null;
+		trialed_plan_id?: string | null;
 		/** Whole days left while trialing. */
 		trial_days_left?: number | null;
 		past_due_at: string | null;
 		/** When a past_due organization is suspended; absent on an older backend. */
 		grace_period_ends_at?: string | null;
-		scheduled_downgrade_plan_id: number | null;
+		scheduled_downgrade_plan_id: string | null;
 		/**
 		 * The scheduled downgrade to Free carries the agreement that Spam and
 		 * Archived conversations are permanently deleted when it takes effect.
@@ -100,11 +100,11 @@ export namespace ResumeSubscriptionMutation {
 
 export namespace StartTrialMutation {
 	export interface Payload {
-		plan_id: number;
+		plan_id: string;
 	}
 	export interface ResponsePayload {
 		subscription_uuid: string;
-		plan_id: number;
+		plan_id: string;
 		status: SubscriptionStatus;
 		trial_ends_at: string | null;
 	}
@@ -135,7 +135,7 @@ export namespace UpgradePreviewQuery {
 
 export namespace UpgradeSubscriptionMutation {
 	export interface Payload {
-		plan_id: number;
+		plan_id: string;
 		/** The client can open the bank's check (always true from the portal). */
 		supports_authentication?: boolean;
 	}
@@ -159,7 +159,7 @@ export namespace DowngradePreviewQuery {
 
 export namespace ScheduleDowngradeMutation {
 	export interface Payload {
-		plan_id: number;
+		plan_id: string;
 		/**
 		 * Required true by the backend for a downgrade to Free that deletes Spam
 		 * or Archived conversations; the dialog sends it once the box is ticked.
@@ -168,7 +168,7 @@ export namespace ScheduleDowngradeMutation {
 	}
 	export interface ResponsePayload {
 		subscription_uuid: string;
-		scheduled_downgrade_plan_id: number | null;
+		scheduled_downgrade_plan_id: string | null;
 		effective_at: string | null;
 		over_limit_features: OverLimitFeature[];
 	}
@@ -184,7 +184,7 @@ export namespace ScheduleDowngradeMutation {
 export namespace CancelScheduledDowngradeMutation {
 	export interface ResponsePayload {
 		subscription_uuid: string;
-		scheduled_downgrade_plan_id: number | null;
+		scheduled_downgrade_plan_id: string | null;
 	}
 	export type ServerResponseType = ServerResponse<ResponsePayload>;
 	export type AxiosResponseType = ApiResponse<ResponsePayload>;
@@ -193,7 +193,7 @@ export namespace CancelScheduledDowngradeMutation {
 
 export namespace SwitchCycleToAnnualMutation {
 	export interface Payload {
-		plan_id: number;
+		plan_id: string;
 		/** The client can open the bank's check (always true from the portal). */
 		supports_authentication?: boolean;
 	}
@@ -228,11 +228,11 @@ export namespace CompletePendingPlanChangeMutation {
 
 export namespace ScheduleCycleSwitchToMonthlyMutation {
 	export interface Payload {
-		plan_id: number;
+		plan_id: string;
 	}
 	export interface ResponsePayload {
 		subscription_uuid: string;
-		scheduled_downgrade_plan_id: number | null;
+		scheduled_downgrade_plan_id: string | null;
 		effective_at: string | null;
 	}
 	export type ServerResponseType = ServerResponse<ResponsePayload>;
@@ -247,7 +247,7 @@ export namespace ScheduleCycleSwitchToMonthlyMutation {
 export namespace CancelScheduledCycleSwitchMutation {
 	export interface ResponsePayload {
 		subscription_uuid: string;
-		scheduled_downgrade_plan_id: number | null;
+		scheduled_downgrade_plan_id: string | null;
 	}
 	export type ServerResponseType = ServerResponse<ResponsePayload>;
 	export type AxiosResponseType = ApiResponse<ResponsePayload>;

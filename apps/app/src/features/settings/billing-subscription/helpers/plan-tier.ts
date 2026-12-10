@@ -32,12 +32,7 @@ export function groupPlansByTier<P extends BillingPlan>(
 	const lowestPrice = (tier: P[]) => Math.min(...tier.map((p) => p.price));
 	return [...byKey.entries()]
 		.map(([key, tierPlans]) => ({ key, plans: tierPlans }))
-		.sort((a, b) => {
-			const contact = (t: PlanTier<P>) => (t.plans[0]?.is_contact_sales ? 1 : 0);
-			return (
-				contact(a) - contact(b) || lowestPrice(a.plans) - lowestPrice(b.plans)
-			);
-		});
+		.sort((a, b) => lowestPrice(a.plans) - lowestPrice(b.plans));
 }
 
 /** Tiers that can be bought or trialled online (all tiers from the API). */

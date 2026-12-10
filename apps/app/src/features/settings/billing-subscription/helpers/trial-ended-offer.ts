@@ -9,7 +9,7 @@ import { planTierKey, selfServeTiers } from "./plan-tier";
  */
 export function trialEndedOffer(
 	plans: WorkspaceBillingPlan[],
-	trialedPlanId: number | null | undefined,
+	trialedPlanId: string | null | undefined,
 ): WorkspaceBillingPlan[] {
 	const trialed = plans.find((plan) => plan.id === trialedPlanId);
 	const offered = selfServeTiers(plans).flatMap(({ plans: tierPlans }) => {

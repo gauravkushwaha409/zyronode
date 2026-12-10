@@ -14,7 +14,7 @@ export function useBillingNavigation() {
 		goToChoosePlan: () => navigate({ to: `${BASE}/choose-plan`, params }),
 		/** `attempt` reopens that unfinished checkout (it is resumed first). */
 		goToCheckout: (
-			target: { plan: number; attempt?: string },
+			target: { plan: string; attempt?: string },
 			options?: { replace?: boolean },
 		) =>
 			navigate({

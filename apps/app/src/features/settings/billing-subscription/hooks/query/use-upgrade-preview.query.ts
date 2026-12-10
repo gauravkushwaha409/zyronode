@@ -3,15 +3,15 @@ import { CONFIG } from "@/config";
 import { billingSubscriptionApiService } from "../../services/billing-subscription-api.services";
 import type { UpgradePreviewQuery } from "../../types/subscription.types";
 
-export function useUpgradePreview(planId: number | null) {
+export function useUpgradePreview(planId: string | null) {
 	return useQuery<
 		UpgradePreviewQuery.AxiosResponseType,
 		UpgradePreviewQuery.ErrorResponseType
 	>(
-		CONFIG.QUERY_KEY.BILLING.UPGRADE_PREVIEW(planId ?? 0),
+		CONFIG.QUERY_KEY.BILLING.UPGRADE_PREVIEW(planId ?? ""),
 		() =>
 			billingSubscriptionApiService.previewUpgrade({
-				plan_id: planId as number,
+				plan_id: planId as string,
 			}),
 		{},
 		// Never serve a cached preview.

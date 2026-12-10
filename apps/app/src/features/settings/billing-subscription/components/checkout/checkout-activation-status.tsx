@@ -21,7 +21,7 @@ export function CheckoutActivationStatus({
 	expectedPlanId,
 	processing = false,
 }: {
-	expectedPlanId?: number;
+	expectedPlanId?: string;
 	/** The payment is still processing at the bank. */
 	processing?: boolean;
 }) {

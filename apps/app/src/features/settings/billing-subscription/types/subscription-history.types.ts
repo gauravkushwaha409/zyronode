@@ -29,8 +29,8 @@ export type SubscriptionHistoryTransitionType =
 export interface SubscriptionHistoryItem {
 	uuid: string;
 	transition_type: SubscriptionHistoryTransitionType;
-	from_plan_id: number | null;
-	to_plan_id: number | null;
+	from_plan_id: string | null;
+	to_plan_id: string | null;
 	actor_id: string | null;
 	created_at: string;
 }

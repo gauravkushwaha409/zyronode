@@ -48,7 +48,7 @@ export function CheckoutOrderSummary({
 	addressComplete?: boolean;
 }) {
 	const cycleLabel = plan.interval === "annually" ? "Yearly" : "Monthly";
-	const listPrice = `${formatMinorUnits(Math.round(plan.price * 100), plan.currency)} / ${intervalUnit(plan.interval)}`;
+	const listPrice = `${formatMinorUnits(Math.round(plan.price), plan.currency)} / ${intervalUnit(plan.interval)}`;
 
 	const money = formatMinorUnits;
 

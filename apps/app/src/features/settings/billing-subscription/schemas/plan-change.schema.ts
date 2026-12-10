@@ -6,6 +6,6 @@ export const planChangeResultSchema = z.object({
 	client_secret: z.string().nullable(),
 	subscription_uuid: z.string(),
 	/** Still the OLD plan while `status` is `requires_action`. */
-	plan_id: z.number(),
+	plan_id: z.string(),
 	subscription_status: z.string(),
 });

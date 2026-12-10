@@ -6,7 +6,7 @@ import type { BillingAddress } from "../../types/billing-details.types";
 import type { CheckoutPreviewQuery } from "../../types/checkout.types";
 
 export function useCheckoutPreview(
-	planId: number | null,
+	planId: string | null,
 	billingAddress: BillingAddress | null = null,
 ) {
 	return useQuery<
@@ -14,12 +14,12 @@ export function useCheckoutPreview(
 		CheckoutPreviewQuery.ErrorResponseType
 	>(
 		CONFIG.QUERY_KEY.BILLING.CHECKOUT_PREVIEW(
-			planId ?? 0,
+			planId ?? "",
 			addressKey(billingAddress),
 		),
 		() =>
 			billingSubscriptionApiService.previewCheckout({
-				plan_id: planId as number,
+				plan_id: planId as string,
 				...(billingAddress ? { billing_address: billingAddress } : {}),
 			}),
 		{},

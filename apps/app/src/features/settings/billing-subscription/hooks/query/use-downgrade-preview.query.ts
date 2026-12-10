@@ -3,15 +3,15 @@ import { CONFIG } from "@/config";
 import { billingSubscriptionApiService } from "../../services/billing-subscription-api.services";
 import type { DowngradePreviewQuery } from "../../types/subscription.types";
 
-export function useDowngradePreview(planId: number | null) {
+export function useDowngradePreview(planId: string | null) {
 	return useQuery<
 		DowngradePreviewQuery.AxiosResponseType,
 		DowngradePreviewQuery.ErrorResponseType
 	>(
-		CONFIG.QUERY_KEY.BILLING.DOWNGRADE_PREVIEW(planId ?? 0),
+		CONFIG.QUERY_KEY.BILLING.DOWNGRADE_PREVIEW(planId ?? ""),
 		() =>
 			billingSubscriptionApiService.previewDowngrade({
-				plan_id: planId as number,
+				plan_id: planId as string,
 			}),
 		{},
 		// Never serve a cached preview.

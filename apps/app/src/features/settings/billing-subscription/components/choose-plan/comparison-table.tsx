@@ -28,12 +28,8 @@ type AccordionSection = {
 // A row's optional fourth value is the built-in Enterprise plan's; other
 // contact-sales plans show "Contact sales".
 const STATIC_VALUE_TIERS = ["free", "starter", "business"] as const;
-const ENTERPRISE_TIER = "enterprise";
-// Placeholder row whose values are the plans' own prices (per the chosen
-// billing interval), not static copy.
 const FINAL_PRICE_ROW = "Final price";
 
-const CONTACT_SALES = "Contact sales";
 const NOT_AVAILABLE = "—";
 
 const LIMIT_LABELS: Record<string, string> = {
@@ -83,7 +79,6 @@ function toTierColumns(
 }
 
 function finalPriceFor(plan: BillingPlan) {
-	if (plan.is_contact_sales) return CONTACT_SALES;
 	return formatPlanPrice(plan.price, plan.currency);
 }
 
@@ -98,12 +93,10 @@ function buildLimitsSection(columns: BillingPlan[]): AccordionSection | null {
 		data: featureKeys.map((featureKey) => ({
 			feature: limitLabel(featureKey),
 			values: columns.map((plan) =>
-				plan.is_contact_sales
-					? CONTACT_SALES
-					: formatLimit(
-							featureKey,
-							plan.limits.find((l) => l.feature_key === featureKey),
-						),
+				formatLimit(
+					featureKey,
+					plan.limits.find((l) => l.feature_key === featureKey),
+				),
 			),
 		})),
 	};
@@ -111,11 +104,6 @@ function buildLimitsSection(columns: BillingPlan[]): AccordionSection | null {
 
 function staticValueFor(row: FeatureRow, plan: BillingPlan) {
 	if (row.feature === FINAL_PRICE_ROW) return finalPriceFor(plan);
-	if (plan.is_contact_sales) {
-		return planTierKey(plan) === ENTERPRISE_TIER && row.values[3]
-			? row.values[3]
-			: CONTACT_SALES;
-	}
 	const idx = STATIC_VALUE_TIERS.indexOf(
 		planTierKey(plan) as (typeof STATIC_VALUE_TIERS)[number],
 	);

@@ -16,7 +16,7 @@ export function SubscriptionHistory() {
 
 	const plansById = useMemo(() => {
 		const plans = plansResponse?.data?.data ?? [];
-		return new Map<number, BillingPlan>(plans.map((plan) => [plan.id, plan]));
+		return new Map<string, BillingPlan>(plans.map((plan) => [plan.id, plan]));
 	}, [plansResponse]);
 
 	const events = useMemo(() => {

@@ -19,7 +19,7 @@ export function useCheckoutActivation({
 	expectedPlanId,
 }: {
 	enabled: boolean;
-	expectedPlanId?: number;
+	expectedPlanId?: string;
 }): CheckoutActivationState {
 	const { invalidateMany } = useInvalidates();
 	const [timedOut, setTimedOut] = useState(false);

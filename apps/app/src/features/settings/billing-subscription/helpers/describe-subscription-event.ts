@@ -12,8 +12,8 @@ export interface SubscriptionHistoryEntry {
 }
 
 function planName(
-	planId: number | null | undefined,
-	plansById: Map<number, BillingPlan>,
+	planId: string | null | undefined,
+	plansById: Map<string, BillingPlan>,
 ) {
 	if (planId == null) return "Unknown plan";
 	return plansById.get(planId)?.name ?? `Plan #${planId}`;
@@ -28,7 +28,7 @@ function planName(
  */
 export function describeSubscriptionEvent(
 	event: SubscriptionHistoryItem,
-	plansById: Map<number, BillingPlan>,
+	plansById: Map<string, BillingPlan>,
 ): SubscriptionHistoryEntry {
 	const entry = (title: string, description: string) => ({
 		id: event.uuid,

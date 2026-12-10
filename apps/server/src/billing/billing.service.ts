@@ -51,8 +51,7 @@ export interface PlanChangeResult {
 	subscription_status: string;
 }
 
-const SINGLE_INTERVAL_PLAN_SLUGS = new Set(["free", "enterprise"]);
-const CONTACT_SALES_PLAN_SLUGS = new Set(["enterprise"]);
+const SINGLE_INTERVAL_PLAN_SLUGS = new Set(["free"]);
 /** Mirrored statuses of a held subscription that checkout may not replace. */
 const ACTIVE_SUBSCRIPTION_STATUSES = new Set(["active", "trialing"]);
 
@@ -91,7 +90,6 @@ export class BillingService {
 	private billingPlanVariants(plan: Plan) {
 		const slug = basePlanSlug(plan.slug);
 		const isSingleInterval = SINGLE_INTERVAL_PLAN_SLUGS.has(slug);
-		const isContactSales = CONTACT_SALES_PLAN_SLUGS.has(slug);
 		const intervals: PlanInterval[] = isSingleInterval
 			? ["monthly"]
 			: ["monthly", "annually"];
@@ -103,7 +101,7 @@ export class BillingService {
 					? plan.stripeAnnualPriceId
 					: plan.stripeMonthlyPriceId;
 			return {
-				id: planVariantId(plan.serialId, interval),
+				id: plan.id,
 				uuid: `${plan.id}:${interval}`,
 				name: plan.name,
 				slug: isSingleInterval ? slug : `${slug}-${interval}`,
@@ -112,7 +110,7 @@ export class BillingService {
 				interval,
 				is_active: plan.isActive,
 				features: [] as string[],
-				is_contact_sales: isContactSales,
+				is_contact_sales: false,
 				has_active_stripe_price: Boolean(stripePriceId),
 				limits: [],
 				ai_token_allowance: null,
@@ -133,8 +131,7 @@ export class BillingService {
 		const plans = await this.listBillingPlans();
 		return plans.map((plan) => ({
 			...plan,
-			can_purchase:
-				!plan.is_contact_sales && plan.price > 0 && plan.has_active_stripe_price,
+			can_purchase: plan.price > 0 && plan.has_active_stripe_price,
 			trial_days: null,
 		}));
 	}
@@ -642,6 +639,7 @@ export class BillingService {
 				message: "This workspace already has an active subscription",
 				error_code: "subscription_already_active",
 			});
+		// planId comes from the frontend as the plan's UUID id
 		const plan = await this.prisma.plan.findFirst({
 			where: { id: planId, isActive: true },
 		});
@@ -673,8 +671,40 @@ export class BillingService {
 			cancel_url: `${this.app.appUrl}/billing`,
 			metadata: { organizationId, planId: plan.id },
 			subscription_data: { metadata: { organizationId, planId: plan.id } },
+		managed_payments: { enabled: false },
 		});
 		return { message: "Checkout session created", data: { url: session.url } };
+	}
+
+	async previewCheckout(
+		organizationId: string,
+		userId: string,
+		planId: string,
+		interval: "month" | "year",
+	) {
+		const organization = await this.organizations.ownerOrganization(
+			userId,
+			organizationId,
+		);
+		const plan = await this.prisma.plan.findFirst({
+			where: { id: planId, isActive: true },
+		});
+		if (!plan) throw new NotFoundException("Plan not found");
+		const price =
+			interval === "year" ? plan.annualPrice : plan.monthlyPrice;
+		return {
+			plan_id: plan.id,
+			plan_name: plan.name,
+			interval,
+			currency: "usd",
+			subtotal: price,
+			tax_amount: null,
+			total_due_today: price,
+			renewal_amount: price,
+			renewal_interval: interval,
+			tax_status: "not_collected",
+			discount_amount: 0,
+		};
 	}
 
 	async createPortalSession(organizationId: string, userId: string) {

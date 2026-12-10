@@ -328,7 +328,7 @@ function CardHead({ plan, subscription, isFree }: CardHeadProps) {
 					{new Intl.NumberFormat("en-US", {
 						style: "currency",
 						currency: plan.currency.toUpperCase(),
-					}).format(displayPrice)}
+					}).format(displayPrice / 100)}
 				</Typography.H5>
 				{/* Suspended: the badge sits right under the price (CI-701). */}
 				{!isSuspended && (
