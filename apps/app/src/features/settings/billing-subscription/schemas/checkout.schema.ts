@@ -5,7 +5,7 @@ import { z } from "zod";
 export const checkoutIntervalSchema = z.enum(["monthly", "annually"]);
 
 export const checkoutPreviewSchema = z.object({
-	plan_id: z.number(),
+	plan_id: z.string(),
 	plan_name: z.string(),
 	interval: checkoutIntervalSchema,
 	currency: z.string(),
@@ -37,7 +37,7 @@ export const checkoutAttemptSessionSchema = z.object({
 export const currentCheckoutAttemptSchema = z
 	.object({
 		attempt_uuid: z.string(),
-		plan_id: z.number(),
+		plan_id: z.string(),
 		plan_name: z.string(),
 		interval: checkoutIntervalSchema,
 		amount_due: z.number(),
@@ -58,7 +58,7 @@ export const checkoutAttemptStatusSchema = z.enum([
 
 export const cancelCheckoutAttemptSchema = z.object({
 	attempt_uuid: z.string(),
-	plan_id: z.number(),
+	plan_id: z.string(),
 	status: checkoutAttemptStatusSchema,
 	closed_at: z.string().nullable(),
 });
@@ -73,14 +73,14 @@ export const checkoutErrorsSchema = z.object({
 
 /** Search params of the checkout route. */
 export const checkoutSearchSchema = z.object({
-	plan: z.coerce.number().int().positive().optional().catch(undefined),
+	plan: z.string().optional().catch(undefined),
 	attempt: z.string().optional().catch(undefined),
 });
 
 /** Search params of the checkout-return route (Stripe adds its own). */
 export const checkoutReturnSearchSchema = z.object({
 	checkout: z.enum(["success", "cancelled"]).optional().catch(undefined),
-	plan: z.coerce.number().int().positive().optional().catch(undefined),
+	plan: z.string().optional().catch(undefined),
 	attempt: z.string().optional().catch(undefined),
 	plan_change: z.coerce.string().optional().catch(undefined),
 	payment_intent_client_secret: z.string().optional().catch(undefined),

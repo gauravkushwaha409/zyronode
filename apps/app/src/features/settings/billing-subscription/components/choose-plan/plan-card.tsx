@@ -30,7 +30,7 @@ export function PlanCard({
 	planKey: string;
 	plan: WorkspaceBillingPlan;
 	currentPlan: BillingPlan | null;
-	currentPlanId: number | null;
+	currentPlanId: string | null;
 	currentPlanKey: string;
 	// Whether this tier is cheaper than the organization's current tier.
 	isDowngrade: boolean;
@@ -202,7 +202,7 @@ export function formatPlanPrice(price: number, currency: string) {
 		style: "currency",
 		currency: currency.toUpperCase(),
 		minimumFractionDigits: Number.isInteger(price) ? 0 : 2,
-	}).format(price);
+	}).format(price / 100);
 }
 
 /** The fixed 318x420 card every tier (and Enterprise) is drawn in. */

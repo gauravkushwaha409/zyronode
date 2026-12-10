@@ -151,6 +151,15 @@ export class AuthService {
 			maxAge: 7 * 24 * 60 * 60 * 1000,
 		});
 
+		if (user.lastOrgId) {
+			response.cookie("organization", user.lastOrgId, {
+				httpOnly: true,
+				secure: this.app.isProduction,
+				sameSite: "lax",
+				maxAge: 7 * 24 * 60 * 60 * 1000,
+			});
+		}
+
 		return {
 			message: "User logged in successfully",
 			success: true,

@@ -11,7 +11,7 @@ export interface BillingPlanLimit {
 }
 
 export interface BillingPlan {
-	id: number;
+	id: string;
 	uuid: string;
 	name: string;
 	slug: string;
@@ -20,7 +20,6 @@ export interface BillingPlan {
 	interval: "monthly" | "annually";
 	is_active: boolean;
 	features: string[];
-	is_contact_sales: boolean;
 	has_active_stripe_price: boolean;
 	limits: BillingPlanLimit[];
 	/** None means unlimited/platform default -- same convention as every

@@ -21,20 +21,20 @@ export const QUERY_KEY = {
 		USAGE: ["billing-usage"],
 		UPCOMING_INVOICE: ["billing-upcoming-invoice"],
 		SUBSCRIPTION_HISTORY: ["billing-subscription-history"],
-		CHECKOUT_PREVIEW: (planId: number, addressKey?: string) => [
+		CHECKOUT_PREVIEW: (planId: string, addressKey?: string) => [
 			"billing-checkout-preview",
 			planId,
 			...(addressKey ? [{ address: addressKey }] : []),
 		],
 		CURRENT_CHECKOUT_ATTEMPT: ["billing-current-checkout-attempt"],
 		LATEST_CHECKOUT_RESULT: ["billing-latest-checkout-result"] as const,
-		UPGRADE_PREVIEW: (planId: number) => ["billing-upgrade-preview", planId],
-		DOWNGRADE_PREVIEW: (planId: number) => ["billing-downgrade-preview", planId],
-		SWITCH_TO_ANNUAL_PREVIEW: (planId: number) => [
+		UPGRADE_PREVIEW: (planId: string) => ["billing-upgrade-preview", planId],
+		DOWNGRADE_PREVIEW: (planId: string) => ["billing-downgrade-preview", planId],
+		SWITCH_TO_ANNUAL_PREVIEW: (planId: string) => [
 			"billing-switch-to-annual-preview",
 			planId,
 		],
-		SWITCH_TO_MONTHLY_PREVIEW: (planId: number) => [
+		SWITCH_TO_MONTHLY_PREVIEW: (planId: string) => [
 			"billing-switch-to-monthly-preview",
 			planId,
 		],

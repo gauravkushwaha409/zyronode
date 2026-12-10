@@ -28,7 +28,7 @@ export type CurrentCheckoutAttempt = NonNullable<
 
 export namespace CheckoutPreviewQuery {
 	export interface Payload {
-		plan_id: number;
+		plan_id: string;
 		/** Sent once the address is complete; tax is calculated from it. */
 		billing_address?: BillingAddress;
 	}
@@ -76,7 +76,7 @@ export namespace CancelCheckoutAttemptMutation {
 
 export namespace CreateCheckoutSessionMutation {
 	export interface Payload {
-		plan_id: number;
+		plan_id: string;
 		success_url: string;
 		cancel_url: string;
 	}

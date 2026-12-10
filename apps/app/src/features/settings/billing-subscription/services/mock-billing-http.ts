@@ -47,6 +47,14 @@ export const REAL_ROUTES: ReadonlyArray<{
 		method: "POST",
 		path: "/billing/subscriptions/cycle/cancel-scheduled-switch",
 	},
+	{
+		method: "POST",
+		path: "/payment-integration/checkout-sessions",
+	},
+	{
+		method: "POST",
+		path: "/payment-integration/checkout/preview",
+	},
 ];
 
 type MockHandler = (
@@ -126,7 +134,7 @@ const planLimits = (agents: number, storageMb: number) => [
 
 const PLANS = [
 	{
-		id: 1,
+		id: "plan_free",
 		uuid: "plan_free",
 		name: "Free",
 		slug: "free",
@@ -142,7 +150,7 @@ const PLANS = [
 		trial_enabled: false,
 	},
 	{
-		id: 2,
+		id: "plan_starter_monthly",
 		uuid: "plan_starter_monthly",
 		name: "Starter",
 		slug: "starter-monthly",
@@ -158,7 +166,7 @@ const PLANS = [
 		trial_enabled: true,
 	},
 	{
-		id: 3,
+		id: "plan_starter_annually",
 		uuid: "plan_starter_annually",
 		name: "Starter",
 		slug: "starter-annually",
@@ -174,7 +182,7 @@ const PLANS = [
 		trial_enabled: true,
 	},
 	{
-		id: 4,
+		id: "plan_business_monthly",
 		uuid: "plan_business_monthly",
 		name: "Business",
 		slug: "business-monthly",
@@ -190,7 +198,7 @@ const PLANS = [
 		trial_enabled: true,
 	},
 	{
-		id: 5,
+		id: "plan_business_annually",
 		uuid: "plan_business_annually",
 		name: "Business",
 		slug: "business-annually",
@@ -206,7 +214,7 @@ const PLANS = [
 		trial_enabled: true,
 	},
 	{
-		id: 6,
+		id: "plan_enterprise",
 		uuid: "plan_enterprise",
 		name: "Enterprise",
 		slug: "enterprise",
@@ -225,7 +233,7 @@ const PLANS = [
 
 const WORKSPACE_PLANS = PLANS.map((plan) => ({
 	...plan,
-	can_purchase: !plan.is_contact_sales && plan.id !== 1,
+	can_purchase: !plan.is_contact_sales && plan.id !== "plan_free",
 	trial_days: 14,
 }));
 
@@ -542,7 +550,7 @@ function planChangeResult(planId: unknown) {
 		status: "applied",
 		client_secret: null,
 		subscription_uuid: SUB_UUID,
-		plan_id: typeof planId === "number" ? planId : 2,
+		plan_id: typeof planId === "string" ? planId : "plan_starter_monthly",
 		subscription_status: "active",
 	};
 }
@@ -557,7 +565,7 @@ function upgradePreview() {
 }
 
 function checkoutPreview(body: Record<string, unknown>) {
-	const planId = typeof body.plan_id === "number" ? body.plan_id : 2;
+	const planId = typeof body.plan_id === "string" ? body.plan_id : "plan_starter_monthly";
 	const plan = PLANS.find((item) => item.id === planId) ?? PLANS[1];
 	return {
 		plan_id: plan.id,
@@ -575,7 +583,7 @@ function checkoutPreview(body: Record<string, unknown>) {
 }
 
 function checkoutAttemptSession(body: Record<string, unknown>) {
-	const planId = typeof body.plan_id === "number" ? body.plan_id : 2;
+	const planId = typeof body.plan_id === "string" ? body.plan_id : "plan_starter_monthly";
 	const plan = PLANS.find((item) => item.id === planId) ?? PLANS[1];
 	return {
 		attempt_uuid: "att_mock_0001",
