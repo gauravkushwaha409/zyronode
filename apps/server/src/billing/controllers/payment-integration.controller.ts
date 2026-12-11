@@ -6,9 +6,9 @@ import {
 	UseGuards,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ActiveOrganizationId } from "../../common/decorator/active-organization.decorator";
 import { CurrentUser } from "../../common/decorator/current-user.decorator";
 import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
-import { ActiveOrganizationId } from "../active-organization.decorator";
 import { BillingService } from "../services/billing.service";
 
 @ApiTags("Payment Integration")

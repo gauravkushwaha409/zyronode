@@ -73,11 +73,11 @@ function cycleSwitchNotAllowed(message: string) {
 @Injectable()
 export class SubscriptionService {
 	constructor(
-		private organizations: BillingOrganizationService,
+		private billingOrganizationService: BillingOrganizationService,
 		private stripeService: StripeService,
 		private historyService: SubscriptionHistoryService,
-		private schedules: SubscriptionScheduleService,
-		private billing: BillingService,
+		private subscriptionScheduleService: SubscriptionScheduleService,
+		private billingService: BillingService,
 	) {}
 
 	async cancel(
@@ -85,7 +85,7 @@ export class SubscriptionService {
 		organizationId: string | undefined,
 		dto: CancelSubscriptionDto,
 	) {
-		const organization = await this.organizations.ownerOrganization(
+		const organization = await this.billingOrganizationService.ownerOrganization(
 			userId,
 			organizationId,
 		);
@@ -96,7 +96,12 @@ export class SubscriptionService {
 				cancel_at_period_end: true,
 				current_period_end: isoDate(subscriptionItem(sub)?.current_period_end),
 			};
-		await this.schedules.release(sub, organization.id, userId, "replaced");
+		await this.subscriptionScheduleService.release(
+			sub,
+			organization.id,
+			userId,
+			"replaced",
+		);
 		const updated = await this.stripeService
 			.getClient()
 			.subscriptions.update(sub.id, {
@@ -120,7 +125,7 @@ export class SubscriptionService {
 	}
 
 	async resume(userId: string, organizationId: string | undefined) {
-		const organization = await this.organizations.ownerOrganization(
+		const organization = await this.billingOrganizationService.ownerOrganization(
 			userId,
 			organizationId,
 		);
@@ -150,18 +155,20 @@ export class SubscriptionService {
 		organizationId: string | undefined,
 		query: ListHistoryQueryDto,
 	) {
-		const { organization } = await this.organizations.memberOrganization(
-			userId,
-			organizationId,
-		);
+		const { organization } =
+			await this.billingOrganizationService.memberOrganization(
+				userId,
+				organizationId,
+			);
 		return this.historyService.list(organization.id, query.limit, query.offset);
 	}
 
 	async upcomingInvoice(userId: string, organizationId: string | undefined) {
-		const { organization } = await this.organizations.memberOrganization(
-			userId,
-			organizationId,
-		);
+		const { organization } =
+			await this.billingOrganizationService.memberOrganization(
+				userId,
+				organizationId,
+			);
 		if (!organization.stripeSubscriptionId)
 			return {
 				scheduled: false as const,
@@ -169,7 +176,7 @@ export class SubscriptionService {
 				ends_at: null,
 			};
 		const sub = await this.loadSubscription(organization);
-		const change = await this.schedules.read(sub);
+		const change = await this.subscriptionScheduleService.read(sub);
 		const none = notScheduledReason(organization, sub, change);
 		if (none) return { scheduled: false as const, ...none };
 
@@ -196,7 +203,9 @@ export class SubscriptionService {
 		let scheduledChange: { plan_name: string; effective_at: string } | null =
 			null;
 		if (change && change.kind !== "downgrade_to_free") {
-			const target = await this.organizations.findPlanVariant(change.planId);
+			const target = await this.billingOrganizationService.findPlanVariant(
+				change.planId,
+			);
 			if (target)
 				scheduledChange = {
 					plan_name: target.plan.name,
@@ -215,7 +224,7 @@ export class SubscriptionService {
 		organizationId: string | undefined,
 		dto: PlanTargetDto,
 	) {
-		const organization = await this.organizations.ownerOrganization(
+		const organization = await this.billingOrganizationService.ownerOrganization(
 			userId,
 			organizationId,
 		);
@@ -236,7 +245,7 @@ export class SubscriptionService {
 		organizationId: string | undefined,
 		dto: ScheduleDowngradeDto,
 	) {
-		const organization = await this.organizations.ownerOrganization(
+		const organization = await this.billingOrganizationService.ownerOrganization(
 			userId,
 			organizationId,
 		);
@@ -270,7 +279,12 @@ export class SubscriptionService {
 				},
 			});
 
-		await this.schedules.release(sub, organization.id, userId, "replaced");
+		await this.subscriptionScheduleService.release(
+			sub,
+			organization.id,
+			userId,
+			"replaced",
+		);
 		let effectiveAt: string | null;
 		if (target.toFree) {
 			await this.stripeService.getClient().subscriptions.update(sub.id, {
@@ -279,7 +293,7 @@ export class SubscriptionService {
 			});
 			effectiveAt = this.freeDowngradeEffectiveAt(organization, sub);
 		} else {
-			const scheduled = await this.schedules.schedule(
+			const scheduled = await this.subscriptionScheduleService.schedule(
 				sub,
 				"downgrade",
 				{
@@ -317,12 +331,12 @@ export class SubscriptionService {
 		userId: string,
 		organizationId: string | undefined,
 	) {
-		const organization = await this.organizations.ownerOrganization(
+		const organization = await this.billingOrganizationService.ownerOrganization(
 			userId,
 			organizationId,
 		);
 		const sub = await this.loadSubscription(organization);
-		const change = await this.schedules.read(sub);
+		const change = await this.subscriptionScheduleService.read(sub);
 		if (
 			!change ||
 			(change.kind !== "downgrade" && change.kind !== "downgrade_to_free")
@@ -331,7 +345,7 @@ export class SubscriptionService {
 				message: "No downgrade is scheduled",
 				error_code: "no_scheduled_change",
 			});
-		await this.schedules.release(sub, organization.id, userId);
+		await this.subscriptionScheduleService.release(sub, organization.id, userId);
 		return { subscription_uuid: sub.id, scheduled_downgrade_plan_id: null };
 	}
 
@@ -349,7 +363,7 @@ export class SubscriptionService {
 				"Resume the subscription before scheduling a downgrade",
 			);
 		const { current, interval } = await this.currentPlan(organization, sub);
-		const target = await this.organizations.findPlanVariant(planId);
+		const target = await this.billingOrganizationService.findPlanVariant(planId);
 		if (!current || !target)
 			throw downgradeNotAllowed("This plan cannot be scheduled as a downgrade");
 		const sameCycleOnly = () =>
@@ -369,7 +383,10 @@ export class SubscriptionService {
 				currentInterval: interval,
 			};
 		} else {
-			const priceId = this.organizations.planPriceId(target.plan, target.interval);
+			const priceId = this.billingOrganizationService.planPriceId(
+				target.plan,
+				target.interval,
+			);
 			if (!priceId) throw downgradeNotAllowed("This plan cannot be bought online");
 			if (target.interval !== interval) throw sameCycleOnly();
 			result = {
@@ -393,7 +410,7 @@ export class SubscriptionService {
 		dto: PlanTargetDto,
 	) {
 		const target = await this.annualTarget(userId, organizationId, dto.plan_id);
-		return this.billing.previewPlanChange(
+		return this.billingService.previewPlanChange(
 			userId,
 			organizationId,
 			target,
@@ -408,7 +425,7 @@ export class SubscriptionService {
 		dto: PlanTargetDto,
 	) {
 		const target = await this.annualTarget(userId, organizationId, dto.plan_id);
-		return this.billing.applyPlanChange(
+		return this.billingService.applyPlanChange(
 			userId,
 			organizationId,
 			target,
@@ -421,7 +438,7 @@ export class SubscriptionService {
 		organizationId: string | undefined,
 		dto: PlanTargetDto,
 	) {
-		const organization = await this.organizations.ownerOrganization(
+		const organization = await this.billingOrganizationService.ownerOrganization(
 			userId,
 			organizationId,
 		);
@@ -435,15 +452,20 @@ export class SubscriptionService {
 		organizationId: string | undefined,
 		dto: PlanTargetDto,
 	) {
-		const organization = await this.organizations.ownerOrganization(
+		const organization = await this.billingOrganizationService.ownerOrganization(
 			userId,
 			organizationId,
 		);
 		const sub = await this.loadSubscription(organization);
 		const target = await this.monthlyTarget(organization, sub, dto.plan_id);
 
-		await this.schedules.release(sub, organization.id, userId, "replaced");
-		const { effectiveAt } = await this.schedules.schedule(
+		await this.subscriptionScheduleService.release(
+			sub,
+			organization.id,
+			userId,
+			"replaced",
+		);
+		const { effectiveAt } = await this.subscriptionScheduleService.schedule(
 			sub,
 			"switch_to_monthly",
 			target,
@@ -467,18 +489,18 @@ export class SubscriptionService {
 		userId: string,
 		organizationId: string | undefined,
 	) {
-		const organization = await this.organizations.ownerOrganization(
+		const organization = await this.billingOrganizationService.ownerOrganization(
 			userId,
 			organizationId,
 		);
 		const sub = await this.loadSubscription(organization);
-		const change = await this.schedules.read(sub);
+		const change = await this.subscriptionScheduleService.read(sub);
 		if (change?.kind !== "switch_to_monthly")
 			throw new BadRequestException({
 				message: "No switch to monthly billing is scheduled",
 				error_code: "no_scheduled_change",
 			});
-		await this.schedules.release(sub, organization.id, userId);
+		await this.subscriptionScheduleService.release(sub, organization.id, userId);
 		return { subscription_uuid: sub.id, scheduled_downgrade_plan_id: null };
 	}
 
@@ -488,13 +510,13 @@ export class SubscriptionService {
 		organizationId: string | undefined,
 		planId: string | number,
 	): Promise<PlanChangeTarget> {
-		const organization = await this.organizations.ownerOrganization(
+		const organization = await this.billingOrganizationService.ownerOrganization(
 			userId,
 			organizationId,
 		);
 		const sub = await this.loadSubscription(organization);
 		const { current, interval } = await this.currentPlan(organization, sub);
-		const target = await this.organizations.findPlanVariant(planId);
+		const target = await this.billingOrganizationService.findPlanVariant(planId);
 		if (
 			!current ||
 			!target ||
@@ -519,9 +541,9 @@ export class SubscriptionService {
 				"Resume the subscription before switching to monthly billing",
 			);
 		const { current, interval } = await this.currentPlan(organization, sub);
-		const target = await this.organizations.findPlanVariant(planId);
+		const target = await this.billingOrganizationService.findPlanVariant(planId);
 		const priceId = target
-			? this.organizations.planPriceId(target.plan, "monthly")
+			? this.billingOrganizationService.planPriceId(target.plan, "monthly")
 			: null;
 		if (
 			!current ||
@@ -545,7 +567,7 @@ export class SubscriptionService {
 		const currentPriceId = subscriptionPriceId(sub);
 		const current =
 			(currentPriceId
-				? await this.organizations.planForPrice(currentPriceId)
+				? await this.billingOrganizationService.planForPrice(currentPriceId)
 				: null) ?? organization.plan;
 		return { current, interval: intervalForPrice(subscriptionItem(sub)?.price) };
 	}
@@ -555,7 +577,8 @@ export class SubscriptionService {
 		plan: Plan,
 	): Promise<OverLimitFeature[]> {
 		if (plan.maxMembers === null) return [];
-		const members = await this.organizations.memberCount(organizationId);
+		const members =
+			await this.billingOrganizationService.memberCount(organizationId);
 		return members > plan.maxMembers
 			? [
 					{ feature_key: "agents", used_value: members, new_limit: plan.maxMembers },

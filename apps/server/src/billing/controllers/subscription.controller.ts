@@ -8,9 +8,9 @@ import {
 	UseGuards,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ActiveOrganizationId } from "../../common/decorator/active-organization.decorator";
 import { CurrentUser } from "../../common/decorator/current-user.decorator";
 import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
-import { ActiveOrganizationId } from "../active-organization.decorator";
 import { CancelSubscriptionDto } from "../dto/cancel-subscription.dto";
 import { ListHistoryQueryDto } from "../dto/list-history-query.dto";
 import { PlanTargetDto } from "../dto/plan-target.dto";

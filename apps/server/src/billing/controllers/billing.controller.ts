@@ -12,10 +12,10 @@ import {
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { Request } from "express";
+import { ActiveOrganizationId } from "../../common/decorator/active-organization.decorator";
 import { CurrentUser } from "../../common/decorator/current-user.decorator";
 import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
 import { CreateCheckoutSessionDto } from "../../organization/dto/create-checkout-session.dto";
-import { ActiveOrganizationId } from "../active-organization.decorator";
 import { ChangePlanDto } from "../dto/change-plan.dto";
 import { BillingService } from "../services/billing.service";
 import { BillingSyncService } from "../services/billing-sync.service";
