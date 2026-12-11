@@ -71,7 +71,7 @@ function cycleSwitchNotAllowed(message: string) {
 }
 
 @Injectable()
-export class SubscriptionLifecycleService {
+export class SubscriptionService {
 	constructor(
 		private organizations: BillingOrganizationService,
 		private stripeService: StripeService,
@@ -342,7 +342,7 @@ export class SubscriptionLifecycleService {
 	private async downgradeTarget(
 		organization: BillingOrganization,
 		sub: Stripe.Subscription,
-		planId: number,
+		planId: string | number,
 	): Promise<DowngradeTarget> {
 		if (sub.cancel_at_period_end && !sub.metadata?.downgradeToPlanId)
 			throw downgradeNotAllowed(
@@ -486,7 +486,7 @@ export class SubscriptionLifecycleService {
 	private async annualTarget(
 		userId: string,
 		organizationId: string | undefined,
-		planId: number,
+		planId: string | number,
 	): Promise<PlanChangeTarget> {
 		const organization = await this.organizations.ownerOrganization(
 			userId,
@@ -512,7 +512,7 @@ export class SubscriptionLifecycleService {
 	private async monthlyTarget(
 		organization: BillingOrganization,
 		sub: Stripe.Subscription,
-		planId: number,
+		planId: string | number,
 	) {
 		if (sub.cancel_at_period_end && !sub.metadata?.downgradeToPlanId)
 			throw cycleSwitchNotAllowed(

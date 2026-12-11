@@ -7,7 +7,7 @@ import { OrganizationRepository } from "./repositories/billing-organization.repo
 import { BillingService } from "./services/billing.service";
 import { BillingOrganizationService } from "./services/billing-organization.service";
 import { BillingSyncService } from "./services/billing-sync.service";
-import { SubscriptionLifecycleService } from "./services/subscription-lifecycle.service";
+import { SubscriptionService } from "./services/subscription.service";
 import { SubscriptionScheduleService } from "./services/subscription-schedule.service";
 import { SubscriptionHistoryService } from "./subscription-history.service";
 
@@ -23,7 +23,7 @@ import { SubscriptionHistoryService } from "./subscription-history.service";
 		BillingSyncService,
 		BillingService,
 		SubscriptionHistoryService,
-		SubscriptionLifecycleService,
+		SubscriptionService,
 		SubscriptionScheduleService,
 		OrganizationRepository,
 	],

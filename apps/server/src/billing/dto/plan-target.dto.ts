@@ -1,13 +1,12 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsInt, Min } from "class-validator";
+import { IsDefined } from "class-validator";
 
 export class PlanTargetDto {
 	@ApiProperty({
 		description:
-			"Numeric plan variant id (serialId * 2 - 1 monthly, serialId * 2 yearly)",
-		minimum: 1,
+			"Plan to switch to: numeric billing id, uuid, or slug (slug may carry the -annually / -monthly interval suffix)",
+		oneOf: [{ type: "number" }, { type: "string" }],
 	})
-	@IsInt()
-	@Min(1)
-	plan_id!: number;
+	@IsDefined()
+	plan_id!: string | number;
 }

@@ -15,14 +15,14 @@ import { CancelSubscriptionDto } from "../dto/cancel-subscription.dto";
 import { ListHistoryQueryDto } from "../dto/list-history-query.dto";
 import { PlanTargetDto } from "../dto/plan-target.dto";
 import { ScheduleDowngradeDto } from "../dto/schedule-downgrade.dto";
-import { SubscriptionLifecycleService } from "../services/subscription-lifecycle.service";
+import { SubscriptionService } from "../services/subscription.service";
 
 @ApiTags("Billing")
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller("billing/subscriptions")
 export class SubscriptionController {
-	constructor(private readonly lifecycle: SubscriptionLifecycleService) {}
+	constructor(private readonly lifecycle: SubscriptionService) {}
 
 	@Post("cancel")
 	@HttpCode(200)

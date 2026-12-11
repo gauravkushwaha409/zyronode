@@ -101,7 +101,7 @@ export function OverviewDetailsCard({
 	if (!plan) return null;
 
 	return (
-		<section className="rounded-[12px] border border-gray-200 bg-white-base p-6 border border-red-500">
+		<section className="rounded-[12px] border border-gray-200 bg-white-base p-6">
 			<div className="flex flex-col gap-5 pb-5 border-b border-b-gray-300">
 				<CardHead plan={plan} subscription={subscription} isFree={isFree} />
 				<PlanInfo isFree={isFree} plan={plan} subscription={subscription} />

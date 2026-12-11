@@ -1,5 +1,4 @@
-import { Badge, Button, Typography } from "@package/ui";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import {
 	useManagePaymentDialog,
 	useReactivateSubscriptionDialog,
@@ -85,7 +84,7 @@ export function Overview() {
 			/>
 			<div className="w-full">
 				<div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-					<div className="flex flex-col gap-6 border border-red-500">
+					<div className="flex flex-col gap-6">
 						<TrialEndedBanner />
 						<PaymentPendingCard />
 						{subscriptionFailed || planFailed ? (

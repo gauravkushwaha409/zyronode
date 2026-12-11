@@ -32,7 +32,7 @@ function PlanBadge({ name }: { name: string }) {
 export function SwitchToAnnualDialog() {
 	const { isOpen, close, dialogData } = useSwitchToAnnualDialog();
 	const preview = useSwitchToAnnualPreview(
-		isOpen && dialogData ? dialogData.targetPlan.id : null,
+		isOpen && dialogData ? dialogData.targetPlan.slug : null,
 	);
 	const switchToAnnual = useSwitchCycleToAnnualMutation();
 	const flow = usePlanChangeFlow({
@@ -86,7 +86,7 @@ export function SwitchToAnnualDialog() {
 						onClick={() => {
 							flow.setError(null);
 							switchToAnnual.mutate(
-								{ plan_id: targetPlan.id },
+								{ plan_id: targetPlan.slug },
 								{
 									onSuccess: (response) => flow.handleResult(response.data.data),
 								},

@@ -80,7 +80,7 @@ export function OverviewStatusCard({
 	const progress = buildProgress(subscription, plan);
 
 	return (
-		<section className="rounded-[12px] border border-gray-300 bg-white-base py-5 px-6 border border-red-500">
+		<section className="rounded-[12px] border border-gray-300 bg-white-base py-5 px-6">
 			<OverviewStatusHeader
 				subscription={subscription}
 				plan={plan}

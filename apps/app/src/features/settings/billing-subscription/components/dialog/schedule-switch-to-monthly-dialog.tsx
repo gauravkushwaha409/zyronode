@@ -18,7 +18,7 @@ export function ScheduleSwitchToMonthlyDialog() {
 	const { isOpen, close, dialogData } = useScheduleSwitchToMonthlyDialog();
 	const scheduleSwitch = useScheduleCycleSwitchToMonthlyMutation();
 	const preview = useSwitchToMonthlyPreview(
-		isOpen && dialogData ? dialogData.targetPlan.id : null,
+		isOpen && dialogData ? dialogData.targetPlan.slug : null,
 	);
 	const { data: subscriptionResponse } = useCurrentSubscription();
 
@@ -57,7 +57,7 @@ export function ScheduleSwitchToMonthlyDialog() {
 						isPending={scheduleSwitch.isPending}
 						onClick={() => {
 							scheduleSwitch.mutate(
-								{ plan_id: targetPlan.id },
+								{ plan_id: targetPlan.slug },
 								{ onSuccess: () => closeDialog() },
 							);
 						}}
