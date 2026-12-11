@@ -30,7 +30,9 @@ export class PlatformAdminGuard implements CanActivate {
 		const dbUser = await this.prisma.user.findUnique({
 			where: { id: user.id },
 			select: {
-				platformRole: { select: { id: true, name: true, isSystem: true, scope: true } },
+				platformRole: {
+					select: { id: true, name: true, isSystem: true, scope: true },
+				},
 			},
 		});
 

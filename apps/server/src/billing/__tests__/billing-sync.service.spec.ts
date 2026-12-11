@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { BillingOrganizationService } from "../services/billing-organization.service";
 import { BillingSyncService } from "../billing-sync.service";
-import { SubscriptionHistoryService } from "../subscription-history.service";
+import { BillingOrganizationService } from "../services/billing-organization.service";
 import { SubscriptionScheduleService } from "../services/subscription-schedule.service";
+import { SubscriptionHistoryService } from "../subscription-history.service";
 import { fakePrisma, fakeRedis, fakeStripe, plan, subscription } from "./fakes";
 
 function build() {

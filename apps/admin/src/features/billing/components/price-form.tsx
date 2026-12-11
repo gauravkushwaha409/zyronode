@@ -11,10 +11,7 @@ interface PriceFormProps {
 	isDisabled?: boolean;
 }
 
-export function PriceForm({
-	products,
-	isDisabled = false,
-}: PriceFormProps) {
+export function PriceForm({ products, isDisabled = false }: PriceFormProps) {
 	useFormContext<{
 		product: string;
 		amount: string;

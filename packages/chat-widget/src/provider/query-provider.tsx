@@ -5,8 +5,6 @@ const queryClient = createQueryClient();
 
 export function WidgetQueryProvider({ children }: { children: ReactNode }) {
 	return (
-		<TanstackQueryProvider client={queryClient}>
-			{children}
-		</TanstackQueryProvider>
+		<TanstackQueryProvider client={queryClient}>{children}</TanstackQueryProvider>
 	);
 }

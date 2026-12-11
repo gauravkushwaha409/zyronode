@@ -1,11 +1,10 @@
 import { FormWrapper, useForm } from "@package/form";
 import { toast } from "@package/ui";
+import { useCreateProductMutation, useUpdateProductMutation } from "../hooks";
 import {
-	useCreateProductMutation,
-	useUpdateProductMutation,
-} from "../hooks";
-import { useProductCreateDialog } from "../hooks/use-product-dialog";
-import { useProductEditDialog } from "../hooks/use-product-dialog";
+	useProductCreateDialog,
+	useProductEditDialog,
+} from "../hooks/use-product-dialog";
 import type { Product } from "../types/product";
 import { ProductForm } from "./product-form";
 
@@ -28,25 +27,18 @@ export function CreateProductMutation() {
 					close();
 				},
 				onError: () => toast.error("Unable to create product"),
-			}
+			},
 		);
 	});
 
 	return (
-		<FormWrapper
-			useFormMethods={form}
-			formProps={{ onSubmit: handleSubmit }}
-		>
+		<FormWrapper useFormMethods={form} formProps={{ onSubmit: handleSubmit }}>
 			<ProductForm isPending={mutation.isPending} />
 		</FormWrapper>
 	);
 }
 
-export function EditProductMutation({
-	product,
-}: {
-	product: Product;
-}) {
+export function EditProductMutation({ product }: { product: Product }) {
 	const form = useForm({
 		defaultValues: {
 			name: product.name,
@@ -71,15 +63,12 @@ export function EditProductMutation({
 					close();
 				},
 				onError: () => toast.error("Unable to update product"),
-			}
+			},
 		);
 	});
 
 	return (
-		<FormWrapper
-			useFormMethods={form}
-			formProps={{ onSubmit: handleSubmit }}
-		>
+		<FormWrapper useFormMethods={form} formProps={{ onSubmit: handleSubmit }}>
 			<ProductForm isPending={mutation.isPending} />
 		</FormWrapper>
 	);

@@ -45,24 +45,23 @@ export function useSoftDeleteConversationMutation(organizationId: string) {
 				);
 
 				// Also handle non-infinite cache shape (setQueriesData with same key)
-				queryClient.setQueriesData<ApiResponse<ConversationTypes.InboxConversationsData>>(
-					{ queryKey: ["inbox", "conversations", organizationId] },
-					(old) => {
-						if (!old?.data?.data?.conversations) return old;
-						return {
-							...old,
+				queryClient.setQueriesData<
+					ApiResponse<ConversationTypes.InboxConversationsData>
+				>({ queryKey: ["inbox", "conversations", organizationId] }, (old) => {
+					if (!old?.data?.data?.conversations) return old;
+					return {
+						...old,
+						data: {
+							...old.data,
 							data: {
-								...old.data,
-								data: {
-									...old.data.data,
-									conversations: old.data.data.conversations.filter(
-										(c) => c.id !== conversationId,
-									),
-								},
+								...old.data.data,
+								conversations: old.data.data.conversations.filter(
+									(c) => c.id !== conversationId,
+								),
 							},
-						} as ApiResponse<ConversationTypes.InboxConversationsData>;
-					},
-				);
+						},
+					} as ApiResponse<ConversationTypes.InboxConversationsData>;
+				});
 
 				// Remove detail cache
 				queryClient.removeQueries({

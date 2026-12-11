@@ -4,7 +4,9 @@ export function useVoiceRecorder() {
 	const [isRecording, setIsRecording] = useState(false);
 	const [isPaused, setIsPaused] = useState(false);
 	const [elapsedSeconds, setElapsedSeconds] = useState(0);
-	const [amplitudeHistory, setAmplitudeHistory] = useState<number[]>(() => new Array(50).fill(0.08));
+	const [amplitudeHistory, setAmplitudeHistory] = useState<number[]>(() =>
+		new Array(50).fill(0.08),
+	);
 	const [filledBars, setFilledBars] = useState(0);
 	const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
 	const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -77,7 +79,11 @@ export function useVoiceRecorder() {
 			startTimeRef.current = Date.now();
 			pausedTimeRef.current = 0;
 			timerRef.current = window.setInterval(() => {
-				setElapsedSeconds(Math.floor((Date.now() - startTimeRef.current - pausedTimeRef.current) / 1000));
+				setElapsedSeconds(
+					Math.floor(
+						(Date.now() - startTimeRef.current - pausedTimeRef.current) / 1000,
+					),
+				);
 			}, 1000);
 		} catch (e) {
 			console.error("Microphone access denied", e);
@@ -110,7 +116,11 @@ export function useVoiceRecorder() {
 				upd();
 			}
 			timerRef.current = window.setInterval(() => {
-				setElapsedSeconds(Math.floor((Date.now() - startTimeRef.current - pausedTimeRef.current) / 1000));
+				setElapsedSeconds(
+					Math.floor(
+						(Date.now() - startTimeRef.current - pausedTimeRef.current) / 1000,
+					),
+				);
 			}, 1000);
 		}
 	}, []);
@@ -133,7 +143,10 @@ export function useVoiceRecorder() {
 	}, [audioUrl, stopTracks]);
 
 	const stop = useCallback(() => {
-		if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+		if (
+			mediaRecorderRef.current &&
+			mediaRecorderRef.current.state !== "inactive"
+		) {
 			mediaRecorderRef.current.stop();
 		}
 		if (timerRef.current) window.clearInterval(timerRef.current);
@@ -142,7 +155,10 @@ export function useVoiceRecorder() {
 		setIsPaused(false);
 	}, []);
 
-	const stopAndGetBlob = useCallback((): Promise<{ blob: Blob; url: string } | null> => {
+	const stopAndGetBlob = useCallback((): Promise<{
+		blob: Blob;
+		url: string;
+	} | null> => {
 		return new Promise((resolve) => {
 			const recorder = mediaRecorderRef.current;
 			if (!recorder || recorder.state === "inactive") {
@@ -185,7 +201,20 @@ export function useVoiceRecorder() {
 	}, [audioUrl, stopTracks]);
 
 	return {
-		isRecording, isPaused, elapsedSeconds, amplitudeHistory, filledBars, audioBlob, audioUrl,
-		start, pause, resume, cancel, stop, stopAndGetBlob, reset, setIsRecording,
+		isRecording,
+		isPaused,
+		elapsedSeconds,
+		amplitudeHistory,
+		filledBars,
+		audioBlob,
+		audioUrl,
+		start,
+		pause,
+		resume,
+		cancel,
+		stop,
+		stopAndGetBlob,
+		reset,
+		setIsRecording,
 	};
 }

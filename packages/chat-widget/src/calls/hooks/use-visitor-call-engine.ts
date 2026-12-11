@@ -85,9 +85,11 @@ export function useVisitorCallEngine(
 
 	const fullCleanup = useCallback(() => {
 		for (const peerId of [...pcs.current.keys()]) cleanupPeer(peerId);
-		(localStreamRef.current ?? getStore().localStream)?.getTracks().forEach((t) => {
-			t.stop();
-		});
+		(localStreamRef.current ?? getStore().localStream)
+			?.getTracks()
+			.forEach((t) => {
+				t.stop();
+			});
 		localStreamRef.current = null;
 		ringtone.current.stop();
 	}, [cleanupPeer]);
@@ -147,14 +149,31 @@ export function useVisitorCallEngine(
 				await entry.pc.setLocalDescription(offer);
 			} else {
 				const offer = await entry.pc.createOffer();
-				console.log("[call] visitor offer has ufrag:", /a=ice-ufrag/.test(offer.sdp ?? ""), "candidates:", ((offer.sdp ?? "").match(/a=candidate/g)||[]).length);
+				console.log(
+					"[call] visitor offer has ufrag:",
+					/a=ice-ufrag/.test(offer.sdp ?? ""),
+					"candidates:",
+					((offer.sdp ?? "").match(/a=candidate/g) || []).length,
+				);
 				await entry.pc.setLocalDescription(offer);
-				console.log("[call] visitor setLocalDescription offer done, gathering=", entry.pc.iceGatheringState, "signaling=", entry.pc.signalingState);
+				console.log(
+					"[call] visitor setLocalDescription offer done, gathering=",
+					entry.pc.iceGatheringState,
+					"signaling=",
+					entry.pc.signalingState,
+				);
 				window.setTimeout(() => {
-					console.log("[call] visitor iceGatheringState later=", entry.pc.iceGatheringState);
+					console.log(
+						"[call] visitor iceGatheringState later=",
+						entry.pc.iceGatheringState,
+					);
 					if (entry.pc.iceGatheringState === "new") {
 						console.log("[call] visitor restarting ICE");
-						try { entry.pc.restartIce(); } catch (e) { console.log(e); }
+						try {
+							entry.pc.restartIce();
+						} catch (e) {
+							console.log(e);
+						}
 					}
 				}, 1000);
 			}
@@ -188,12 +207,18 @@ export function useVisitorCallEngine(
 
 	const createPeerConnection = useCallback(
 		(peerId: string): RTCPeerConnection => {
-			console.log("[call] visitor createPeerConnection", peerId, "iceServers=", JSON.stringify(iceServers.current));
+			console.log(
+				"[call] visitor createPeerConnection",
+				peerId,
+				"iceServers=",
+				JSON.stringify(iceServers.current),
+			);
 			cleanupPeer(peerId);
 			const pc = new RTCPeerConnection({
 				iceServers: iceServers.current ?? undefined,
 			});
-			pc.onicegatheringstatechange = () => console.log("[icegatheringstatechange]", pc.iceGatheringState);
+			pc.onicegatheringstatechange = () =>
+				console.log("[icegatheringstatechange]", pc.iceGatheringState);
 			const entry: PeerConnectionState = {
 				pc,
 				makingOffer: false,
@@ -204,7 +229,10 @@ export function useVisitorCallEngine(
 			};
 			pcs.current.set(peerId, entry);
 			attachLocalTracks(pc);
-			console.log("[call] visitor tracks attached:", pc.getSenders().map(s => s.track?.kind));
+			console.log(
+				"[call] visitor tracks attached:",
+				pc.getSenders().map((s) => s.track?.kind),
+			);
 
 			pc.ontrack = (event) => {
 				const [stream] = event.streams;
@@ -225,7 +253,10 @@ export function useVisitorCallEngine(
 			};
 
 			pc.onicecandidate = (event) => {
-				console.log("[call] visitor ice candidate", event.candidate?.candidate?.slice(0, 40));
+				console.log(
+					"[call] visitor ice candidate",
+					event.candidate?.candidate?.slice(0, 40),
+				);
 				if (!event.candidate) return;
 				const { callId } = getStore();
 				if (!callId) return;
@@ -421,7 +452,14 @@ export function useVisitorCallEngine(
 		let stream: MediaStream;
 		try {
 			stream = await acquireLocalMedia(incoming.type);
-			console.log("[call] visitor acceptCall acquired", stream.getTracks().map(t=>t.kind), "store localStream=", getStore().localStream?.getTracks().map(t=>t.kind));
+			console.log(
+				"[call] visitor acceptCall acquired",
+				stream.getTracks().map((t) => t.kind),
+				"store localStream=",
+				getStore()
+					.localStream?.getTracks()
+					.map((t) => t.kind),
+			);
 		} catch (err) {
 			store.set({ error: toMediaErrorMessage(err) });
 			return;
@@ -449,7 +487,12 @@ export function useVisitorCallEngine(
 				},
 			);
 			joiningRef.current = false;
-			console.log("[call] before setActive localStream=", getStore().localStream?.getTracks().map(t=>t.kind));
+			console.log(
+				"[call] before setActive localStream=",
+				getStore()
+					.localStream?.getTracks()
+					.map((t) => t.kind),
+			);
 			getStore().set({
 				phase: "active",
 				callId: incoming.callId,
@@ -460,7 +503,12 @@ export function useVisitorCallEngine(
 				localAudio: true,
 				localVideo: incoming.type === "VIDEO",
 			});
-			console.log("[call] after setActive localStream=", getStore().localStream?.getTracks().map(t=>t.kind));
+			console.log(
+				"[call] after setActive localStream=",
+				getStore()
+					.localStream?.getTracks()
+					.map((t) => t.kind),
+			);
 			for (const peer of ack.peers) {
 				createPeerConnection(peer.peerId);
 				getStore().upsertPeer({
@@ -719,7 +767,12 @@ export function useVisitorCallEngine(
 				},
 			);
 			for (const id of [...pcs.current.keys()]) cleanupPeer(id);
-			console.log("[call] visitor before createPC localStream=", getStore().localStream?.getTracks().map(t=>t.kind));
+			console.log(
+				"[call] visitor before createPC localStream=",
+				getStore()
+					.localStream?.getTracks()
+					.map((t) => t.kind),
+			);
 			for (const peer of ack.peers) {
 				createPeerConnection(peer.peerId);
 				getStore().upsertPeer({

@@ -155,7 +155,7 @@ function ConversationThread({
 								? undefined
 								: `Type a message to start a conversation with ${
 										visitor ? visitorDisplayName(visitor) : "this visitor"
-								  }.`
+									}.`
 						}
 					/>
 				)}
@@ -208,9 +208,7 @@ function ConversationThread({
 						}
 					}}
 					rows={1}
-					placeholder={
-						conversationId ? "Write a reply…" : "Start a conversation…"
-					}
+					placeholder={conversationId ? "Write a reply…" : "Start a conversation…"}
 					className="max-h-28 min-h-9 flex-1 resize-none rounded-[6px] border border-gray-border-200 px-3 py-2 typo-t4 text-gray-950 outline-none placeholder:text-gray-500 focus:border-primary-500"
 				/>
 				<Button

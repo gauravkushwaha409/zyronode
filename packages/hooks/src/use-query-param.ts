@@ -3,7 +3,10 @@ import { useCallback } from "react";
 
 export function useQueryParam(key: string) {
 	const navigate = useNavigate();
-	const search = useSearch({ strict: false }) as Record<string, string | undefined>;
+	const search = useSearch({ strict: false }) as Record<
+		string,
+		string | undefined
+	>;
 
 	const value = search[key];
 	const isSet = value !== undefined && value !== "";

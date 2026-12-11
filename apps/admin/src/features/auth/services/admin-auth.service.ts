@@ -18,16 +18,13 @@ class AdminAuthService extends BaseAPIService {
 	}
 
 	me() {
-		return super.get<
-			AdminMeResponse["data"]["data"],
-			AdminMeResponse
-		>(ADMIN_ENDPOINTS.AUTH.ME);
+		return super.get<AdminMeResponse["data"]["data"], AdminMeResponse>(
+			ADMIN_ENDPOINTS.AUTH.ME,
+		);
 	}
 
 	logout() {
-		return super.post<null, AdminLogoutResponse>(
-			ADMIN_ENDPOINTS.AUTH.LOGOUT,
-		);
+		return super.post<null, AdminLogoutResponse>(ADMIN_ENDPOINTS.AUTH.LOGOUT);
 	}
 }
 

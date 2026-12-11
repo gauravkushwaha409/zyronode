@@ -5,7 +5,6 @@ import type {
 	OrganizationList,
 	OrganizationMembers,
 	OrganizationMutation,
-	OrganizationSubscriptionQuery,
 	SwitchOrganizationMutation,
 } from "../types";
 

@@ -27,9 +27,7 @@ export function updateConversationDetailOnMessageUpdated(
 					...previous.data,
 					data: {
 						...detail,
-						messages: detail.messages.map((m) =>
-							m.id === message.id ? message : m,
-						),
+						messages: detail.messages.map((m) => (m.id === message.id ? message : m)),
 					},
 				},
 			};

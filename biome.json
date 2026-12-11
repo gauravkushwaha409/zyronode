@@ -18,12 +18,12 @@
 			"recommended": true,
 			"style": {
 				"useImportType": {
-					"level" :"off"
+					"level": "off"
 				}
 			},
 			"a11y": {
 				"noStaticElementInteractions": "off",
-				"noSvgWithoutTitle":"off",
+				"noSvgWithoutTitle": "off",
 				"useKeyWithClickEvents": "off"
 			}
 		}

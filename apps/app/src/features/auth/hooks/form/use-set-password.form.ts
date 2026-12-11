@@ -1,10 +1,10 @@
-import { useForm } from '@package/form';
-import { setPasswordSchema, type SetPasswordSchema } from '../../schema';
+import { useForm } from "@package/form";
+import { type SetPasswordSchema, setPasswordSchema } from "../../schema";
 
 export function useSetPasswordForm() {
-  const form = useForm<SetPasswordSchema>({
-    schema: setPasswordSchema,
-    defaultValues: { password: '', confirmPassword: '' },
-  });
-  return { form };
+	const form = useForm<SetPasswordSchema>({
+		schema: setPasswordSchema,
+		defaultValues: { password: "", confirmPassword: "" },
+	});
+	return { form };
 }

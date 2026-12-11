@@ -8,13 +8,13 @@ const router = createRouter({
 	routeTree,
 	context: {
 		queryClient,
-		auth:{
+		auth: {
 			user: null,
 			isPending: true,
 			isError: false,
 			error_code: null,
 			error: null,
-		}
+		},
 	},
 });
 

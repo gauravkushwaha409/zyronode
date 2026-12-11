@@ -1,1 +1,1 @@
-export { useMeQuery } from './use-me.query'
+export { useMeQuery } from "./use-me.query";

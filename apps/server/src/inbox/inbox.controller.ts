@@ -64,7 +64,9 @@ export class InboxController {
 	// ── Inbox (agent dashboard) ──────────────────────────────────────
 
 	@Get("inbox/conversations")
-	@ApiOperation({ summary: "List inbox conversations (cursor pagination, bidirectional)" })
+	@ApiOperation({
+		summary: "List inbox conversations (cursor pagination, bidirectional)",
+	})
 	@ApiResponse({ status: 200, description: "Conversations returned" })
 	async getConversations(
 		@Query() query: ListInboxConversationsDto,
@@ -81,7 +83,9 @@ export class InboxController {
 	}
 
 	@Get("inbox/conversations/unread-stats/analytics")
-	@ApiOperation({ summary: "Get unread conversation stats (dummy, not org-scoped yet)" })
+	@ApiOperation({
+		summary: "Get unread conversation stats (dummy, not org-scoped yet)",
+	})
 	@ApiResponse({ status: 200, description: "Unread stats returned" })
 	unreadStats() {
 		return this.inboxService.unreadStats();
@@ -150,7 +154,10 @@ export class InboxController {
 	// ── Conversations (merged from ConversationController) ───────────
 
 	@Post("conversations")
-	@ApiOperation({ summary: "Create a new conversation (org-member only; widget uses POST /widget/conversations)" })
+	@ApiOperation({
+		summary:
+			"Create a new conversation (org-member only; widget uses POST /widget/conversations)",
+	})
 	@ApiResponse({ status: 201, description: "Conversation created" })
 	async create(
 		@Body() dto: CreateConversationDto,
@@ -161,7 +168,9 @@ export class InboxController {
 	}
 
 	@Get("conversations/:id")
-	@ApiOperation({ summary: "Get conversation by ID (org-scoped, replaces unscoped read)" })
+	@ApiOperation({
+		summary: "Get conversation by ID (org-scoped, replaces unscoped read)",
+	})
 	@ApiParam({ name: "id", description: "Conversation ID" })
 	@ApiResponse({ status: 200, description: "Conversation returned" })
 	@ApiResponse({ status: 404, description: "Conversation not found" })
@@ -179,7 +188,10 @@ export class InboxController {
 	}
 
 	@Get("conversations/org/:organizationId")
-	@ApiOperation({ summary: "Get conversations for an organization (deprecated — use GET /inbox/conversations)" })
+	@ApiOperation({
+		summary:
+			"Get conversations for an organization (deprecated — use GET /inbox/conversations)",
+	})
 	@ApiParam({ name: "organizationId", description: "Organization ID" })
 	@ApiResponse({ status: 200, description: "Conversations returned" })
 	async findByOrganization(
@@ -206,7 +218,10 @@ export class InboxController {
 		@Param("id") id: string,
 		@Query("organizationId") organizationId: string,
 		@CurrentUser("id") userId: string,
-		@Body() body: { status: "ACTIVE" | "IDLE" | "CLOSED" | "PENDING"; organizationId?: string },
+		@Body() body: {
+			status: "ACTIVE" | "IDLE" | "CLOSED" | "PENDING";
+			organizationId?: string;
+		},
 	) {
 		const orgId = organizationId ?? body.organizationId;
 		if (!orgId) {

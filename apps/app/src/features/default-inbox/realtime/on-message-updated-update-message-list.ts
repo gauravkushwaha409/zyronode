@@ -30,9 +30,7 @@ export function updateMessageListOnMessageUpdated(
 							...page.data,
 							data: {
 								...page.data.data,
-								messages: messages.map((m) =>
-									m.id === message.id ? message : m,
-								),
+								messages: messages.map((m) => (m.id === message.id ? message : m)),
 							},
 						},
 					};

@@ -65,7 +65,7 @@ export function getPriceColumns({
 		{
 			id: "amount",
 			header: "Amount",
-			cell: ({ row }) => formatAmount(row.original.unit_amount),
+			cell: ({ row }) => formatAmount(row.original.unit_amount / 100),
 		},
 		{
 			id: "amountFormatted",

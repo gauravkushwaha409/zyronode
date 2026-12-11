@@ -1,5 +1,5 @@
-import { Button, Input, Typography } from "@package/ui";
 import { useQueryClient } from "@package/query";
+import { Button, Input, Typography } from "@package/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { ADMIN_ROUTES } from "@/config";
@@ -28,8 +28,7 @@ export function AdminLoginForm() {
 		} catch (cause) {
 			const apiError = cause as AdminAPIError;
 			setError(
-				apiError.response?.data?.error ??
-					"Unable to sign in. Please try again.",
+				apiError.response?.data?.error ?? "Unable to sign in. Please try again.",
 			);
 		}
 	}

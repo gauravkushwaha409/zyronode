@@ -1,10 +1,10 @@
 import type { APIError, ApiResponse } from "@package/api-client";
 import { useMutation, useQueryClient } from "@package/query";
-import { inboxApiService } from "../../services/inbox-api.service";
 import {
 	updateConversationDetailOnMessageDeleted,
 	updateMessageListOnMessageDeleted,
 } from "../../realtime";
+import { inboxApiService } from "../../services/inbox-api.service";
 
 export function useDeleteMessageMutation(organizationId: string) {
 	const queryClient = useQueryClient();

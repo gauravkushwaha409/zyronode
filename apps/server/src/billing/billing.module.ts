@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 import { StripeModule } from "../stripe/stripe.module";
 import { BillingController } from "./controllers/billing.controller";
 import { PaymentIntegrationController } from "./controllers/payment-integration.controller";
-import { SubscriptionLifecycleController } from "./controllers/subscription-lifecycle.controller";
+import { SubscriptionController } from "./controllers/subscription.controller";
 import { OrganizationRepository } from "./repositories/billing-organization.repository";
 import { BillingService } from "./services/billing.service";
 import { BillingOrganizationService } from "./services/billing-organization.service";
@@ -16,7 +16,7 @@ import { SubscriptionHistoryService } from "./subscription-history.service";
 	controllers: [
 		BillingController,
 		PaymentIntegrationController,
-		SubscriptionLifecycleController,
+		SubscriptionController,
 	],
 	providers: [
 		BillingOrganizationService,

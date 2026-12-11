@@ -1,3 +1,3 @@
 export function AudioMessage() {
-  return <div>Audio Message</div>;
+	return <div>Audio Message</div>;
 }

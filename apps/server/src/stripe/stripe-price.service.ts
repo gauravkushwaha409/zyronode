@@ -4,7 +4,7 @@ import { StripeService } from "./stripe.service";
 
 @Injectable()
 export class StripePriceService {
-	constructor(private readonly stripeService: StripeService) { }
+	constructor(private readonly stripeService: StripeService) {}
 
 	async list(params?: Stripe.PriceListParams) {
 		return this.stripeService.getClient().prices.list(params);

@@ -1,7 +1,7 @@
 import * as bcryptjs from "bcryptjs";
 import type { PrismaClient } from "../../src/generated/prisma/client";
-import { getSuperadminConfig } from "./config";
 import { SYSTEM_ROLE_IDS } from "../../src/role/role.constants";
+import { getSuperadminConfig } from "./config";
 
 export async function seedSuperadmin(prisma: PrismaClient) {
 	const config = getSuperadminConfig();
@@ -9,7 +9,12 @@ export async function seedSuperadmin(prisma: PrismaClient) {
 
 	await prisma.role.upsert({
 		where: { id: SYSTEM_ROLE_IDS.SUPERADMIN },
-		update: { name: "superadmin", isSystem: true, scope: "PLATFORM", organizationId: null },
+		update: {
+			name: "superadmin",
+			isSystem: true,
+			scope: "PLATFORM",
+			organizationId: null,
+		},
 		create: {
 			id: SYSTEM_ROLE_IDS.SUPERADMIN,
 			name: "superadmin",

@@ -1,7 +1,3 @@
-export function InboxPage(){
-    return(
-        <div>
-            Inbox Page
-        </div>
-    )
+export function InboxPage() {
+	return <div>Inbox Page</div>;
 }

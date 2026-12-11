@@ -17,11 +17,13 @@ export class JwtAuthGuard extends AuthGuard("jwt") {
 
 	handleRequest(err, user, info) {
 		if (err || !user)
-			throw new UnauthorizedException({
-				message: "Token is invalid or expired",
-				error_code: "UNAUTHENTICATED",
-			},{cause: "",description: ""});
+			throw new UnauthorizedException(
+				{
+					message: "Token is invalid or expired",
+					error_code: "UNAUTHENTICATED",
+				},
+				{ cause: "", description: "" },
+			);
 		return user;
 	}
-
 }

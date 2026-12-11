@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import {
 	ArrayNotEmpty,
 	IsArray,
@@ -7,7 +8,6 @@ import {
 	IsUUID,
 	MaxLength,
 } from "class-validator";
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 
 export class CreateRoleDto {
 	@ApiProperty({ description: "Role name", example: "Support Lead" })
@@ -16,7 +16,10 @@ export class CreateRoleDto {
 	@MaxLength(50)
 	name!: string;
 
-	@ApiPropertyOptional({ description: "Role description", example: "Leads the support team" })
+	@ApiPropertyOptional({
+		description: "Role description",
+		example: "Leads the support team",
+	})
 	@IsString()
 	@IsOptional()
 	@MaxLength(300)

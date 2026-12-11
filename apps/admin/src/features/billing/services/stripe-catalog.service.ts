@@ -1,15 +1,8 @@
 import { BaseAPIService } from "@package/api-client";
 import { ADMIN_ENDPOINTS } from "@/config/admin-api";
 import { apiClient } from "@/lib/api-client";
-import type {
-	Price,
-	PriceResponse,
-	PricesResponse,
-} from "../types/price";
-import type {
-	Product,
-	ProductsResponse,
-} from "../types/product";
+import type { Price, PriceResponse, PricesResponse } from "../types/price";
+import type { Product, ProductsResponse } from "../types/product";
 
 export namespace ProductService {
 	export interface CreatePayload {
@@ -50,15 +43,11 @@ class StripeCatalogService extends BaseAPIService {
 	}
 
 	listPrices() {
-		return super.get<Price[], PricesResponse>(
-			ADMIN_ENDPOINTS.STRIPE.PRICES,
-		);
+		return super.get<Price[], PricesResponse>(ADMIN_ENDPOINTS.STRIPE.PRICES);
 	}
 
 	getPrice(id: string) {
-		return super.get<Price, PriceResponse>(
-			ADMIN_ENDPOINTS.STRIPE.PRICE(id),
-		);
+		return super.get<Price, PriceResponse>(ADMIN_ENDPOINTS.STRIPE.PRICE(id));
 	}
 
 	createProduct(payload: ProductService.CreatePayload) {

@@ -20,9 +20,8 @@ export function OnboardingSuccess() {
 						Welcome to zyronode!
 					</Typography.D1>
 					<Typography.H6 className="text-gray-500 font-normal text-center">
-						Zyronode helps businesses engage visitors, automate
-						conversations, and manage customer messages in one
-						inbox.
+						Zyronode helps businesses engage visitors, automate conversations, and
+						manage customer messages in one inbox.
 					</Typography.H6>
 					<Button className="mt-9" onClick={handleStart}>
 						Start

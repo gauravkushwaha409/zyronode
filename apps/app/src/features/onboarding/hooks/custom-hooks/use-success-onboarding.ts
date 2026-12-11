@@ -11,9 +11,8 @@ export function useSuccessOnboarding() {
 	// const organizationId = data?.data?.lastOrgId;
 	const organizationId = data?.data?.data?.lastOrgId;
 
-
 	if (!organizationId) {
-		throw new Error("Organization not found");// Replace with actual logic to get the organization ID
+		throw new Error("Organization not found"); // Replace with actual logic to get the organization ID
 	}
 
 	const handleStart = () => {

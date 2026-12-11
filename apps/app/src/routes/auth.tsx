@@ -1,6 +1,9 @@
 import { AuthLayout } from "@package/ui";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { emailVerifyGuard, redirectAuthenticatedUserToApp } from "@/features/auth/gaurds";
+import {
+	emailVerifyGuard,
+	redirectAuthenticatedUserToApp,
+} from "@/features/auth/gaurds";
 
 export const Route = createFileRoute("/auth")({
 	component: RouteComponent,

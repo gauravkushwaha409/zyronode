@@ -12,7 +12,7 @@ export interface UpdateProductPayload {
 	active?: boolean;
 }
 
-export interface ArchiveProductPayload {}
+export type ArchiveProductPayload = {};
 
 export interface CreatePricePayload {
 	product: string;
@@ -26,7 +26,6 @@ export interface UpdatePricePayload {
 	active?: boolean;
 }
 
-export interface ArchivePricePayload {}
+export type ArchivePricePayload = {};
 
 export type StripeError = APIError;
-

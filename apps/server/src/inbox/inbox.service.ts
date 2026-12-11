@@ -1,16 +1,16 @@
 import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
+	BadRequestException,
+	ForbiddenException,
+	Injectable,
+	NotFoundException,
 } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { RedisKey } from "../redis/redis.keys";
 import { RedisService } from "../redis/redis.service";
 import { ConversationCacheService } from "./conversation-cache.service";
 import {
-  conversationListInclude,
-  toConversationListItem,
+	conversationListInclude,
+	toConversationListItem,
 } from "./conversation-list-item.mapper";
 import { ConversationReadService } from "./conversation-read.service";
 import { InboxSsePublisher } from "./inbox-sse.publisher";
@@ -20,280 +20,271 @@ const ONLINE_WINDOW_MS = 60_000;
 const onlinePresenceKey = RedisKey.visitorPresence;
 
 function encodeCursor(conversation: { updatedAt: Date; id: string }): string {
-  return Buffer.from(
-    JSON.stringify({
-      updatedAt: conversation.updatedAt.toISOString(),
-      id: conversation.id,
-    }),
-  ).toString("base64url");
+	return Buffer.from(
+		JSON.stringify({
+			updatedAt: conversation.updatedAt.toISOString(),
+			id: conversation.id,
+		}),
+	).toString("base64url");
 }
 
 function decodeCursor(cursor: string): { updatedAt: Date; id: string } {
-  try {
-    const json = Buffer.from(cursor, "base64url").toString("utf-8");
-    const parsed = JSON.parse(json) as { updatedAt: string; id: string };
-    if (!parsed.updatedAt || !parsed.id)
-      throw new Error("Invalid cursor payload");
-    const updatedAt = new Date(parsed.updatedAt);
-    if (Number.isNaN(updatedAt.getTime())) throw new Error("Invalid cursor date");
-    return { updatedAt, id: parsed.id };
-  } catch {
-    throw new BadRequestException("Invalid cursor");
-  }
+	try {
+		const json = Buffer.from(cursor, "base64url").toString("utf-8");
+		const parsed = JSON.parse(json) as { updatedAt: string; id: string };
+		if (!parsed.updatedAt || !parsed.id)
+			throw new Error("Invalid cursor payload");
+		const updatedAt = new Date(parsed.updatedAt);
+		if (Number.isNaN(updatedAt.getTime())) throw new Error("Invalid cursor date");
+		return { updatedAt, id: parsed.id };
+	} catch {
+		throw new BadRequestException("Invalid cursor");
+	}
 }
 
 @Injectable()
 export class InboxService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly redis: RedisService,
-    private readonly inboxSse: InboxSsePublisher,
-    private readonly conversationRead: ConversationReadService,
-    private readonly conversationCache: ConversationCacheService,
-  ) {}
+	constructor(
+		private readonly prisma: PrismaService,
+		private readonly redis: RedisService,
+		private readonly inboxSse: InboxSsePublisher,
+		private readonly conversationRead: ConversationReadService,
+		private readonly conversationCache: ConversationCacheService,
+	) {}
 
-  private onlineCutoffMs(): number {
-    return Date.now() - ONLINE_WINDOW_MS;
-  }
+	private onlineCutoffMs(): number {
+		return Date.now() - ONLINE_WINDOW_MS;
+	}
 
-  private async getOnlineVisitorIds(
-    organizationId: string,
-  ): Promise<Set<string>> {
-    const ids = await this.redis.zRangeByScore(
-      onlinePresenceKey(organizationId),
-      this.onlineCutoffMs(),
-    );
-    return new Set(ids);
-  }
+	private async getOnlineVisitorIds(
+		organizationId: string,
+	): Promise<Set<string>> {
+		const ids = await this.redis.zRangeByScore(
+			onlinePresenceKey(organizationId),
+			this.onlineCutoffMs(),
+		);
+		return new Set(ids);
+	}
 
-  async getConversations(
-    organizationId: string,
-    filters?: {
-      status?: string;
-      search?: string;
-      limit?: number;
-      cursor?: string;
-      direction?: "next" | "prev";
-    },
-  ) {
-    const limit = Math.min(Math.max(filters?.limit ?? 20, 1), 100);
-    const direction = filters?.direction ?? "next";
-    const cursor = filters?.cursor;
+	async getConversations(
+		organizationId: string,
+		filters?: {
+			status?: string;
+			search?: string;
+			limit?: number;
+			cursor?: string;
+			direction?: "next" | "prev";
+		},
+	) {
+		const limit = Math.min(Math.max(filters?.limit ?? 20, 1), 100);
+		const direction = filters?.direction ?? "next";
+		const cursor = filters?.cursor;
 
-    const baseWhere: Record<string, unknown> = {
-      organizationId,
-      deletedAt: null,
-    };
-    if (filters?.status) baseWhere.status = filters.status;
-    if (filters?.search) {
-      baseWhere.OR = [
-        { visitorName: { contains: filters.search, mode: "insensitive" } },
-        { visitorEmail: { contains: filters.search, mode: "insensitive" } },
-      ];
-    }
+		const baseWhere: Record<string, unknown> = {
+			organizationId,
+			deletedAt: null,
+		};
+		if (filters?.status) baseWhere.status = filters.status;
+		if (filters?.search) {
+			baseWhere.OR = [
+				{ visitorName: { contains: filters.search, mode: "insensitive" } },
+				{ visitorEmail: { contains: filters.search, mode: "insensitive" } },
+			];
+		}
 
-    let where: Record<string, unknown> = baseWhere;
-    if (cursor) {
-      const { updatedAt: cursorDate, id: cursorId } = decodeCursor(cursor);
-      const cursorWhere =
-        direction === "prev"
-          ? {
-              OR: [
-                { updatedAt: { gt: cursorDate } },
-                { updatedAt: cursorDate, id: { gt: cursorId } },
-              ],
-            }
-          : {
-              OR: [
-                { updatedAt: { lt: cursorDate } },
-                { updatedAt: cursorDate, id: { lt: cursorId } },
-              ],
-            };
-      where = { AND: [baseWhere, cursorWhere] };
-    }
+		let where: Record<string, unknown> = baseWhere;
+		if (cursor) {
+			const { updatedAt: cursorDate, id: cursorId } = decodeCursor(cursor);
+			const cursorWhere =
+				direction === "prev"
+					? {
+							OR: [
+								{ updatedAt: { gt: cursorDate } },
+								{ updatedAt: cursorDate, id: { gt: cursorId } },
+							],
+						}
+					: {
+							OR: [
+								{ updatedAt: { lt: cursorDate } },
+								{ updatedAt: cursorDate, id: { lt: cursorId } },
+							],
+						};
+			where = { AND: [baseWhere, cursorWhere] };
+		}
 
-    const [conversationsPlusOne, onlineIds] = await Promise.all([
-      this.prisma.conversation.findMany({
-        where: where as never,
-        orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-        take: limit + 1,
-        include: conversationListInclude,
-      }),
-      this.getOnlineVisitorIds(organizationId),
-    ]);
+		const [conversationsPlusOne, onlineIds] = await Promise.all([
+			this.prisma.conversation.findMany({
+				where: where as never,
+				orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+				take: limit + 1,
+				include: conversationListInclude,
+			}),
+			this.getOnlineVisitorIds(organizationId),
+		]);
 
-    const hasExtra = conversationsPlusOne.length > limit;
-    const conversations = hasExtra
-      ? conversationsPlusOne.slice(0, limit)
-      : conversationsPlusOne;
+		const hasExtra = conversationsPlusOne.length > limit;
+		const conversations = hasExtra
+			? conversationsPlusOne.slice(0, limit)
+			: conversationsPlusOne;
 
-    const data = conversations.map((conversation) =>
-      toConversationListItem(conversation, onlineIds),
-    );
+		const data = conversations.map((conversation) =>
+			toConversationListItem(conversation, onlineIds),
+		);
 
-    return {
-      message: "Inbox conversations fetched successfully...",
-      data: {
-        conversations: data,
-        pagination: {
-          limit,
-          direction,
-          cursor: cursor ?? null,
-          nextCursor:
-            direction === "next"
-              ? hasExtra
-                ? encodeCursor(conversations[conversations.length - 1] as never)
-                : null
-              : conversations.length
-                ? encodeCursor(conversations[conversations.length - 1] as never)
-                : null,
-          prevCursor:
-            direction === "prev"
-              ? hasExtra
-                ? encodeCursor(conversations[0] as never)
-                : null
-              : cursor && conversations.length
-                ? encodeCursor(conversations[0] as never)
-                : null,
-          hasNext: direction === "next" ? hasExtra : conversations.length > 0,
-          hasPrev: direction === "prev" ? hasExtra : !!cursor,
-        },
-      },
-    };
-  }
+		return {
+			message: "Inbox conversations fetched successfully...",
+			data: {
+				conversations: data,
+				pagination: {
+					limit,
+					direction,
+					cursor: cursor ?? null,
+					nextCursor:
+						direction === "next"
+							? hasExtra
+								? encodeCursor(conversations[conversations.length - 1] as never)
+								: null
+							: conversations.length
+								? encodeCursor(conversations[conversations.length - 1] as never)
+								: null,
+					prevCursor:
+						direction === "prev"
+							? hasExtra
+								? encodeCursor(conversations[0] as never)
+								: null
+							: cursor && conversations.length
+								? encodeCursor(conversations[0] as never)
+								: null,
+					hasNext: direction === "next" ? hasExtra : conversations.length > 0,
+					hasPrev: direction === "prev" ? hasExtra : !!cursor,
+				},
+			},
+		};
+	}
 
-  /** Returns a conversation in the exact shape used by the conversation list endpoint. */
-  async getConversationListItem(organizationId: string, conversationId: string) {
-    const [conversation, onlineIds] = await Promise.all([
-      this.prisma.conversation.findFirst({
-        where: { id: conversationId, organizationId, deletedAt: null },
-        include: conversationListInclude,
-      }),
-      this.getOnlineVisitorIds(organizationId),
-    ]);
+	/** Returns a conversation in the exact shape used by the conversation list endpoint. */
+	async getConversationListItem(organizationId: string, conversationId: string) {
+		const [conversation, onlineIds] = await Promise.all([
+			this.prisma.conversation.findFirst({
+				where: { id: conversationId, organizationId, deletedAt: null },
+				include: conversationListInclude,
+			}),
+			this.getOnlineVisitorIds(organizationId),
+		]);
 
-    return conversation ? toConversationListItem(conversation, onlineIds) : null;
-  }
+		return conversation ? toConversationListItem(conversation, onlineIds) : null;
+	}
 
-  async getConversationDetails(organizationId: string, conversationId: string) {
-    return this.conversationRead.getConversationDetails(
-      organizationId,
-      conversationId,
-    );
-  }
+	async getConversationDetails(organizationId: string, conversationId: string) {
+		return this.conversationRead.getConversationDetails(
+			organizationId,
+			conversationId,
+		);
+	}
 
-  async closeConversation(organizationId: string, conversationId: string) {
-    const conversation = await this.prisma.conversation.findFirst({
-      where: { id: conversationId, organizationId, deletedAt: null },
-    });
+	async closeConversation(organizationId: string, conversationId: string) {
+		const conversation = await this.prisma.conversation.findFirst({
+			where: { id: conversationId, organizationId, deletedAt: null },
+		});
 
-    if (!conversation) {
-      throw new NotFoundException("Conversation not found");
-    }
+		if (!conversation) {
+			throw new NotFoundException("Conversation not found");
+		}
 
-    const updated = await this.prisma.conversation.update({
-      where: { id: conversationId },
-      data: { status: "CLOSED" },
-    });
+		const updated = await this.prisma.conversation.update({
+			where: { id: conversationId },
+			data: { status: "CLOSED" },
+		});
 
-    await this.conversationCache.deleteDetail(
-      organizationId,
-      conversationId,
-    );
-    const item = await this.getConversationListItem(
-      organizationId,
-      conversationId,
-    );
-    await this.inboxSse.conversationUpdated({
-      organizationId,
-      conversation: item ?? updated,
-    });
+		await this.conversationCache.deleteDetail(organizationId, conversationId);
+		const item = await this.getConversationListItem(
+			organizationId,
+			conversationId,
+		);
+		await this.inboxSse.conversationUpdated({
+			organizationId,
+			conversation: item ?? updated,
+		});
 
-    return {
-      message: "Conversation closed successfully",
-      data: updated,
-    };
-  }
+		return {
+			message: "Conversation closed successfully",
+			data: updated,
+		};
+	}
 
-  async reopenConversation(organizationId: string, conversationId: string) {
-    const conversation = await this.prisma.conversation.findFirst({
-      where: { id: conversationId, organizationId, deletedAt: null },
-    });
+	async reopenConversation(organizationId: string, conversationId: string) {
+		const conversation = await this.prisma.conversation.findFirst({
+			where: { id: conversationId, organizationId, deletedAt: null },
+		});
 
-    if (!conversation) {
-      throw new NotFoundException("Conversation not found");
-    }
+		if (!conversation) {
+			throw new NotFoundException("Conversation not found");
+		}
 
-    const updated = await this.prisma.conversation.update({
-      where: { id: conversationId },
-      data: { status: "ACTIVE" },
-    });
+		const updated = await this.prisma.conversation.update({
+			where: { id: conversationId },
+			data: { status: "ACTIVE" },
+		});
 
-    await this.conversationCache.deleteDetail(
-      organizationId,
-      conversationId,
-    );
-    const item = await this.getConversationListItem(
-      organizationId,
-      conversationId,
-    );
-    await this.inboxSse.conversationUpdated({
-      organizationId,
-      conversation: item ?? updated,
-    });
+		await this.conversationCache.deleteDetail(organizationId, conversationId);
+		const item = await this.getConversationListItem(
+			organizationId,
+			conversationId,
+		);
+		await this.inboxSse.conversationUpdated({
+			organizationId,
+			conversation: item ?? updated,
+		});
 
-    return {
-      message: "Conversation reopened successfully",
-      data: updated,
-    };
-  }
+		return {
+			message: "Conversation reopened successfully",
+			data: updated,
+		};
+	}
 
-  async softDeleteConversation(
-    organizationId: string,
-    conversationId: string,
-    deletedById?: string,
-  ) {
-    if (deletedById) {
-      const membership = await this.prisma.organizationMember.findUnique({
-        where: {
-          userId_organizationId: { userId: deletedById, organizationId },
-        },
-      });
-      if (!membership) {
-        throw new ForbiddenException("You are not a member of this organization");
-      }
-    }
+	async softDeleteConversation(
+		organizationId: string,
+		conversationId: string,
+		deletedById?: string,
+	) {
+		if (deletedById) {
+			const membership = await this.prisma.organizationMember.findUnique({
+				where: {
+					userId_organizationId: { userId: deletedById, organizationId },
+				},
+			});
+			if (!membership) {
+				throw new ForbiddenException("You are not a member of this organization");
+			}
+		}
 
-    const conversation = await this.prisma.conversation.findFirst({
-      where: { id: conversationId, organizationId, deletedAt: null },
-    });
+		const conversation = await this.prisma.conversation.findFirst({
+			where: { id: conversationId, organizationId, deletedAt: null },
+		});
 
-    if (!conversation) {
-      throw new NotFoundException("Conversation not found");
-    }
+		if (!conversation) {
+			throw new NotFoundException("Conversation not found");
+		}
 
-    const deleted = await this.prisma.conversation.update({
-      where: { id: conversationId },
-      data: { deletedAt: new Date(), deletedById: deletedById ?? null },
-    });
+		const deleted = await this.prisma.conversation.update({
+			where: { id: conversationId },
+			data: { deletedAt: new Date(), deletedById: deletedById ?? null },
+		});
 
-    await this.conversationCache.deleteDetail(
-      organizationId,
-      conversationId,
-    );
-    await this.inboxSse.conversationDeleted({
-      conversationId,
-      organizationId,
-    });
+		await this.conversationCache.deleteDetail(organizationId, conversationId);
+		await this.inboxSse.conversationDeleted({
+			conversationId,
+			organizationId,
+		});
 
-    return {
-      message: "Conversation deleted successfully",
-      data: deleted,
-    };
-  }
+		return {
+			message: "Conversation deleted successfully",
+			data: deleted,
+		};
+	}
 
-  /** Dummy - sidebar unread badge has nothing real to query yet. */
-  async unreadStats() {
-    return { conversations_with_unread: 0, total_unread: 0 };
-  }
+	/** Dummy - sidebar unread badge has nothing real to query yet. */
+	async unreadStats() {
+		return { conversations_with_unread: 0, total_unread: 0 };
+	}
 }

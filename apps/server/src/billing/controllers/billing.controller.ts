@@ -99,7 +99,7 @@ export class BillingController {
 		return this.billing.listWorkspaceBillingPlans();
 	}
 
-	@Get("subscriptions/current")
+	@Get("subscriptions/current-subscription")
 	@UseGuards(JwtAuthGuard)
 	@ApiBearerAuth()
 	@ApiOperation({ summary: "Get the active workspace's current subscription" })

@@ -119,7 +119,10 @@ class BillingSubscriptionApiService extends BaseAPIService {
 		return super.get<
 			CurrentSubscriptionQuery.ServerResponseType["data"],
 			CurrentSubscriptionQuery.AxiosResponseType
-		>(CONFIG.ENDPOINTS.BILLING.SUBSCRIPTION.CURRENT, axiosConfiguration);
+		>(
+			CONFIG.ENDPOINTS.BILLING.SUBSCRIPTION.CURRENT_SUBSCRIPTION,
+			axiosConfiguration,
+		);
 	}
 
 	async previewUpgrade(

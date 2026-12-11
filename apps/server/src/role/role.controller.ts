@@ -54,7 +54,9 @@ export class RoleController {
 	}
 
 	@Patch(":roleId")
-	@ApiOperation({ summary: "Update a custom role (name, description, permissions)" })
+	@ApiOperation({
+		summary: "Update a custom role (name, description, permissions)",
+	})
 	@ApiParam({ name: "organizationId", description: "Organization ID" })
 	@ApiParam({ name: "roleId", description: "Role ID" })
 	@ApiResponse({ status: 200, type: RoleEntity })

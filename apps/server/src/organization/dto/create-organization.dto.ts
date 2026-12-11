@@ -1,29 +1,38 @@
-import { IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { IsNotEmpty, IsOptional, IsString, IsUUID } from "class-validator";
 
 export class CreateOrganizationDto {
-  @ApiProperty({ description: 'Organization name', example: 'Acme Corp' })
-  @IsString()
-  @IsNotEmpty()
-  name!: string;
+	@ApiProperty({ description: "Organization name", example: "Acme Corp" })
+	@IsString()
+	@IsNotEmpty()
+	name!: string;
 
-  @ApiPropertyOptional({ description: 'Organization website URL', example: 'https://acme.com' })
-  @IsString()
-  @IsOptional()
-  website?: string;
+	@ApiPropertyOptional({
+		description: "Organization website URL",
+		example: "https://acme.com",
+	})
+	@IsString()
+	@IsOptional()
+	website?: string;
 
-  @ApiPropertyOptional({ description: 'Organization contact phone', example: '+1234567890' })
-  @IsString()
-  @IsOptional()
-  phone?: string;
+	@ApiPropertyOptional({
+		description: "Organization contact phone",
+		example: "+1234567890",
+	})
+	@IsString()
+	@IsOptional()
+	phone?: string;
 
-  @ApiPropertyOptional({ description: 'Organization industry', example: 'Technology' })
-  @IsString()
-  @IsOptional()
-  industry?: string;
+	@ApiPropertyOptional({
+		description: "Organization industry",
+		example: "Technology",
+	})
+	@IsString()
+	@IsOptional()
+	industry?: string;
 
-  @ApiPropertyOptional({ description: 'Subscription plan ID' })
-  @IsOptional()
-  @IsUUID()
-  planId?: string;
+	@ApiPropertyOptional({ description: "Subscription plan ID" })
+	@IsOptional()
+	@IsUUID()
+	planId?: string;
 }

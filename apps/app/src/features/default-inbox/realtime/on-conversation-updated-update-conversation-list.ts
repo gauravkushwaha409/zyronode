@@ -17,9 +17,7 @@ export function updateConversationListOnConversationUpdated(
 	if (!conversation?.id) return;
 
 	forEachConversationList(queryClient, organizationId, (data, filters) => {
-		const hasExisting = Boolean(
-			findConversationListItem(data, conversation.id),
-		);
+		const hasExisting = Boolean(findConversationListItem(data, conversation.id));
 		const next = hasExisting
 			? withConversationRemoved(data, conversation.id)
 			: data;

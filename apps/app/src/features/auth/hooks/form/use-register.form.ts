@@ -1,17 +1,17 @@
 import { useForm } from "@package/form";
-import { registerSchema, type RegisterSchema } from "../../schema";
+import { type RegisterSchema, registerSchema } from "../../schema";
 
 export function useRegisterForm() {
-  const form = useForm<RegisterSchema>({
-    defaultValues: {
-      firstName: "",
-      lastName: "",
-      email: "",
-      password: "",
-      confirmPassword: "",
-    },
-    schema: registerSchema,
-  });
+	const form = useForm<RegisterSchema>({
+		defaultValues: {
+			firstName: "",
+			lastName: "",
+			email: "",
+			password: "",
+			confirmPassword: "",
+		},
+		schema: registerSchema,
+	});
 
-  return { form };
+	return { form };
 }

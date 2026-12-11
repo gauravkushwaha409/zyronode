@@ -1,4 +1,8 @@
-import type { APIError, ApiResponse, ServerResponse } from "@package/api-client";
+import type {
+	APIError,
+	ApiResponse,
+	ServerResponse,
+} from "@package/api-client";
 import type { OrganizationOnboardingSchema } from "../schemas";
 
 export interface OrganizationOnboardingMutationPayload {

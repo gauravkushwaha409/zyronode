@@ -1,1 +1,1 @@
-export { useTextEditor } from './use-text-editor';
+export { useTextEditor } from "./use-text-editor";

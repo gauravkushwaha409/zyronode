@@ -1,11 +1,12 @@
-import type { ApiResponse } from '@package/api-client';
+import type { ApiResponse } from "@package/api-client";
 
 export interface ForgotPasswordPayload {
-  email: string;
+	email: string;
 }
 
 export interface ForgotPasswordResponseData {
-  message: string;
+	message: string;
 }
 
-export type ForgotPasswordMutationAxiosResponse = ApiResponse<ForgotPasswordResponseData>;
+export type ForgotPasswordMutationAxiosResponse =
+	ApiResponse<ForgotPasswordResponseData>;

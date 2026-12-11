@@ -5,5 +5,5 @@ import { useSseEvent } from "@package/sse";
  * (see apps/server message broadcast).
  */
 export function useOnMessageNew(handler: (data: unknown) => void): void {
-  useSseEvent("message.created", handler);
+	useSseEvent("message.created", handler);
 }

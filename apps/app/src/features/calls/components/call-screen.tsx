@@ -169,8 +169,10 @@ export function CallScreen() {
 	const peerList = Object.values(peers);
 	const names = usePeerNames(peerList.map((p) => p.peerId));
 	const localTracks =
-		localStream?.getTracks().map((t) => `${t.kind}:${t.readyState}:${t.enabled ? "on" : "off"}`).join(", ") ??
-		"none";
+		localStream
+			?.getTracks()
+			.map((t) => `${t.kind}:${t.readyState}:${t.enabled ? "on" : "off"}`)
+			.join(", ") ?? "none";
 	const inCall = phase === "active" || phase === "outgoing";
 
 	if (!inCall && !error && !endedReason) return null;
@@ -247,8 +249,8 @@ export function CallScreen() {
 							{peerList.map((peer) => (
 								<div key={peer.peerId}>
 									{peer.peerId}: {peer.connection} · stream:
-									{peer.stream ? "yes" : "no"} · mic:{peer.audio ? "on" : "off"} ·
-									cam:{peer.video ? "on" : "off"}
+									{peer.stream ? "yes" : "no"} · mic:{peer.audio ? "on" : "off"} · cam:
+									{peer.video ? "on" : "off"}
 								</div>
 							))}
 						</div>

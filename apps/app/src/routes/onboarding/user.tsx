@@ -1,4 +1,4 @@
-import { createFileRoute, redirect,  } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { UserOnboarding } from "@/features/onboarding/components";
 
 export const Route = createFileRoute("/onboarding/user")({
@@ -30,6 +30,5 @@ export const Route = createFileRoute("/onboarding/user")({
 });
 
 function RouteComponent() {
-
 	return <UserOnboarding />;
 }

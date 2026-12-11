@@ -1,11 +1,11 @@
 import type { APIError, ApiResponse } from "@package/api-client";
 import { useMutation, useQueryClient } from "@package/query";
-import { inboxApiService } from "../../services/inbox-api.service";
-import type { MessageTypes } from "../../types/message-api.types";
 import {
 	updateConversationDetailOnMessageUpdated,
 	updateMessageListOnMessageUpdated,
 } from "../../realtime";
+import { inboxApiService } from "../../services/inbox-api.service";
+import type { MessageTypes } from "../../types/message-api.types";
 
 export function useEditMessageMutation(organizationId: string) {
 	const queryClient = useQueryClient();

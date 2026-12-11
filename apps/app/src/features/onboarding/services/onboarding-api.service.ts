@@ -1,7 +1,4 @@
-import {
-	type AxiosRequestConfig,
-	BaseAPIService,
-} from "@package/api-client";
+import { type AxiosRequestConfig, BaseAPIService } from "@package/api-client";
 import { CONFIG } from "@/config";
 import { apiClient } from "@/lib";
 import type {

@@ -87,7 +87,8 @@ export class MessageController {
 	@UseGuards(JwtAuthGuard)
 	@ApiBearerAuth()
 	@ApiOperation({
-		summary: "List messages in a conversation (cursor pagination, agent-only — widget uses GET /widget/conversations/:id/messages)",
+		summary:
+			"List messages in a conversation (cursor pagination, agent-only — widget uses GET /widget/conversations/:id/messages)",
 	})
 	@ApiParam({ name: "conversationId", description: "Conversation ID" })
 	@ApiResponse({ status: 200, description: "Messages returned" })

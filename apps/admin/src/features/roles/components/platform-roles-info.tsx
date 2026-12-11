@@ -79,9 +79,9 @@ export function PlatformRolesInfo() {
 					Architecture Note: Platform Roles vs. Organization Roles
 				</Typography.T3>
 				<p className="text-sm text-blue-800 leading-relaxed">
-					Platform roles are stored through <code>User.platformRoleId</code> and require
-					an <code>admin</code>-scoped JWT. Organization roles
-					(Owner, Manager, Agent, and Custom) are organization-specific and scoped to
+					Platform roles are stored through <code>User.platformRoleId</code> and
+					require an <code>admin</code>-scoped JWT. Organization roles (Owner,
+					Manager, Agent, and Custom) are organization-specific and scoped to
 					individual workspaces. Platform administrators never reuse organization
 					tokens for platform-level access.
 				</p>

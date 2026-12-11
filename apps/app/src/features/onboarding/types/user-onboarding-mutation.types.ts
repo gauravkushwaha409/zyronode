@@ -11,8 +11,7 @@ export interface UserOnboardingData {
 	id: string;
 }
 
-export type UserOnboardingMutationResponse =
-	ServerResponse<UserOnboardingData>;
+export type UserOnboardingMutationResponse = ServerResponse<UserOnboardingData>;
 
 export type UserOnboardingMutationAxiosResponse =
 	ApiResponse<UserOnboardingData>;

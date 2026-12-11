@@ -1,10 +1,10 @@
+import { cn, Icon, Label, Typography } from "@package/ui";
 import { useState } from "react";
-import {  cn, Icon, Label, Typography } from "@package/ui";
 import {
-	get,
-	useFormContext,
 	type FieldValues,
+	get,
 	type RegisterOptions,
+	useFormContext,
 } from "react-hook-form";
 
 interface FormPasswordProps {
@@ -53,11 +53,7 @@ export function FormPassword({
 		>
 			<div className="flex flex-row gap-1.5">
 				{label && (
-					<Label
-						htmlFor={name}
-						{...labelProps}
-						className="typo-t3 text-gray-600"
-					>
+					<Label htmlFor={name} {...labelProps} className="typo-t3 text-gray-600">
 						{label}
 					</Label>
 				)}
@@ -85,10 +81,7 @@ export function FormPassword({
 					onClick={() => setShowPassword(!showPassword)}
 					className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
 				>
-					<Icon
-						name={showPassword ? "eye-on" : "eye-off"}
-						size={16}
-					/>
+					<Icon name={showPassword ? "eye-on" : "eye-off"} size={16} />
 				</button>
 			</div>
 

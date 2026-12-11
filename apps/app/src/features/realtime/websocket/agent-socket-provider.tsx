@@ -23,8 +23,14 @@ function AgentSocketEvents({ organizationId }: { organizationId: string }) {
 
 	// Global events – no-op by default, extend as needed.
 	// Example: keep org membership / online presence fresh.
-	useEvent("agent:online", useCallback(() => {}, []));
-	useEvent("agent:offline", useCallback(() => {}, []));
+	useEvent(
+		"agent:online",
+		useCallback(() => {}, []),
+	);
+	useEvent(
+		"agent:offline",
+		useCallback(() => {}, []),
+	);
 
 	return null;
 }

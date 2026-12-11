@@ -29,16 +29,8 @@ function InboxSocketEvents({ organizationId }: { organizationId: string }) {
 		useCallback(
 			(data) => {
 				updateMessageListOnMessageCreated(queryClient, data);
-				updateConversationDetailOnMessageCreated(
-					queryClient,
-					organizationId,
-					data,
-				);
-				updateConversationListOnMessageCreated(
-					queryClient,
-					organizationId,
-					data,
-				);
+				updateConversationDetailOnMessageCreated(queryClient, organizationId, data);
+				updateConversationListOnMessageCreated(queryClient, organizationId, data);
 			},
 			[queryClient, organizationId],
 		),

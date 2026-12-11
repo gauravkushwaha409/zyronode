@@ -1,12 +1,12 @@
 import type { APIError, ApiResponse } from "@package/api-client";
 import { useMutation, useQueryClient } from "@package/query";
-import { inboxApiService } from "../../services/inbox-api.service";
-import type { MessageTypes } from "../../types/message-api.types";
 import {
 	updateConversationDetailOnMessageCreated,
 	updateConversationListOnMessageCreated,
 	updateMessageListOnMessageCreated,
 } from "../../realtime";
+import { inboxApiService } from "../../services/inbox-api.service";
+import type { MessageTypes } from "../../types/message-api.types";
 
 export function useSendAgentMessageMutation(organizationId: string) {
 	const queryClient = useQueryClient();
@@ -32,11 +32,7 @@ export function useSendAgentMessageMutation(organizationId: string) {
 					organizationId,
 					event,
 				);
-				updateConversationListOnMessageCreated(
-					queryClient,
-					organizationId,
-					event,
-				);
+				updateConversationListOnMessageCreated(queryClient, organizationId, event);
 			},
 		},
 	);

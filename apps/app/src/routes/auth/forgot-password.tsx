@@ -1,10 +1,10 @@
-import ForgotPassword from '@/pages/_auth/forgot-password'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from "@tanstack/react-router";
+import ForgotPassword from "@/pages/_auth/forgot-password";
 
-export const Route = createFileRoute('/auth/forgot-password')({
-  component: RouteComponent,
-})
+export const Route = createFileRoute("/auth/forgot-password")({
+	component: RouteComponent,
+});
 
 function RouteComponent() {
-  return <ForgotPassword />
+	return <ForgotPassword />;
 }

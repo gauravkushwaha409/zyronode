@@ -1,12 +1,12 @@
-import type { ApiResponse } from '@package/api-client';
+import type { ApiResponse } from "@package/api-client";
 
 export interface SetPasswordPayload {
-  new_password: string;
-  token: string;
+	new_password: string;
+	token: string;
 }
 
 export interface SetPasswordData {
-  success: boolean;
+	success: boolean;
 }
 
 export type SetPasswordMutationAxiosResponse = ApiResponse<SetPasswordData>;

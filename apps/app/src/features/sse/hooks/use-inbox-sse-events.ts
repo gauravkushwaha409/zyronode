@@ -87,16 +87,8 @@ export function useInboxSseEvents({
 		useCallback(
 			(data) => {
 				updateMessageListOnMessageCreated(queryClient, data);
-				updateConversationDetailOnMessageCreated(
-					queryClient,
-					organizationId,
-					data,
-				);
-				updateConversationListOnMessageCreated(
-					queryClient,
-					organizationId,
-					data,
-				);
+				updateConversationDetailOnMessageCreated(queryClient, organizationId, data);
+				updateConversationListOnMessageCreated(queryClient, organizationId, data);
 			},
 			[queryClient, organizationId],
 		),
@@ -106,11 +98,7 @@ export function useInboxSseEvents({
 		useCallback(
 			(data) => {
 				updateMessageListOnMessageUpdated(queryClient, data);
-				updateConversationDetailOnMessageUpdated(
-					queryClient,
-					organizationId,
-					data,
-				);
+				updateConversationDetailOnMessageUpdated(queryClient, organizationId, data);
 			},
 			[queryClient, organizationId],
 		),
@@ -120,11 +108,7 @@ export function useInboxSseEvents({
 		useCallback(
 			(data) => {
 				updateMessageListOnMessageDeleted(queryClient, data);
-				updateConversationDetailOnMessageDeleted(
-					queryClient,
-					organizationId,
-					data,
-				);
+				updateConversationDetailOnMessageDeleted(queryClient, organizationId, data);
 			},
 			[queryClient, organizationId],
 		),

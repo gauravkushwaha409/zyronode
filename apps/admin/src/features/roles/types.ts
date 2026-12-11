@@ -24,7 +24,9 @@ export interface UpdatePlatformRolePayload {
 	roleId: string;
 }
 
-export type PlatformStaffListResponse = ApiResponse<{ items: PlatformStaffUser[] }>;
+export type PlatformStaffListResponse = ApiResponse<{
+	items: PlatformStaffUser[];
+}>;
 export type PlatformRoleUpdateResponse = ApiResponse<PlatformStaffUser>;
 
 export interface AdminPermission {

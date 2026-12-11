@@ -91,8 +91,7 @@ export function useCallEngine(): CallActions {
 	}, []);
 
 	const fullCleanup = useCallback(() => {
-		for (const peerId of [...peerConnections.current.keys()])
-			cleanupPeer(peerId);
+		for (const peerId of [...peerConnections.current.keys()]) cleanupPeer(peerId);
 		const { localStream, screenStream } = getStore();
 		localStream?.getTracks().forEach((t) => {
 			t.stop();
@@ -205,10 +204,7 @@ export function useCallEngine(): CallActions {
 				iceServers: iceServers.current ?? undefined,
 			});
 			peerConnection.onicegatheringstatechange = () =>
-				console.log(
-					"[icegatheringstatechange]",
-					peerConnection.iceGatheringState,
-				);
+				console.log("[icegatheringstatechange]", peerConnection.iceGatheringState);
 			const entry: PeerConnectionState = {
 				peerConnection,
 				makingOffer: false,
@@ -485,11 +481,9 @@ export function useCallEngine(): CallActions {
 					"[call] sending invite, socket connected:",
 					webSocketClientRef.current.connected,
 				);
-				const ack =
-					await webSocketClientRef.current.emitWithAck<{ callId: string }>(
-						ClientCallEvents.INVITE,
-						{ conversationId, type },
-					);
+				const ack = await webSocketClientRef.current.emitWithAck<{
+					callId: string;
+				}>(ClientCallEvents.INVITE, { conversationId, type });
 				console.log("[call] invite ack", ack);
 				getStore().set({
 					callId: ack.callId,
@@ -502,8 +496,7 @@ export function useCallEngine(): CallActions {
 				fullCleanup();
 				getStore().set({
 					phase: "idle",
-					error:
-						err instanceof Error ? err.message : "Could not start the call.",
+					error: err instanceof Error ? err.message : "Could not start the call.",
 				});
 			}
 		},
@@ -535,11 +528,10 @@ export function useCallEngine(): CallActions {
 		ringtone.current.stop();
 		joiningRef.current = true;
 		try {
-			const ack =
-				await webSocketClientRef.current.emitWithAck<CallPeersPayload>(
-					ClientCallEvents.JOIN,
-					{ callId: incoming.callId },
-				);
+			const ack = await webSocketClientRef.current.emitWithAck<CallPeersPayload>(
+				ClientCallEvents.JOIN,
+				{ callId: incoming.callId },
+			);
 			joiningRef.current = false;
 			getStore().set({
 				phase: "active",

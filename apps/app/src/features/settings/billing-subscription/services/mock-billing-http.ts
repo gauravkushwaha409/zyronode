@@ -19,7 +19,7 @@ export const REAL_ROUTES: ReadonlyArray<{
 }> = [
 	{ method: "GET", path: "/billing/plans" },
 	{ method: "GET", path: "/billing/subscriptions/plans" },
-	{ method: "GET", path: "/billing/subscriptions/current" },
+	{ method: "GET", path: "/billing/subscriptions/current-subscription" },
 	{ method: "GET", path: "/billing/subscriptions/history" },
 	{ method: "GET", path: "/billing/subscriptions/upcoming-invoice" },
 	{ method: "POST", path: "/billing/subscriptions/upgrade/preview" },
@@ -565,7 +565,8 @@ function upgradePreview() {
 }
 
 function checkoutPreview(body: Record<string, unknown>) {
-	const planId = typeof body.plan_id === "string" ? body.plan_id : "plan_starter_monthly";
+	const planId =
+		typeof body.plan_id === "string" ? body.plan_id : "plan_starter_monthly";
 	const plan = PLANS.find((item) => item.id === planId) ?? PLANS[1];
 	return {
 		plan_id: plan.id,
@@ -583,7 +584,8 @@ function checkoutPreview(body: Record<string, unknown>) {
 }
 
 function checkoutAttemptSession(body: Record<string, unknown>) {
-	const planId = typeof body.plan_id === "string" ? body.plan_id : "plan_starter_monthly";
+	const planId =
+		typeof body.plan_id === "string" ? body.plan_id : "plan_starter_monthly";
 	const plan = PLANS.find((item) => item.id === planId) ?? PLANS[1];
 	return {
 		attempt_uuid: "att_mock_0001",
@@ -653,7 +655,7 @@ const ROUTES: Route[] = [
 	// Subscription
 	{
 		method: "GET",
-		match: "/billing/subscriptions/current",
+		match: "/billing/subscriptions/current-subscription",
 		handler: () => ({ data: CURRENT_SUBSCRIPTION }),
 	},
 	{

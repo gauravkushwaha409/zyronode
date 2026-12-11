@@ -1,13 +1,14 @@
-import type { ApiResponse } from '@package/api-client';
+import type { ApiResponse } from "@package/api-client";
 
 export interface SignUpMutationPayload {
-  email: string;
-  password: string;
-  captcha_token: string;
+	email: string;
+	password: string;
+	captcha_token: string;
 }
 
 export interface SignUpMutationResponseData {
-  message: string;
+	message: string;
 }
 
-export type SignUpMutationAxiosResponse = ApiResponse<SignUpMutationResponseData>;
+export type SignUpMutationAxiosResponse =
+	ApiResponse<SignUpMutationResponseData>;

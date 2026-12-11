@@ -7,4 +7,4 @@ import { StripeProductService } from "./stripe-product.service";
 	providers: [StripeService, StripeProductService, StripePriceService],
 	exports: [StripeService, StripeProductService, StripePriceService],
 })
-export class StripeModule { }
+export class StripeModule {}

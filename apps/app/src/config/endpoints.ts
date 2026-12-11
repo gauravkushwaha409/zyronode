@@ -34,7 +34,7 @@ export const ENDPOINTS = {
 			REQUESTS: "/billing/access/requests",
 		},
 		SUBSCRIPTION: {
-			CURRENT: "/billing/subscriptions/current",
+			CURRENT_SUBSCRIPTION: "/billing/subscriptions/current-subscription",
 			USAGE: "/billing/subscriptions/usage",
 			UPCOMING_INVOICE: "/billing/subscriptions/upcoming-invoice",
 			HISTORY: "/billing/subscriptions/history",

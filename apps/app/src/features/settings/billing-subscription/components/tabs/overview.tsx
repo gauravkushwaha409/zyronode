@@ -20,7 +20,6 @@ import { SuspendedOrgUsage } from "../overview/suspended-org-usage";
 import { TrialEndedBanner } from "../trial-ended-banner";
 
 export function Overview() {
-	const { organization: organizationId } = useParams({ strict: false });
 	const navigate = useNavigate({
 		from:
 			"/$organization/settings/organization-settings/billing-and-subscription/",
@@ -40,7 +39,8 @@ export function Overview() {
 
 	const subscription = subscriptionResponse?.data?.data ?? null;
 	const plans = plansResponse?.data?.data ?? [];
-	const currentPlan = plans.find((plan) => plan.id === subscription?.plan_id) ?? null;
+	const currentPlan =
+		plans.find((plan) => plan.id === subscription?.plan_id) ?? null;
 
 	function onChoose() {
 		navigate({
@@ -110,8 +110,7 @@ export function Overview() {
 								message="We couldn't load your plan details. Please try again."
 								isRetrying={subscriptionQuery.isFetching || plansQuery.isFetching}
 								onRetry={() => {
-									if (subscriptionFailed)
-										subscriptionQuery.refetch();
+									if (subscriptionFailed) subscriptionQuery.refetch();
 									plansQuery.refetch();
 								}}
 							/>

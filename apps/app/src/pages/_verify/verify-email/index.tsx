@@ -99,19 +99,17 @@ export function VerifyEmailPage() {
 
 	const handleResend = () => {
 		if (isRunning) return;
-		resendEmailVerificationMutation.mutate(undefined,
-			{
-				onSuccess: (data) => {
-					toast.success(data?.data?.message || "Verification email resent");
-					start();
-				},
-				onError: (error) => {
-					toast.error(
-						error?.response?.data?.error || "Failed to resend verification email",
-					);
-				},
+		resendEmailVerificationMutation.mutate(undefined, {
+			onSuccess: (data) => {
+				toast.success(data?.data?.message || "Verification email resent");
+				start();
 			},
-		);
+			onError: (error) => {
+				toast.error(
+					error?.response?.data?.error || "Failed to resend verification email",
+				);
+			},
+		});
 	};
 
 	return (

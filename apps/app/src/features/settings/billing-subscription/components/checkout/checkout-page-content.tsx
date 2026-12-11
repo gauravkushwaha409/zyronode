@@ -56,7 +56,7 @@ export function CheckoutPageContent({ search }: { search: CheckoutSearch }) {
 		preview.data?.data?.data ??
 		previewError?.response?.data?.errors?.summary ??
 		undefined;
-const lastQuote = useRef<CheckoutPreview | undefined>(undefined);
+	const lastQuote = useRef<CheckoutPreview | undefined>(undefined);
 	if (previewData) lastQuote.current = previewData;
 	// What the summary may show: this plan's quote.
 	const matchesNow = (candidate: CheckoutPreview | undefined) =>

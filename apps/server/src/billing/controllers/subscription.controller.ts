@@ -21,7 +21,7 @@ import { SubscriptionLifecycleService } from "../services/subscription-lifecycle
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller("billing/subscriptions")
-export class SubscriptionLifecycleController {
+export class SubscriptionController {
 	constructor(private readonly lifecycle: SubscriptionLifecycleService) {}
 
 	@Post("cancel")

@@ -37,10 +37,7 @@ export class RoleService {
 
 		const roles = await this.prisma.role.findMany({
 			where: {
-				OR: [
-					{ organizationId },
-					{ organizationId: null, scope: "ORGANIZATION" },
-				],
+				OR: [{ organizationId }, { organizationId: null, scope: "ORGANIZATION" }],
 			},
 			orderBy: [{ isSystem: "asc" }, { name: "asc" }],
 			include: ROLE_INCLUDE,
@@ -156,7 +153,10 @@ export class RoleService {
 			select: { id: true, isSystem: true, organizationId: true },
 		});
 		if (!role || role.organizationId !== organizationId) {
-			throw new NotFoundException({ message: "Role not found", error_code: "ROLE_NOT_FOUND" });
+			throw new NotFoundException({
+				message: "Role not found",
+				error_code: "ROLE_NOT_FOUND",
+			});
 		}
 		if (role.isSystem) {
 			throw new ForbiddenException({
@@ -192,7 +192,9 @@ export class RoleService {
 	}
 
 	private flatten(role: {
-		permissions: { permission: { id: string; key: string; name: string; module: string } }[];
+		permissions: {
+			permission: { id: string; key: string; name: string; module: string };
+		}[];
 		_count: { members: number };
 	}) {
 		return {

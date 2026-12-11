@@ -17,12 +17,18 @@ function LeadSocketEvents({ organizationId }: { organizationId: string }) {
 	const queryClient = useQueryClient();
 	useChannel("agent:join", { organizationId });
 
-	useEvent("lead:created", useCallback(() => {
-		queryClient.invalidateQueries({ queryKey: ["lead", organizationId] });
-	}, [queryClient, organizationId]));
-	useEvent("lead:updated", useCallback(() => {
-		queryClient.invalidateQueries({ queryKey: ["lead", organizationId] });
-	}, [queryClient, organizationId]));
+	useEvent(
+		"lead:created",
+		useCallback(() => {
+			queryClient.invalidateQueries({ queryKey: ["lead", organizationId] });
+		}, [queryClient, organizationId]),
+	);
+	useEvent(
+		"lead:updated",
+		useCallback(() => {
+			queryClient.invalidateQueries({ queryKey: ["lead", organizationId] });
+		}, [queryClient, organizationId]),
+	);
 
 	return null;
 }

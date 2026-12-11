@@ -9,18 +9,15 @@ import type {
 } from "../types";
 
 export function useAdminMeQuery() {
-	return useQuery<AdminMeResponse, AdminAPIError>(
-		ADMIN_QUERY_KEY.AUTH.ME,
-		() => adminAuthService.me(),
+	return useQuery<AdminMeResponse, AdminAPIError>(ADMIN_QUERY_KEY.AUTH.ME, () =>
+		adminAuthService.me(),
 	);
 }
 
 export function useAdminLoginMutation() {
-	return useMutation<
-		AdminLoginResponse,
-		AdminAPIError,
-		AdminLoginPayload
-	>((data) => adminAuthService.login(data));
+	return useMutation<AdminLoginResponse, AdminAPIError, AdminLoginPayload>(
+		(data) => adminAuthService.login(data),
+	);
 }
 
 export function useAdminLogoutMutation() {

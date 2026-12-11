@@ -1,1 +1,1 @@
-export {authApiService} from './auth.services'
+export { authApiService } from "./auth.services";

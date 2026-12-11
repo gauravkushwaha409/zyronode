@@ -12,4 +12,8 @@ export interface Product {
 
 export type ProductsResponse = ApiResponse<Product[]>;
 export type ProductResponse = ApiResponse<Product>;
-export type ProductPayload = { name: string; description?: string; active?: boolean };
+export type ProductPayload = {
+	name: string;
+	description?: string;
+	active?: boolean;
+};

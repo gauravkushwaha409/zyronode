@@ -8,5 +8,5 @@ export function useLoginMutation() {
 		LoginMutation.LoginMutationAxiosResponse,
 		APIError,
 		LoginMutation.LoginMutationPayload
-	>((data) => authApiService.login(data),);
+	>((data) => authApiService.login(data));
 }

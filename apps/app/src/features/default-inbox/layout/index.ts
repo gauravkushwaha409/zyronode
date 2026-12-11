@@ -1,1 +1,1 @@
-export { InboxLayout } from './inbox-layout';
+export { InboxLayout } from "./inbox-layout";

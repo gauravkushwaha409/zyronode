@@ -1,13 +1,13 @@
 import type { APIError, ApiResponse } from "@package/api-client";
 import { useMutation, useQueryClient } from "@package/query";
-import { inboxApiService } from "../../services/inbox-api.service";
-import type { InternalNoteTypes } from "../../types/internal-note-api.types";
-import type { MessageTypes } from "../../types/message-api.types";
 import {
 	updateConversationDetailOnMessageCreated,
 	updateConversationListOnMessageCreated,
 	updateMessageListOnMessageCreated,
 } from "../../realtime";
+import { inboxApiService } from "../../services/inbox-api.service";
+import type { InternalNoteTypes } from "../../types/internal-note-api.types";
+import type { MessageTypes } from "../../types/message-api.types";
 
 export function useSendInternalNoteMutation(organizationId: string) {
 	const queryClient = useQueryClient();
@@ -33,11 +33,7 @@ export function useSendInternalNoteMutation(organizationId: string) {
 					organizationId,
 					event,
 				);
-				updateConversationListOnMessageCreated(
-					queryClient,
-					organizationId,
-					event,
-				);
+				updateConversationListOnMessageCreated(queryClient, organizationId, event);
 			},
 		},
 	);

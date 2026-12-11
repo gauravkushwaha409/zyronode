@@ -46,7 +46,9 @@ export function roomForPeer(peerId: string): string {
 	return peerId;
 }
 
-export function parsePeerId(peerId: string): { kind: "user" | "visitor"; id: string } | null {
+export function parsePeerId(
+	peerId: string,
+): { kind: "user" | "visitor"; id: string } | null {
 	const match = /^(user|visitor):(.+)$/.exec(peerId);
 	if (!match) return null;
 	return { kind: match[1] as "user" | "visitor", id: match[2] as string };

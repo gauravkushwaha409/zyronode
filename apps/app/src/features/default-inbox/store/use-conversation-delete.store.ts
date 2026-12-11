@@ -17,6 +17,7 @@ export const useConversationDeleteStore = create<ConversationDeleteStore>(
 		target: null,
 		setTarget: (target) => set({ target }),
 		clearTarget: () => set({ target: null }),
-		isDeleting: (conversationId) => get().target?.conversationId === conversationId,
+		isDeleting: (conversationId) =>
+			get().target?.conversationId === conversationId,
 	}),
 );

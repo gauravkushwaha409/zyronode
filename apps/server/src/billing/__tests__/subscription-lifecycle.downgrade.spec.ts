@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { build, PERIOD_END } from "./lifecycle-harness";
 import { LAST_PHASE, subscription, subscriptionSchedule } from "./fakes";
+import { build, PERIOD_END } from "./lifecycle-harness";
 
 describe("SubscriptionLifecycleService downgrade", () => {
 	it("downgrade schedules the cheaper plan for the period end", async () => {

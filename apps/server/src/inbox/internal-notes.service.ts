@@ -1,18 +1,25 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import {
+	BadRequestException,
+	Injectable,
+	NotFoundException,
+} from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { WIDGET_SSE_EVENTS } from "../visitor/events/widget-event.types";
 import { ConversationCacheService } from "./conversation-cache.service";
 import { InboxSsePublisher } from "./inbox-sse.publisher";
 
 function encodeNoteCursor(note: { createdAt: Date; id: string }): string {
-	return Buffer.from(JSON.stringify({ createdAt: note.createdAt.toISOString(), id: note.id })).toString("base64url");
+	return Buffer.from(
+		JSON.stringify({ createdAt: note.createdAt.toISOString(), id: note.id }),
+	).toString("base64url");
 }
 
 function decodeNoteCursor(cursor: string): { createdAt: Date; id: string } {
 	try {
 		const json = Buffer.from(cursor, "base64url").toString("utf-8");
 		const parsed = JSON.parse(json) as { createdAt: string; id: string };
-		if (!parsed.createdAt || !parsed.id) throw new Error("Invalid cursor payload");
+		if (!parsed.createdAt || !parsed.id)
+			throw new Error("Invalid cursor payload");
 		const createdAt = new Date(parsed.createdAt);
 		if (Number.isNaN(createdAt.getTime())) throw new Error("Invalid cursor date");
 		return { createdAt, id: parsed.id };
@@ -36,7 +43,10 @@ export class InternalNotesService {
 		private readonly conversationCache: ConversationCacheService,
 	) {}
 
-	private async assertConversationInOrg(organizationId: string, conversationId: string) {
+	private async assertConversationInOrg(
+		organizationId: string,
+		conversationId: string,
+	) {
 		const conversation = await this.prisma.conversation.findFirst({
 			where: { id: conversationId, organizationId, deletedAt: null },
 			select: { id: true },
@@ -100,14 +110,27 @@ export class InternalNotesService {
 		const direction = filters?.direction ?? "next";
 		const cursor = filters?.cursor;
 
-		const baseWhere: Record<string, unknown> = { conversationId, messageType: "INTERNAL_NOTE" };
+		const baseWhere: Record<string, unknown> = {
+			conversationId,
+			messageType: "INTERNAL_NOTE",
+		};
 		let where: Record<string, unknown> = baseWhere;
 		if (cursor) {
 			const { createdAt: cursorDate, id: cursorId } = decodeNoteCursor(cursor);
 			const cursorWhere =
 				direction === "prev"
-					? { OR: [{ createdAt: { gt: cursorDate } }, { createdAt: cursorDate, id: { gt: cursorId } }] }
-					: { OR: [{ createdAt: { lt: cursorDate } }, { createdAt: cursorDate, id: { lt: cursorId } }] };
+					? {
+							OR: [
+								{ createdAt: { gt: cursorDate } },
+								{ createdAt: cursorDate, id: { gt: cursorId } },
+							],
+						}
+					: {
+							OR: [
+								{ createdAt: { lt: cursorDate } },
+								{ createdAt: cursorDate, id: { lt: cursorId } },
+							],
+						};
 			where = { AND: [baseWhere, cursorWhere] };
 		}
 

@@ -104,7 +104,7 @@ export class TeamInvitationService {
 				organizationId,
 				email,
 				invitedById: userId,
-			roleId: dto.roleId,
+				roleId: dto.roleId,
 				teamId: dto.teamId,
 			},
 			include: INVITATION_INCLUDE,

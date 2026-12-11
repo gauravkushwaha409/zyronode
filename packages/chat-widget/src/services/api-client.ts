@@ -5,9 +5,7 @@ let _apiClient: ReturnType<typeof createApiClient> | null = null;
 
 export function getApiClient() {
 	if (!_apiClient) {
-		_apiClient = createApiClient(
-			`${getChatWidgetConfig().serverUrl}/api/v1`,
-		);
+		_apiClient = createApiClient(`${getChatWidgetConfig().serverUrl}/api/v1`);
 		_apiClient.interceptors.request.use((config) => {
 			return config;
 		});

@@ -28,10 +28,7 @@ function isConversationOpen(
 ): boolean {
 	return Boolean(
 		queryClient.getQueryData(
-			CONFIG.QUERY_KEY.INBOX.CONVERSATION_DETAIL(
-				conversationId,
-				organizationId,
-			),
+			CONFIG.QUERY_KEY.INBOX.CONVERSATION_DETAIL(conversationId, organizationId),
 		),
 	);
 }
@@ -52,16 +49,13 @@ export function updateConversationListOnMessageCreated(
 		(previous) => {
 			if (!previous?.pages.length) return previous;
 
-			let updatedItem: ConversationTypes.InboxConversationListItem | null =
-				null;
+			let updatedItem: ConversationTypes.InboxConversationListItem | null = null;
 
 			const pages = previous.pages.map((page) => {
 				const list = page.data?.data;
 				if (!list) return page;
 
-				const index = list.conversations.findIndex(
-					(c) => c.id === conversation.id,
-				);
+				const index = list.conversations.findIndex((c) => c.id === conversation.id);
 				if (index === -1) return page;
 
 				const shouldIncrementUnread =
@@ -77,10 +71,7 @@ export function updateConversationListOnMessageCreated(
 					lastMessage: {
 						content: message.content,
 						senderType: message.senderType,
-						messageType: message.messageType as
-							| "TEXT"
-							| "FILE"
-							| "INTERNAL_NOTE",
+						messageType: message.messageType as "TEXT" | "FILE" | "INTERNAL_NOTE",
 						createdAt: message.createdAt,
 					},
 					unreadCount: shouldIncrementUnread

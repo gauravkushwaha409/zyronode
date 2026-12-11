@@ -1,1 +1,1 @@
-export { type PriceFormSchema, priceSchema } from './price.schema'
+export { type PriceFormSchema, priceSchema } from "./price.schema";

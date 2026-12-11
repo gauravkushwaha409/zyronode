@@ -1,7 +1,3 @@
-export function VerifyMFA(){
-    return (
-        <div>
-            verify mfa page
-        </div>
-    )
+export function VerifyMFA() {
+	return <div>verify mfa page</div>;
 }

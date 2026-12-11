@@ -1,86 +1,78 @@
 {
-  "$schema": "https://turbo.build/schema.json",
-  "ui": "tui",
-  "globalEnv": [
-    "APP_ENV",
-    "DATABASE_URL",
-    "SERVER_PORT",
-    "APP_PORT",
-    "ADMIN_PORT",
-    "CHAT_WIDGET_PORT"
-  ],
-  "tasks": {
-    "check-types": {
-      "cache": false,
-      "outputs": []
-    },
-    "build": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": [
-        "dist/**"
-      ]
-    },
-    "dev": {
-      "cache": false,
-      "persistent": true,
-      "env": [
-        "JWT_SECRET",
-        "NODE_ENV",
-        "SERVER_PORT",
-        "APP_PORT",
-        "ADMIN_PORT",
-        "CHAT_WIDGET_PORT",
-        "VITE_PORT",
-        "VITE_ADMIN_PORT",
-        "VITE_CHAT_WIDGET_PORT",
-        "CORS_ORIGINS",
-        "DATABASE_URL",
-        "VITE_SERVER_URL",
-        "VITE_CHAT_WIDGET_SERVER_URL",
-        "VITE_CHAT_WIDGET_WEBSOCKET_URL",
-        "PROXY",
-        "VITE_CLOUDFLARE_TURNSTILE_SITE_KEY",
-        "VITE_APP_URL",
-        "GOOGLE_CLIENT_ID",
-        "GOOGLE_CLIENT_SECRET",
-        "GOOGLE_CALLBACK_URL",
-        "REDIS_HOST",
-        "REDIS_PORT",
-        "OBSERVE_APP_KEY",
-        "OBSERVE_APP_SECRET",
-        "S3_BUCKET",
-        "S3_PUBLIC_URL",
-        "AWS_REGION",
-        "AWS_ACCESS_KEY_ID",
-        "AWS_SECRET_ACCESS_KEY",
-        "AWS_SESSION_TOKEN",
-        "SES_FROM_EMAIL",
-        "SES_FROM_NAME"
-      ]
-    },
-    "prisma:migrate": {
-      "cache": false,
-      "interactive": true,
-      "env": [
-        "DATABASE_URL"
-      ]
-    },
-    "prisma:generate": {
-      "cache": false
-    },
-    "prisma:studio": {
-      "cache": false,
-      "persistent": true,
-      "interactive": true
-    },
-    "prisma:reset": {
-      "cache": false,
-      "interactive": true,
-      "env": [
-        "DATABASE_URL"
-      ]
-    }
-  }
+	"$schema": "https://turbo.build/schema.json",
+	"ui": "tui",
+	"globalEnv": [
+		"APP_ENV",
+		"DATABASE_URL",
+		"SERVER_PORT",
+		"APP_PORT",
+		"ADMIN_PORT",
+		"CHAT_WIDGET_PORT"
+	],
+	"tasks": {
+		"check-types": {
+			"cache": false,
+			"outputs": []
+		},
+		"build": {
+			"dependsOn": ["^build"],
+			"outputs": ["dist/**"]
+		},
+		"dev": {
+			"cache": false,
+			"persistent": true,
+			"env": [
+				"JWT_SECRET",
+				"NODE_ENV",
+				"SERVER_PORT",
+				"APP_PORT",
+				"ADMIN_PORT",
+				"CHAT_WIDGET_PORT",
+				"VITE_PORT",
+				"VITE_ADMIN_PORT",
+				"VITE_CHAT_WIDGET_PORT",
+				"CORS_ORIGINS",
+				"DATABASE_URL",
+				"VITE_SERVER_URL",
+				"VITE_CHAT_WIDGET_SERVER_URL",
+				"VITE_CHAT_WIDGET_WEBSOCKET_URL",
+				"PROXY",
+				"VITE_CLOUDFLARE_TURNSTILE_SITE_KEY",
+				"VITE_APP_URL",
+				"GOOGLE_CLIENT_ID",
+				"GOOGLE_CLIENT_SECRET",
+				"GOOGLE_CALLBACK_URL",
+				"REDIS_HOST",
+				"REDIS_PORT",
+				"OBSERVE_APP_KEY",
+				"OBSERVE_APP_SECRET",
+				"S3_BUCKET",
+				"S3_PUBLIC_URL",
+				"AWS_REGION",
+				"AWS_ACCESS_KEY_ID",
+				"AWS_SECRET_ACCESS_KEY",
+				"AWS_SESSION_TOKEN",
+				"SES_FROM_EMAIL",
+				"SES_FROM_NAME"
+			]
+		},
+		"prisma:migrate": {
+			"cache": false,
+			"interactive": true,
+			"env": ["DATABASE_URL"]
+		},
+		"prisma:generate": {
+			"cache": false
+		},
+		"prisma:studio": {
+			"cache": false,
+			"persistent": true,
+			"interactive": true
+		},
+		"prisma:reset": {
+			"cache": false,
+			"interactive": true,
+			"env": ["DATABASE_URL"]
+		}
+	}
 }

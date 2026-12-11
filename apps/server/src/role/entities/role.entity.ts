@@ -11,7 +11,9 @@ export class RoleEntity {
 	@ApiPropertyOptional({ description: "Role description" })
 	description?: string | null;
 
-	@ApiProperty({ description: "True for platform-wide seeded roles (immutable)" })
+	@ApiProperty({
+		description: "True for platform-wide seeded roles (immutable)",
+	})
 	isSystem!: boolean;
 
 	@ApiProperty({ enum: ["PLATFORM", "ORGANIZATION"] })

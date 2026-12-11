@@ -14,11 +14,14 @@ import type {
 import { getApiClient } from "./api-client";
 
 export class WidgetApiService extends BaseAPIService {
-	async startSession(organizationId: string, payload: VisitorSessionMutation.StartSessionPayload) {
-		return super.post<VisitorSessionMutation.VisitorData, VisitorSessionMutation.StartSessionAxiosResponse>(
-			CHAT_WIDGET_API.VISITOR_SESSION_START(organizationId),
-			payload,
-		);
+	async startSession(
+		organizationId: string,
+		payload: VisitorSessionMutation.StartSessionPayload,
+	) {
+		return super.post<
+			VisitorSessionMutation.VisitorData,
+			VisitorSessionMutation.StartSessionAxiosResponse
+		>(CHAT_WIDGET_API.VISITOR_SESSION_START(organizationId), payload);
 	}
 
 	async createConversation(payload: CreateConversationPayload) {

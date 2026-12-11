@@ -1,5 +1,21 @@
-import { BadRequestException, Body, Controller, ForbiddenException, Get, Param, Post, Query, UseGuards } from "@nestjs/common";
-import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
+import {
+	BadRequestException,
+	Body,
+	Controller,
+	ForbiddenException,
+	Get,
+	Param,
+	Post,
+	Query,
+	UseGuards,
+} from "@nestjs/common";
+import {
+	ApiBearerAuth,
+	ApiOperation,
+	ApiParam,
+	ApiResponse,
+	ApiTags,
+} from "@nestjs/swagger";
 import { CurrentUser } from "../common/decorator/current-user.decorator";
 import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
 import { PrismaService } from "../prisma/prisma.service";
@@ -30,7 +46,10 @@ export class InternalNotesController {
 	}
 
 	@Post()
-	@ApiOperation({ summary: "Add an internal note to a conversation (agent-only, never visible to visitor)" })
+	@ApiOperation({
+		summary:
+			"Add an internal note to a conversation (agent-only, never visible to visitor)",
+	})
 	@ApiParam({ name: "conversationId", description: "Conversation ID" })
 	@ApiResponse({ status: 201, description: "Internal note created" })
 	async create(
@@ -40,11 +59,19 @@ export class InternalNotesController {
 		@CurrentUser("id") userId: string,
 	) {
 		await this.assertMembership(userId, organizationId);
-		return this.internalNotesService.create(organizationId, conversationId, userId, dto.content, dto.replyToId);
+		return this.internalNotesService.create(
+			organizationId,
+			conversationId,
+			userId,
+			dto.content,
+			dto.replyToId,
+		);
 	}
 
 	@Get()
-	@ApiOperation({ summary: "List internal notes on a conversation (cursor pagination)" })
+	@ApiOperation({
+		summary: "List internal notes on a conversation (cursor pagination)",
+	})
 	@ApiParam({ name: "conversationId", description: "Conversation ID" })
 	@ApiResponse({ status: 200, description: "Internal notes returned" })
 	async findByConversation(
@@ -54,10 +81,14 @@ export class InternalNotesController {
 		@CurrentUser("id") userId: string,
 	) {
 		await this.assertMembership(userId, organizationId);
-		return this.internalNotesService.findByConversation(organizationId, conversationId, {
-			limit: query.limit,
-			cursor: query.cursor,
-			direction: query.direction,
-		});
+		return this.internalNotesService.findByConversation(
+			organizationId,
+			conversationId,
+			{
+				limit: query.limit,
+				cursor: query.cursor,
+				direction: query.direction,
+			},
+		);
 	}
 }

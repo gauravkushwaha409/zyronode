@@ -4,8 +4,8 @@ import {
 	notScheduledReason,
 	toUpcomingInvoice,
 } from "../upcoming-invoice.mapper";
-import { build } from "./lifecycle-harness";
 import { subscription, subscriptionSchedule } from "./fakes";
+import { build } from "./lifecycle-harness";
 
 /* biome-ignore lint/suspicious/noExplicitAny: loose Stripe fixtures */
 const sub = (o: Record<string, any> = {}) => subscription(o) as never;

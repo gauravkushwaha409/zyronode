@@ -7,8 +7,8 @@ import { Prisma } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { ConversationCacheService } from "./conversation-cache.service";
 import { CreateConversationDto } from "./dto/create-conversation.dto";
-import { InboxSsePublisher } from "./inbox-sse.publisher";
 import { InboxService } from "./inbox.service";
+import { InboxSsePublisher } from "./inbox-sse.publisher";
 
 @Injectable()
 export class ConversationService {

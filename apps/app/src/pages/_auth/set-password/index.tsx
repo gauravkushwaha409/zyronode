@@ -1,8 +1,11 @@
-import { FormHeader } from "@/features/auth/components";
-import { useSetPasswordForm, useSetPasswordMutation } from "@/features/auth/hooks";
 import { FormPassword, FormWrapper } from "@package/form";
 import { Button } from "@package/ui";
 import { useSearch } from "@tanstack/react-router";
+import { FormHeader } from "@/features/auth/components";
+import {
+	useSetPasswordForm,
+	useSetPasswordMutation,
+} from "@/features/auth/hooks";
 
 export function SetPasswordPage() {
 	const setPasswordForm = useSetPasswordForm();
@@ -10,16 +13,15 @@ export function SetPasswordPage() {
 	const { token } = useSearch({ from: "/auth/set-password" });
 
 	if (!token) {
-		return (
-			<div className="text-red-500">Invalid token</div>
-		);
+		return <div className="text-red-500">Invalid token</div>;
 	}
 
 	const handleSetPasswordSubmit = setPasswordForm.form.handleSubmit(
 		(data) => {
-			setPasswordMutation.mutate(
-				{ new_password: data.password, token: token as string },
-			);
+			setPasswordMutation.mutate({
+				new_password: data.password,
+				token: token as string,
+			});
 		},
 		() => {},
 	);

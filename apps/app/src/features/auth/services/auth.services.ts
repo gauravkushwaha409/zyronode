@@ -1,4 +1,8 @@
-import { type ApiResponse, type AxiosRequestConfig, BaseAPIService } from "@package/api-client";
+import {
+	type ApiResponse,
+	type AxiosRequestConfig,
+	BaseAPIService,
+} from "@package/api-client";
 import { CONFIG } from "@/config";
 import { apiClient } from "@/lib";
 import type {
@@ -94,9 +98,7 @@ class AuthApiServices extends BaseAPIService {
 		>(CONFIG.ENDPOINTS.AUTH.VERIFY_EMAIL, payload, axiosConfiguration);
 	}
 
-	async resendEmail(
-		axiosConfiguration?: AxiosRequestConfig,
-	) {
+	async resendEmail(axiosConfiguration?: AxiosRequestConfig) {
 		return super.post<
 			ResendEmailMutation.ResendEmailMutationResponseData,
 			ResendEmailMutation.ResendEmailMutationAxiosResponse
