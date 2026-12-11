@@ -102,19 +102,6 @@ export class OrganizationController {
 		return this.organizationService.getMembers(organizationId, userId);
 	}
 
-	@Get(":organizationId/current-subscription")
-	@UseGuards(JwtAuthGuard)
-	@ApiBearerAuth()
-	@ApiOperation({ summary: "Get the organization's current subscription" })
-	@ApiParam({ name: "organizationId", description: "Organization ID" })
-	@ApiResponse({ status: 200, description: "Subscription returned" })
-	getSubscription(
-		@Param("organizationId") organizationId: string,
-		@CurrentUser("id") userId: string,
-	) {
-		return this.organizationService.getSubscription(organizationId, userId);
-	}
-
 	@Patch(":organizationId/subscription")
 	@UseGuards(JwtAuthGuard)
 	@ApiBearerAuth()

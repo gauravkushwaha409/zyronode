@@ -18,8 +18,6 @@ export const ENDPOINTS = {
 		MEMBERS: (organizationId: string) =>
 			`/organization/${organizationId}/members`,
 		PLANS: "/organization/plans",
-		CURRENT_SUBSCRIPTION: (organizationId: string) =>
-			`/organization/${organizationId}/current-subscription`,
 	},
 	BILLING: {
 		// zyronode server endpoints (implemented)

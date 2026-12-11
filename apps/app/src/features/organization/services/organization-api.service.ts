@@ -51,19 +51,6 @@ class OrganizationApiServices extends BaseAPIService {
 			OrganizationMembers.OrganizationMembersAxiosResponse
 		>(CONFIG.ENDPOINTS.ORGANIZATION.MEMBERS(organizationId), axiosConfiguration);
 	}
-
-	async getCurrentSubscription(
-		organizationId: string,
-		axiosConfiguration?: AxiosRequestConfig,
-	) {
-		return super.get<
-			OrganizationSubscriptionQuery.ResponsePayload,
-			OrganizationSubscriptionQuery.AxiosResponse
-		>(
-			CONFIG.ENDPOINTS.ORGANIZATION.CURRENT_SUBSCRIPTION(organizationId),
-			axiosConfiguration,
-		);
-	}
 }
 
 export const organizationApiService = new OrganizationApiServices(apiClient);

@@ -39,8 +39,6 @@ export default function BillingSubscriptionPage() {
 							render="tabs"
 						/>
 
-						{/* View-only members get every tab with its change controls left
-                out (see useBillingAccess at each control). */}
 						<TabbedDashboard
 							dashboard={step}
 							TabButton={TabbedDashboardButtons.UnderlineTextButton}

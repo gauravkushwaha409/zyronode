@@ -10,7 +10,7 @@ import {
 	Typography,
 } from "@package/ui";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { useCurrentOrganizationSubscriptionQuery } from "@/features/organization/hooks/query";
+import { useCurrentSubscription } from "@/features/settings/billing-subscription/hooks/query/use-current-subscription.query";
 
 interface SidebarFooterProps {
 	open: boolean;
@@ -27,9 +27,9 @@ export function SidebarFooter({
 }: SidebarFooterProps) {
 	const navigate = useNavigate();
 	const { organization } = useParams({ strict: false });
-	const subscriptionQuery = useCurrentOrganizationSubscriptionQuery(
-		organization ?? "",
-	);
+	const subscriptionQuery = useCurrentSubscription({
+		refetchOnMount: "always",
+	});
 	const subscription = subscriptionQuery.data?.data?.data;
 	const profile = userData?.data?.data?.profile;
 	const firstName = userData?.data?.data?.firstName ?? "";
@@ -51,15 +51,10 @@ export function SidebarFooter({
 							<Typography.T5 weight="semibold" className="truncate text-gray-950">
 								{subscriptionQuery.isPending
 									? "Loading…"
-									: (subscription?.plan?.name ?? "No plan")}
+									: (subscription?.plan_id ?? "No plan")}
 							</Typography.T5>
 						</div>
 					</div>
-					{subscription?.subscriptionStatus && (
-						<Typography.T5 className="mt-2 text-gray-500">
-							{subscription.subscriptionStatus.replaceAll("_", " ")}
-						</Typography.T5>
-					)}
 					<Button
 						variant="outline"
 						size="sm"
