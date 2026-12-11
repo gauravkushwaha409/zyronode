@@ -9,6 +9,8 @@ import { useBillingNavigation } from "../../hooks/custom/use-billing-navigation"
 import { usePlanChangeFlow } from "../../hooks/custom/use-plan-change-flow";
 import { useUpgradeReviewDialog } from "../../hooks/dialog/use-subscription-dialog";
 import { useUpgradeSubscriptionMutation } from "../../hooks/mutation/use-upgrade-subscription.mutation";
+import { useCurrentSubscription } from "../../hooks/query/use-current-subscription.query";
+import { useListBillingPlans } from "../../hooks/query/use-list-billing-plans.query";
 import { useUpgradePreview } from "../../hooks/query/use-upgrade-preview.query";
 import type { BillingPlan } from "../../types/plan.types";
 import { formatPlanPrice } from "../choose-plan/plan-card";
@@ -62,10 +64,8 @@ function ChargeRow({
 }
 
 export function UpgradeReviewDialog() {
-	const { isOpen, close, dialogData } = useUpgradeReviewDialog();
-	const preview = useUpgradePreview(
-		isOpen && dialogData ? dialogData.selectedPlan.id : null,
-	);
+	const { close, selectedPlanId } = useUpgradeReviewDialog();
+	const preview = useUpgradePreview(selectedPlanId ?? null);
 	const upgradeMutation = useUpgradeSubscriptionMutation();
 	const { goToOverview } = useBillingNavigation();
 	const flow = usePlanChangeFlow({
@@ -77,8 +77,25 @@ export function UpgradeReviewDialog() {
 		successMessage: "Subscription upgraded successfully",
 	});
 
-	if (!dialogData) return null;
+	if (!selectedPlanId) return null;
 
+	const { data: plansResponse } = useListBillingPlans();
+	const plans = plansResponse?.data?.data ?? [];
+	const { data: subscriptionResponse } = useCurrentSubscription();
+	const subscription = subscriptionResponse?.data?.data ?? null;
+
+	const selectedPlan = plans.find((p) => p.id === selectedPlanId) ?? null;
+	const currentPlan = subscription
+		? (plans.find((p) => p.id === subscription.plan_id) ?? null)
+		: null;
+
+	if (!selectedPlan || !currentPlan) return null;
+
+	const previewData = preview.data?.data?.data;
+	const newPlanCents = Math.round(selectedPlan.price * 100);
+	const previewErrorBody = preview.error?.response?.data;
+	const isIntervalMismatch =
+		previewErrorBody?.errors?.reason === "billing_interval_mismatch";
 	const isBusy = upgradeMutation.isPending || flow.isBusy;
 	const declined =
 		getErrorCode(upgradeMutation.error) ===
@@ -86,28 +103,35 @@ export function UpgradeReviewDialog() {
 	const inlineError =
 		flow.error ?? (declined ? checkoutErrorMessage(upgradeMutation.error) : null);
 
-	function handleOpenChange(open: boolean) {
-		// Closing mid-check would orphan the bank's challenge.
-		if (open || isBusy) return;
-		upgradeMutation.reset();
-		flow.setError(null);
-		close();
+	if (preview.isLoading) {
+		return (
+			<DialogWrapper
+				dialogHeaderProps={{
+					className: "border-b border-b-gray-200",
+				}}
+				open
+				onOpenChange={() => close()}
+				title="Review your upgrade"
+				size="sm"
+				dialogContentProps={{
+					className: "w-full h-full",
+					position: "right-bottom",
+				}}
+			>
+				<div className="flex items-center justify-center p-8">
+					<Skeleton className="h-6 w-32" />
+				</div>
+			</DialogWrapper>
+		);
 	}
-
-	const { currentPlan, selectedPlan } = dialogData;
-	const previewData = preview.data?.data?.data;
-	const newPlanCents = Math.round(selectedPlan.price * 100);
-	const previewErrorBody = preview.error?.response?.data;
-	const isIntervalMismatch =
-		previewErrorBody?.errors?.reason === "billing_interval_mismatch";
 
 	return (
 		<DialogWrapper
 			dialogHeaderProps={{
 				className: "border-b border-b-gray-200",
 			}}
-			open={isOpen}
-			onOpenChange={handleOpenChange}
+			open
+			onOpenChange={() => close()}
 			title="Review your upgrade"
 			size="sm"
 			dialogContentProps={{
@@ -116,11 +140,7 @@ export function UpgradeReviewDialog() {
 			}}
 			footer={
 				<div className="grid grid-cols-2 gap-3 px-5 pb-5 ">
-					<Button
-						variant="secondary"
-						disabled={isBusy}
-						onClick={() => handleOpenChange(false)}
-					>
+					<Button variant="secondary" disabled={isBusy} onClick={() => close()}>
 						Back
 					</Button>
 					<Button
@@ -177,12 +197,10 @@ export function UpgradeReviewDialog() {
 				</div>
 
 				{/* Charges */}
-				{preview.isLoading ? (
-					<Skeleton className="h-6 w-full" />
-				) : previewData ? (
+				{previewData ? (
 					<div className="flex flex-col gap-3 border-t border-gray-200 pt-6">
 						{/* The preview has no line items: the new plan's full price,
-                less what proration takes off, is the charge before tax. */}
+                    less what proration takes off, is the charge before tax. */}
 						<ChargeRow
 							label="Prorated adjustment"
 							value={Math.abs(newPlanCents - previewData.amount_due)}
@@ -246,6 +264,7 @@ export function UpgradeReviewDialog() {
 		</DialogWrapper>
 	);
 }
+
 interface PlanCardProps {
 	planName: string;
 	price: number;

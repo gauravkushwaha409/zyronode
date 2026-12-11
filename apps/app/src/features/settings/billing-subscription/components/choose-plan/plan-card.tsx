@@ -131,10 +131,10 @@ export function PlanCard({
 		}
 		if (!currentPlan) return;
 		if (isDowngrade) {
-			downgradeReviewDialog.open({ currentPlan, selectedPlan: plan });
+			downgradeReviewDialog.open(plan.id);
 			return;
 		}
-		upgradeReviewDialog.open({ currentPlan, selectedPlan: plan });
+		upgradeReviewDialog.open(plan.id);
 	}
 	const isStarterPlan = planKey === "starter";
 	const isDisabled = isCurrent || isUnavailable;

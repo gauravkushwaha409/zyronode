@@ -8,6 +8,8 @@ import { downgradeOverLimitFromError } from "../../helpers/over-limit";
 import { usePlanChangeFlow } from "../../hooks/custom/use-plan-change-flow";
 import { useSwitchToAnnualDialog } from "../../hooks/dialog/use-subscription-dialog";
 import { useSwitchCycleToAnnualMutation } from "../../hooks/mutation/use-switch-cycle-to-annual.mutation";
+import { useCurrentSubscription } from "../../hooks/query/use-current-subscription.query";
+import { useListBillingPlans } from "../../hooks/query/use-list-billing-plans.query";
 import { useSwitchToAnnualPreview } from "../../hooks/query/use-switch-to-annual-preview.query";
 import { OverLimitList } from "./over-limit-list";
 
@@ -30,17 +32,27 @@ function PlanBadge({ name }: { name: string }) {
 }
 
 export function SwitchToAnnualDialog() {
-	const { isOpen, close, dialogData } = useSwitchToAnnualDialog();
-	const preview = useSwitchToAnnualPreview(
-		isOpen && dialogData ? dialogData.targetPlan.slug : null,
-	);
+	const { close, planSlug } = useSwitchToAnnualDialog();
+	const preview = useSwitchToAnnualPreview(planSlug ?? null);
 	const switchToAnnual = useSwitchCycleToAnnualMutation();
 	const flow = usePlanChangeFlow({
 		onDone: close,
 		successMessage: "Switched to annual billing",
 	});
 
-	if (!dialogData) return null;
+	if (!planSlug) return null;
+
+	const { data: plansResponse } = useListBillingPlans();
+	const plans = plansResponse?.data?.data ?? [];
+	const { data: subscriptionResponse } = useCurrentSubscription();
+	const subscription = subscriptionResponse?.data?.data ?? null;
+
+	const targetPlan = plans.find((p) => p.slug === planSlug) ?? null;
+	const currentPlan = subscription
+		? (plans.find((p) => p.id === subscription.plan_id) ?? null)
+		: null;
+
+	if (!targetPlan || !currentPlan) return null;
 
 	const isBusy = switchToAnnual.isPending || flow.isBusy;
 	const declined =
@@ -60,13 +72,12 @@ export function SwitchToAnnualDialog() {
 		close();
 	}
 
-	const { currentPlan, targetPlan } = dialogData;
 	const previewData = preview.data?.data?.data;
 
 	return (
 		<DialogWrapper
 			dialogHeaderProps={{ className: "border-b border-b-gray-200" }}
-			open={isOpen}
+			open
 			onOpenChange={handleOpenChange}
 			title="Switch to annual billing"
 			size="sm"

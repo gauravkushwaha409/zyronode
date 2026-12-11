@@ -10,7 +10,9 @@ import {
 import { STORAGE_USAGE_KEY } from "../../helpers/storage-usage";
 import { useDowngradeReviewDialog } from "../../hooks/dialog/use-subscription-dialog";
 import { useScheduleDowngradeMutation } from "../../hooks/mutation/use-schedule-downgrade.mutation";
+import { useCurrentSubscription } from "../../hooks/query/use-current-subscription.query";
 import { useDowngradePreview } from "../../hooks/query/use-downgrade-preview.query";
+import { useListBillingPlans } from "../../hooks/query/use-list-billing-plans.query";
 import { useUsage } from "../../hooks/query/use-usage.query";
 import type { BillingPlan } from "../../types/plan.types";
 import { formatPlanPrice } from "../choose-plan/plan-card";
@@ -41,18 +43,27 @@ function formatDate(value: string | null) {
 }
 
 export function DowngradeReviewDialog() {
-	const { isOpen, close, dialogData } = useDowngradeReviewDialog();
-	const preview = useDowngradePreview(
-		isOpen && dialogData ? dialogData.selectedPlan.id : null,
-	);
+	const { close, selectedPlanId } = useDowngradeReviewDialog();
+	const preview = useDowngradePreview(selectedPlanId ?? null);
 	const scheduleDowngrade = useScheduleDowngradeMutation();
-	const usage = useUsage({ enabled: isOpen });
+	const usage = useUsage({ enabled: !!selectedPlanId });
 	// One acknowledgement per opening: closing the dialog forgets it.
 	const [acknowledged, setAcknowledged] = useState(false);
 
-	if (!dialogData) return null;
+	if (!selectedPlanId) return null;
 
-	const { currentPlan, selectedPlan } = dialogData;
+	const { data: plansResponse } = useListBillingPlans();
+	const plans = plansResponse?.data?.data ?? [];
+	const { data: subscriptionResponse } = useCurrentSubscription();
+	const subscription = subscriptionResponse?.data?.data ?? null;
+
+	const selectedPlan = plans.find((p) => p.id === selectedPlanId) ?? null;
+	const currentPlan = subscription
+		? (plans.find((p) => p.id === subscription.plan_id) ?? null)
+		: null;
+
+	if (!selectedPlan || !currentPlan) return null;
+
 	const previewData = preview.data?.data?.data;
 	const effectiveAt = formatDate(previewData?.effective_at ?? null);
 	const storageUsed = usage.data?.data?.data?.rows.find(
@@ -76,12 +87,34 @@ export function DowngradeReviewDialog() {
 		close();
 	};
 
+	if (preview.isLoading) {
+		return (
+			<DialogWrapper
+				dialogHeaderProps={{
+					className: "border-b border-b-gray-200",
+				}}
+				open
+				onOpenChange={closeDialog}
+				title="Schedule downgrade"
+				size="sm"
+				dialogContentProps={{
+					className: "w-full h-full",
+					position: "right-bottom",
+				}}
+			>
+				<div className="flex items-center justify-center p-8">
+					<Skeleton className="h-6 w-32" />
+				</div>
+			</DialogWrapper>
+		);
+	}
+
 	return (
 		<DialogWrapper
 			dialogHeaderProps={{
 				className: "border-b border-b-gray-200",
 			}}
-			open={isOpen}
+			open
 			onOpenChange={closeDialog}
 			title="Schedule downgrade"
 			size="sm"
@@ -205,6 +238,7 @@ export function DowngradeReviewDialog() {
 		</DialogWrapper>
 	);
 }
+
 interface PlanCardProps {
 	planName: string;
 	price: number;

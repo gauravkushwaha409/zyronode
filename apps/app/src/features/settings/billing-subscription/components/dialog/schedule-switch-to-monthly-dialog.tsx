@@ -4,6 +4,7 @@ import { downgradeOverLimitFromError } from "../../helpers/over-limit";
 import { useScheduleSwitchToMonthlyDialog } from "../../hooks/dialog/use-subscription-dialog";
 import { useScheduleCycleSwitchToMonthlyMutation } from "../../hooks/mutation/use-schedule-cycle-switch-to-monthly.mutation";
 import { useCurrentSubscription } from "../../hooks/query/use-current-subscription.query";
+import { useListBillingPlans } from "../../hooks/query/use-list-billing-plans.query";
 import { useSwitchToMonthlyPreview } from "../../hooks/query/use-switch-to-monthly-preview.query";
 import { OverLimitList } from "./over-limit-list";
 
@@ -15,34 +16,55 @@ function formatPrice(price: number, currency: string) {
 }
 
 export function ScheduleSwitchToMonthlyDialog() {
-	const { isOpen, close, dialogData } = useScheduleSwitchToMonthlyDialog();
+	const { close, targetPlanSlug } = useScheduleSwitchToMonthlyDialog();
+	const preview = useSwitchToMonthlyPreview(targetPlanSlug ?? null);
 	const scheduleSwitch = useScheduleCycleSwitchToMonthlyMutation();
-	const preview = useSwitchToMonthlyPreview(
-		isOpen && dialogData ? dialogData.targetPlan.slug : null,
-	);
 	const { data: subscriptionResponse } = useCurrentSubscription();
 
-	if (!dialogData) return null;
+	if (!targetPlanSlug) return null;
 
-	const { currentPlan, targetPlan } = dialogData;
+	const { data: plansResponse } = useListBillingPlans();
+	const plans = plansResponse?.data?.data ?? [];
+	const subscription = subscriptionResponse?.data?.data ?? null;
+
+	const targetPlan = plans.find((p) => p.slug === targetPlanSlug) ?? null;
+	const currentPlan = subscription
+		? (plans.find((p) => p.id === subscription.plan_id) ?? null)
+		: null;
+
+	if (!targetPlan || !currentPlan) return null;
+
 	const previewData = preview.data?.data?.data;
 	const effectiveIso =
-		previewData?.effective_at ??
-		subscriptionResponse?.data?.data?.current_period_end ??
-		null;
+		previewData?.effective_at ?? subscription?.current_period_end ?? null;
 	const effectiveAt = formatDate(effectiveIso);
-	// A switch onto a plan the workspace is over is refused with the same
-	// list as a downgrade (P4): shown here, and the switch waits until it fits.
+	const isBusy = scheduleSwitch.isPending;
 	const overEntries = downgradeOverLimitFromError(scheduleSwitch.error) ?? [];
-	const closeDialog = () => {
+
+	function closeDialog() {
 		scheduleSwitch.reset();
 		close();
-	};
+	}
+
+	if (preview.isLoading) {
+		return (
+			<DialogWrapper
+				open
+				onOpenChange={closeDialog}
+				title="Switch to monthly billing"
+				size="sm"
+			>
+				<div className="flex items-center justify-center p-8">
+					<Skeleton className="h-6 w-32" />
+				</div>
+			</DialogWrapper>
+		);
+	}
 
 	return (
 		<DialogWrapper
 			dialogHeaderProps={{ className: "border-b border-b-gray-200" }}
-			open={isOpen}
+			open
 			onOpenChange={closeDialog}
 			title="Switch to monthly billing"
 			size="sm"
@@ -54,7 +76,7 @@ export function ScheduleSwitchToMonthlyDialog() {
 					<Button
 						variant="alert"
 						disabled={!previewData || overEntries.length > 0}
-						isPending={scheduleSwitch.isPending}
+						isPending={isBusy}
 						onClick={() => {
 							scheduleSwitch.mutate(
 								{ plan_id: targetPlan.slug },
@@ -115,6 +137,7 @@ export function ScheduleSwitchToMonthlyDialog() {
 						</div>
 					</div>
 				</div>
+
 				{preview.isError && (
 					<div className="flex flex-col items-start gap-2">
 						<Typography.T4 role="alert" className="text-alert-500">
@@ -125,7 +148,17 @@ export function ScheduleSwitchToMonthlyDialog() {
 						</Button>
 					</div>
 				)}
-				{preview.isLoading && <Skeleton className="h-6 w-full" />}
+
+				{previewData && (
+					<div className="flex items-center justify-between">
+						<Typography.T4 className="font-medium text-gray-600">
+							Total due today
+						</Typography.T4>
+						<Typography.T4 className="font-semibold text-gray-950">
+							{formatPrice(previewData.total / 100, previewData.currency)}
+						</Typography.T4>
+					</div>
+				)}
 			</div>
 		</DialogWrapper>
 	);

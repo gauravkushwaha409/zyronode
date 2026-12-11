@@ -1,5 +1,9 @@
 import { useCardSetupReturn } from "../../hooks/custom/use-card-setup-return";
 import { usePaymentMethodSetupRedirect } from "../../hooks/custom/use-payment-method-setup-redirect";
+import {
+	useScheduleSwitchToMonthlyDialog,
+	useSwitchToAnnualDialog,
+} from "../../hooks/dialog/use-subscription-dialog";
 import { AddCardDialog } from "./add-card-dialog";
 import { CancelCheckoutAttemptDialog } from "./cancel-checkout-attempt-dialog";
 import { ManagePaymentDialog } from "./manage-payment-dialog";
@@ -12,14 +16,11 @@ import { SwitchToAnnualDialog } from "./switch-to-annual-dialog";
 import { UpcomingInvoiceDialog } from "./upcoming-invoice-dialog";
 
 export function RenderSubscriptionDialog() {
-	// Stripe redirects back to whichever billing-subscription page the user
-	// started the hosted card-setup session from (see
-	// buildPaymentMethodSetupRedirectUrls) -- this is the shared mount point
-	// for every page under that section, so it's the right place to catch
-	// the return and confirm the setup regardless of which tab is active.
 	usePaymentMethodSetupRedirect();
-	// And the return from a redirect during an in-app card setup.
 	useCardSetupReturn();
+
+	const { isOpen: isSwitchToAnnualOpen } = useSwitchToAnnualDialog();
+	const { isOpen: isSwitchToMonthlyOpen } = useScheduleSwitchToMonthlyDialog();
 
 	return (
 		<>
@@ -31,8 +32,8 @@ export function RenderSubscriptionDialog() {
 			<AddCardDialog />
 			<UpcomingInvoiceDialog />
 			<RetryPaymentDialog />
-			<SwitchToAnnualDialog />
-			<ScheduleSwitchToMonthlyDialog />
+			{isSwitchToAnnualOpen && <SwitchToAnnualDialog />}
+			{isSwitchToMonthlyOpen && <ScheduleSwitchToMonthlyDialog />}
 		</>
 	);
 }

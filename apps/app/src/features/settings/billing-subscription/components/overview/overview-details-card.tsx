@@ -109,24 +109,14 @@ export function OverviewDetailsCard({
 					<CycleSwitchAction
 						label={`Switch to annual billing and pay ${formatMoney(sameTierAnnual.price, sameTierAnnual.currency)}/year`}
 						actionText="Switch"
-						onAction={() =>
-							switchToAnnualDialog.open({
-								currentPlan: plan,
-								targetPlan: sameTierAnnual,
-							})
-						}
+						onAction={() => switchToAnnualDialog.open(sameTierAnnual.slug)}
 					/>
 				)}
 				{canManage && canScheduleSwitchToMonthly && sameTierMonthly && (
 					<CycleSwitchAction
 						label="Prefer monthly billing?"
 						actionText="Switch to monthly"
-						onAction={() =>
-							scheduleSwitchToMonthlyDialog.open({
-								currentPlan: plan,
-								targetPlan: sameTierMonthly,
-							})
-						}
+						onAction={() => scheduleSwitchToMonthlyDialog.open(sameTierMonthly.slug)}
 					/>
 				)}
 				{canManage && isCycleSwitchScheduled && (

@@ -1,6 +1,6 @@
+import { useQueryParams } from "@package/hooks";
 import { useDialogOpen } from "@/stores/use-dialog-open.store";
 import type { Invoice } from "../../types/billing-history.types";
-import type { BillingPlan } from "../../types/plan.types";
 import { BILLING_DIALOG_KEY } from "./billing-dialog-keys";
 
 export function useSubscriptionCancelDialog() {
@@ -57,38 +57,91 @@ export function useAddCardDialog() {
 }
 
 export function useUpgradeReviewDialog() {
-	return useDialogOpen<{
-		currentPlan: BillingPlan;
-		selectedPlan: BillingPlan;
-	}>({
-		key: BILLING_DIALOG_KEY.UPGRADE_REVIEW,
-	});
+	const { set, remove, value } = useQueryParams();
+
+	const isOpen = value["upgrade-review"] === "active";
+	const selectedPlanId = value["upgrade-plan"] ?? undefined;
+
+	const open = (selectedPlanId: string) => {
+		set({ "upgrade-review": "active", "upgrade-plan": selectedPlanId });
+	};
+
+	const close = () => {
+		remove(["upgrade-review", "upgrade-plan"]);
+	};
+
+	return {
+		isOpen,
+		selectedPlanId,
+		open,
+		close,
+	};
 }
+
 export function useDowngradeReviewDialog() {
-	return useDialogOpen<{
-		currentPlan: BillingPlan;
-		selectedPlan: BillingPlan;
-	}>({
-		key: BILLING_DIALOG_KEY.DOWNGRADE_REVIEW,
-	});
+	const { set, remove, value } = useQueryParams();
+
+	const isOpen = value["downgrade-review"] === "active";
+	const selectedPlanId = value["downgrade-plan"] ?? undefined;
+
+	const open = (selectedPlanId: string) => {
+		set({ "downgrade-review": "active", "downgrade-plan": selectedPlanId });
+	};
+
+	const close = () => {
+		remove(["downgrade-review", "downgrade-plan"]);
+	};
+
+	return {
+		isOpen,
+		selectedPlanId,
+		open,
+		close,
+	};
 }
 
 export function useSwitchToAnnualDialog() {
-	return useDialogOpen<{
-		currentPlan: BillingPlan;
-		targetPlan: BillingPlan;
-	}>({
-		key: BILLING_DIALOG_KEY.SWITCH_TO_ANNUAL,
-	});
+	const { set, remove, value } = useQueryParams();
+
+	const isOpen = value["switch-to-annual"] === "active";
+	const planSlug = value["plan"] ?? undefined;
+
+	const open = (targetPlanSlug: string) => {
+		set({ "switch-to-annual": "active", plan: targetPlanSlug });
+	};
+
+	const close = () => {
+		remove(["switch-to-annual", "plan"]);
+	};
+
+	return {
+		isOpen,
+		planSlug,
+		open,
+		close,
+	};
 }
 
 export function useScheduleSwitchToMonthlyDialog() {
-	return useDialogOpen<{
-		currentPlan: BillingPlan;
-		targetPlan: BillingPlan;
-	}>({
-		key: BILLING_DIALOG_KEY.SCHEDULE_SWITCH_TO_MONTHLY,
-	});
+	const { set, remove, value } = useQueryParams();
+
+	const isOpen = value["switch-to-monthly"] === "active";
+	const targetPlanSlug = value["monthly-plan"] ?? undefined;
+
+	const open = (targetPlanSlug: string) => {
+		set({ "switch-to-monthly": "active", "monthly-plan": targetPlanSlug });
+	};
+
+	const close = () => {
+		remove(["switch-to-monthly", "monthly-plan"]);
+	};
+
+	return {
+		isOpen,
+		targetPlanSlug,
+		open,
+		close,
+	};
 }
 
 export function useCancelCheckoutAttemptDialog() {

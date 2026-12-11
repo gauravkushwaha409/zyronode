@@ -23,6 +23,10 @@ import {
 	planTierKey,
 	selfServeTiers,
 } from "@/features/settings/billing-subscription/helpers/plan-tier";
+import {
+	useDowngradeReviewDialog,
+	useUpgradeReviewDialog,
+} from "@/features/settings/billing-subscription/hooks/dialog/use-subscription-dialog";
 import { useCurrentSubscription } from "@/features/settings/billing-subscription/hooks/query/use-current-subscription.query";
 import { useListWorkspacePlans } from "@/features/settings/billing-subscription/hooks/query/use-list-workspace-plans.query";
 
@@ -32,6 +36,9 @@ export default function ChoosePlanPage() {
 	const { data: plansResponse, isLoading: isPlansLoading } =
 		useListWorkspacePlans();
 	const { data: subscriptionResponse } = useCurrentSubscription();
+
+	const { isOpen: isUpgradeOpen } = useUpgradeReviewDialog();
+	const { isOpen: isDowngradeOpen } = useDowngradeReviewDialog();
 
 	const plans = plansResponse?.data?.data ?? [];
 	const currentPlanId = subscriptionResponse?.data?.data?.plan_id ?? null;
@@ -57,8 +64,8 @@ export default function ChoosePlanPage() {
 	return (
 		<BillingAccessGate>
 			<div className="flex flex-col gap-5 items-start px-[44px] py-6">
-				<UpgradeReviewDialog />
-				<DowngradeReviewDialog />
+				{isUpgradeOpen && <UpgradeReviewDialog />}
+				{isDowngradeOpen && <DowngradeReviewDialog />}
 				<Button
 					variant="ghost"
 					className="w-fit border border-gray-200 text-gray-800 text-[12px]"
