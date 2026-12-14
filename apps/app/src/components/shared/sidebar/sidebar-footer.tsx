@@ -9,11 +9,12 @@ import {
 } from "@package/ui";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useSidebarDropdown } from "@/components/shared/sidebar/hooks/use-sidebar-dropdown";
+import type { MeQuery } from "@/features/auth/types";
 import { useCurrentSubscription } from "@/features/settings/billing-subscription/hooks/query/use-current-subscription.query";
 
 interface SidebarFooterProps {
 	open: boolean;
-	userData: any;
+	userData: MeQuery.MeQueryAxiosResponse | undefined;
 }
 
 export function SidebarFooter({

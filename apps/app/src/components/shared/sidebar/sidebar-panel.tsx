@@ -1,4 +1,5 @@
 import { cn } from "@package/ui";
+import type { MeQuery } from "@/features/auth/types";
 import type { OrganizationList } from "@/features/organization/types";
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_ICON } from "./sidebar.constants";
 import type { SidebarItems } from "./sidebar.types";
@@ -13,7 +14,7 @@ interface SidebarPanelProps {
 	hovered: boolean;
 	pathname: string;
 	sidebarData: SidebarItems;
-	userData: any;
+	userData: MeQuery.MeQueryAxiosResponse | undefined;
 	currentOrganization?: OrganizationList.OrganizationItem;
 	otherOrganizations: OrganizationList.OrganizationItem[];
 	onSwitchOrganization: (organizationId: string) => void;
