@@ -6,7 +6,7 @@ import {
 import { PrismaService } from "../../prisma/prisma.service";
 
 @Injectable()
-export class OrganizationRepository {
+export class BillingOrganizationRepository {
 	constructor(private readonly prisma: PrismaService) {}
 
 	async findOrganizationAndMember(userId: string, organizationId?: string) {

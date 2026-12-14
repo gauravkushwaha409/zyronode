@@ -23,7 +23,7 @@ import {
 	subscriptionItem,
 	subscriptionPriceId,
 } from "../plan-variant";
-import { OrganizationRepository } from "../repositories/billing-organization.repository";
+import { BillingOrganizationRepository } from "../repositories/billing-organization.repository";
 import {
 	planChangeKey,
 	SubscriptionHistoryService,
@@ -68,8 +68,8 @@ export class BillingService {
 	private readonly logger = new Logger(BillingService.name);
 	constructor(
 		private stripeService: StripeService,
-		private organizations: BillingOrganizationService,
-		private organizationRepository: OrganizationRepository,
+		private billingOrganizationService: BillingOrganizationService,
+		private billingOrganizationRepository: BillingOrganizationRepository,
 		private sync: BillingSyncService,
 		private schedules: SubscriptionScheduleService,
 		private history: SubscriptionHistoryService,
@@ -125,8 +125,7 @@ export class BillingService {
 	 * @see listWorkspaceBillingPlans — the only caller of this private method.
 	 */
 	private async listBillingPlans() {
-		const plans = await this.organizationRepository.findActivePlans();
-		console.log("listBillingPlans plans", plans);
+		const plans = await this.billingOrganizationRepository.findActivePlans();
 		return plans.flatMap((plan) => this.billingPlanVariants(plan));
 	}
 
@@ -136,7 +135,6 @@ export class BillingService {
 	 */
 	async listWorkspaceBillingPlans() {
 		const plans = await this.listBillingPlans();
-		console.log("billing varient ---->", plans);
 		return plans.map((plan) => ({
 			...plan,
 			can_purchase: plan.price > 0 && plan.has_active_stripe_price,
@@ -148,10 +146,11 @@ export class BillingService {
 		userId: string,
 		organizationId: string | undefined,
 	) {
-		const { organization } = await this.organizations.getMemberOrganization(
-			userId,
-			organizationId,
-		);
+		const { organization } =
+			await this.billingOrganizationService.getMemberOrganization(
+				userId,
+				organizationId,
+			);
 		const plan = organization.plan;
 
 		let subscription: Stripe.Subscription | null = null;
@@ -239,7 +238,9 @@ export class BillingService {
 
 	private async scheduledPlanVariantId(scheduled: ScheduledChange | null) {
 		if (!scheduled) return null;
-		const plan = await this.organizationRepository.findPlanById(scheduled.planId);
+		const plan = await this.billingOrganizationRepository.findPlanById(
+			scheduled.planId,
+		);
 		return plan ? planVariantId(plan.serialId, scheduled.interval) : null;
 	}
 
@@ -274,7 +275,8 @@ export class BillingService {
 	private async requirePlanVariant(
 		planId: string | number,
 	): Promise<PlanChangeTarget> {
-		const target = await this.organizations.resolvePlanVariant(planId);
+		const target =
+			await this.billingOrganizationService.resolvePlanVariant(planId);
 		if (!target)
 			throw new NotFoundException({
 				message: "Plan not found",
@@ -284,7 +286,7 @@ export class BillingService {
 	}
 
 	private requirePriceId(target: PlanChangeTarget) {
-		const priceId = this.organizations.getStripePriceIdForPlan(
+		const priceId = this.billingOrganizationService.getStripePriceIdForPlan(
 			target.plan,
 			target.interval,
 		);
@@ -341,10 +343,11 @@ export class BillingService {
 		kind: PlanChangeKind,
 	) {
 		const stripe = this.requireStripe();
-		const organization = await this.organizations.getOwnerOrganization(
-			userId,
-			organizationId,
-		);
+		const organization =
+			await this.billingOrganizationService.getOwnerOrganization(
+				userId,
+				organizationId,
+			);
 		const subscription = await this.loadSubscriptionForChange(
 			organization.stripeSubscriptionId,
 		);
@@ -354,7 +357,9 @@ export class BillingService {
 		if (kind === "upgraded")
 			this.assertUpgrade(
 				subscription,
-				await this.organizations.resolvePlanFromStripePrice(item.price),
+				await this.billingOrganizationService.resolvePlanFromStripePrice(
+					item.price,
+				),
 				target,
 				priceId,
 			);
@@ -405,17 +410,18 @@ export class BillingService {
 		kind: PlanChangeKind,
 	): Promise<PlanChangeResult> {
 		const stripe = this.requireStripe();
-		const organization = await this.organizations.getOwnerOrganization(
-			userId,
-			organizationId,
-		);
+		const organization =
+			await this.billingOrganizationService.getOwnerOrganization(
+				userId,
+				organizationId,
+			);
 		const subscription = await this.loadSubscriptionForChange(
 			organization.stripeSubscriptionId,
 		);
 		const item = subscriptionItem(subscription);
 		if (!item) throw new BadRequestException("The subscription has no items");
 		const priceId = this.requirePriceId(target);
-		const from = await this.organizations.resolvePlanFromStripePrice(
+		const from = await this.billingOrganizationService.resolvePlanFromStripePrice(
 			subscriptionItem(subscription)?.price,
 		);
 		if (kind === "upgraded")
@@ -546,10 +552,11 @@ export class BillingService {
 		organizationId: string | undefined,
 	): Promise<PlanChangeResult> {
 		const stripe = this.requireStripe();
-		const organization = await this.organizations.getOwnerOrganization(
-			userId,
-			organizationId,
-		);
+		const organization =
+			await this.billingOrganizationService.getOwnerOrganization(
+				userId,
+				organizationId,
+			);
 		if (!organization.stripeSubscriptionId)
 			throw new BadRequestException({
 				message: "This organization has no active subscription",
@@ -606,13 +613,16 @@ export class BillingService {
 		appliedItem: Stripe.SubscriptionItem | undefined,
 	) {
 		const priceId = priceIdOf(appliedItem?.price);
-		const to = await this.organizations.resolvePlanFromStripePrice(
+		const to = await this.billingOrganizationService.resolvePlanFromStripePrice(
 			appliedItem?.price,
 		);
 		if (!appliedItem || !priceId || !to)
 			return this.planChangeResponse(subscription, "applied", null, 0);
 
-		const from = await this.organizations.resolvePlanFromStripePrice(fromPriceId);
+		const from =
+			await this.billingOrganizationService.resolvePlanFromStripePrice(
+				fromPriceId,
+			);
 		await this.recordPlanChange(
 			organizationId,
 			userId,
@@ -645,10 +655,11 @@ export class BillingService {
 		interval: "month" | "year",
 	) {
 		const stripe = this.requireStripe();
-		const organization = await this.organizations.getOwnerOrganization(
-			userId,
-			organizationId,
-		);
+		const organization =
+			await this.billingOrganizationService.getOwnerOrganization(
+				userId,
+				organizationId,
+			);
 		if (
 			organization.stripeSubscriptionId &&
 			ACTIVE_SUBSCRIPTION_STATUSES.has(organization.subscriptionStatus ?? "")
@@ -658,7 +669,7 @@ export class BillingService {
 				error_code: "subscription_already_active",
 			});
 		// planId comes from the frontend as the plan's UUID id
-		const plan = await this.organizationRepository.findPlanById(planId);
+		const plan = await this.billingOrganizationRepository.findPlanById(planId);
 		if (!plan) throw new NotFoundException("Plan not found");
 		const priceId =
 			interval === "year" ? plan.stripeAnnualPriceId : plan.stripeMonthlyPriceId;
@@ -675,7 +686,7 @@ export class BillingService {
 					})
 				).id;
 		if (!organization.stripeCustomerId)
-			await this.organizationRepository.updateStripeCustomerId(
+			await this.billingOrganizationRepository.updateStripeCustomerId(
 				organizationId,
 				customer,
 			);
@@ -698,8 +709,11 @@ export class BillingService {
 		planId: string,
 		interval: "month" | "year",
 	) {
-		await this.organizations.getOwnerOrganization(userId, organizationId);
-		const plan = await this.organizationRepository.findPlanById(planId);
+		await this.billingOrganizationService.getOwnerOrganization(
+			userId,
+			organizationId,
+		);
+		const plan = await this.billingOrganizationRepository.findPlanById(planId);
 		if (!plan) throw new NotFoundException("Plan not found");
 		const price = interval === "year" ? plan.annualPrice : plan.monthlyPrice;
 		return {
@@ -719,10 +733,11 @@ export class BillingService {
 
 	async createPortalSession(organizationId: string, userId: string) {
 		const stripe = this.requireStripe();
-		const organization = await this.organizations.getOwnerOrganization(
-			userId,
-			organizationId,
-		);
+		const organization =
+			await this.billingOrganizationService.getOwnerOrganization(
+				userId,
+				organizationId,
+			);
 		if (!organization.stripeCustomerId)
 			throw new NotFoundException(
 				"No Stripe customer exists for this organization",

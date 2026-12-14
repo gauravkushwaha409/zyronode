@@ -15,7 +15,6 @@ import type { Request } from "express";
 import { ActiveOrganizationId } from "../../common/decorator/active-organization.decorator";
 import { CurrentUser } from "../../common/decorator/current-user.decorator";
 import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
-import { CreateCheckoutSessionDto } from "../../organization/dto/create-checkout-session.dto";
 import { BillingService } from "../services/billing.service";
 import { BillingSyncService } from "../services/billing-sync.service";
 
@@ -26,23 +25,6 @@ export class BillingController {
 		private readonly billing: BillingService,
 		private readonly sync: BillingSyncService,
 	) {}
-
-	@Post("organizations/:organizationId/checkout-session")
-	@UseGuards(JwtAuthGuard)
-	@ApiBearerAuth()
-	@ApiOperation({ summary: "Create a Stripe Checkout subscription session" })
-	createCheckout(
-		@Param("organizationId") organizationId: string,
-		@Body() dto: CreateCheckoutSessionDto,
-		@CurrentUser("id") userId: string,
-	) {
-		return this.billing.createCheckoutSession(
-			organizationId,
-			userId,
-			dto.planId,
-			dto.interval,
-		);
-	}
 
 	@Post("checkout-sessions")
 	@UseGuards(JwtAuthGuard)

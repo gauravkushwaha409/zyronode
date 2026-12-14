@@ -14,13 +14,13 @@ import {
 	priceIdOf,
 	StripePriceRef,
 } from "../plan-variant";
-import { OrganizationRepository } from "../repositories/billing-organization.repository";
+import { BillingOrganizationRepository } from "../repositories/billing-organization.repository";
 
 @Injectable()
 export class BillingOrganizationService {
 	constructor(
 		private prisma: PrismaService,
-		private organizationRepository: OrganizationRepository,
+		private billingOrganizationRepository: BillingOrganizationRepository,
 	) {}
 
 	/**
@@ -56,7 +56,7 @@ export class BillingOrganizationService {
 	}
 
 	async getMemberOrganization(userId: string, organizationId?: string) {
-		return this.organizationRepository.findOrganizationAndMember(
+		return this.billingOrganizationRepository.findOrganizationAndMember(
 			userId,
 			organizationId,
 		);
@@ -77,7 +77,7 @@ export class BillingOrganizationService {
 	}
 
 	async getOrganizationMemberCount(organizationId: string) {
-		return this.organizationRepository.countMembers(organizationId);
+		return this.billingOrganizationRepository.countMembers(organizationId);
 	}
 
 	async resolvePlanVariant(
@@ -85,11 +85,12 @@ export class BillingOrganizationService {
 	): Promise<{ plan: Plan; interval: PlanInterval } | null> {
 		if (typeof planId === "number") {
 			const interval = planVariantInterval(planId);
-			const plan = await this.organizationRepository.findPlanByVariantId(planId);
+			const plan =
+				await this.billingOrganizationRepository.findPlanByVariantId(planId);
 			return plan ? { plan, interval } : null;
 		}
 
-		const plan = await this.organizationRepository.findPlanById(planId);
+		const plan = await this.billingOrganizationRepository.findPlanById(planId);
 		return plan ? { plan, interval: "monthly" } : null;
 	}
 
@@ -109,6 +110,8 @@ export class BillingOrganizationService {
 	}
 
 	async findPlanByStripePriceId(stripePriceId: string): Promise<Plan | null> {
-		return this.organizationRepository.findPlanByStripePriceId(stripePriceId);
+		return this.billingOrganizationRepository.findPlanByStripePriceId(
+			stripePriceId,
+		);
 	}
 }
