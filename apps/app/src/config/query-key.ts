@@ -13,7 +13,6 @@ export const QUERY_KEY = {
 			["organization", organizationId, "subscription"] as const,
 	},
 	BILLING: {
-		PLANS: ["billing-plans"],
 		// Under PLANS, so every PLANS invalidation also refreshes it.
 		WORKSPACE_PLANS: ["billing-plans", "workspace"],
 		ACCESS_CONTACTS: ["billing-access-contacts"],

@@ -10,8 +10,8 @@ import {
 	useSwitchToAnnualDialog,
 } from "../../hooks/dialog/use-subscription-dialog";
 import { useCancelScheduledCycleSwitchMutation } from "../../hooks/mutation/use-cancel-scheduled-cycle-switch.mutation";
-import { useListBillingPlans } from "../../hooks/query/use-list-billing-plans.query";
 import { useListInvoices } from "../../hooks/query/use-list-invoices.query";
+import { useListWorkspacePlans } from "../../hooks/query/use-list-workspace-plans.query";
 import type { BillingPlan } from "../../types/plan.types";
 import type { CurrentSubscriptionQuery } from "../../types/subscription.types";
 
@@ -39,7 +39,7 @@ export function OverviewDetailsCard({
 	const scheduleSwitchToMonthlyDialog = useScheduleSwitchToMonthlyDialog();
 	const cancelScheduledSwitch = useCancelScheduledCycleSwitchMutation();
 
-	const { data: plansResponse } = useListBillingPlans();
+	const { data: plansResponse } = useListWorkspacePlans();
 	const plans = plansResponse?.data?.data ?? [];
 
 	const isActivePaid =

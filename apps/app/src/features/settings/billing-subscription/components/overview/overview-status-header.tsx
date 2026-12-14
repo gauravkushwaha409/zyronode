@@ -12,7 +12,7 @@ import {
 import { planTierKey, selfServeTiers } from "../../helpers/plan-tier";
 import { useBillingAccess } from "../../hooks/custom/use-billing-access";
 import { useCancelScheduledDowngradeMutation } from "../../hooks/mutation/use-cancel-scheduled-downgrade.mutation";
-import { useListBillingPlans } from "../../hooks/query/use-list-billing-plans.query";
+import { useListWorkspacePlans } from "../../hooks/query/use-list-workspace-plans.query";
 import type { BillingPlan } from "../../types/plan.types";
 import type { CurrentSubscriptionQuery } from "../../types/subscription.types";
 import { ScheduledDeletionReminder } from "./scheduled-deletion-reminder";
@@ -231,7 +231,7 @@ export function OverviewStatusHeader({
 }) {
 	// Choose Plan, Resume and Manage Payment all need Manage billing.
 	const { access } = useBillingAccess();
-	const { data: plansResponse } = useListBillingPlans();
+	const { data: plansResponse } = useListWorkspacePlans();
 	const cancelScheduledDowngrade = useCancelScheduledDowngradeMutation();
 	const plans = plansResponse?.data?.data ?? [];
 	const scheduledTargetPlan =

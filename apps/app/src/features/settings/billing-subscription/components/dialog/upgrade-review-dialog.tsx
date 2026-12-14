@@ -10,7 +10,7 @@ import { usePlanChangeFlow } from "../../hooks/custom/use-plan-change-flow";
 import { useUpgradeReviewDialog } from "../../hooks/dialog/use-subscription-dialog";
 import { useUpgradeSubscriptionMutation } from "../../hooks/mutation/use-upgrade-subscription.mutation";
 import { useCurrentSubscription } from "../../hooks/query/use-current-subscription.query";
-import { useListBillingPlans } from "../../hooks/query/use-list-billing-plans.query";
+import { useListWorkspacePlans } from "../../hooks/query/use-list-workspace-plans.query";
 import { useUpgradePreview } from "../../hooks/query/use-upgrade-preview.query";
 import type { BillingPlan } from "../../types/plan.types";
 import { formatPlanPrice } from "../choose-plan/plan-card";
@@ -79,7 +79,7 @@ export function UpgradeReviewDialog() {
 
 	if (!selectedPlanId) return null;
 
-	const { data: plansResponse } = useListBillingPlans();
+	const { data: plansResponse } = useListWorkspacePlans();
 	const plans = plansResponse?.data?.data ?? [];
 	const { data: subscriptionResponse } = useCurrentSubscription();
 	const subscription = subscriptionResponse?.data?.data ?? null;

@@ -26,7 +26,6 @@ export const ENDPOINTS = {
 		// chatboq-parity paths for the billing-subscription feature. Routes in
 		// REAL_ROUTES (mock-billing-http) hit the server; the rest (access,
 		// usage, start-trial, storage, invoices) are still mocked there.
-		PLANS: "/billing/plans",
 		WORKSPACE_PLANS: "/billing/subscriptions/plans",
 		ACCESS: {
 			CONTACTS: "/billing/access/contacts",

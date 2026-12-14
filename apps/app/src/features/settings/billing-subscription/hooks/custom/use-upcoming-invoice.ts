@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { getUpcomingInvoice } from "../../helpers/upcoming-invoice";
 import { useCurrentSubscription } from "../query/use-current-subscription.query";
-import { useListBillingPlans } from "../query/use-list-billing-plans.query";
+import { useListWorkspacePlans } from "../query/use-list-workspace-plans.query";
 
 /**
  * Single source for the upcoming invoice so the Overview block and the
@@ -9,7 +9,7 @@ import { useListBillingPlans } from "../query/use-list-billing-plans.query";
  */
 export function useUpcomingInvoice() {
 	const { data: subscriptionResponse } = useCurrentSubscription();
-	const { data: plansResponse } = useListBillingPlans();
+	const { data: plansResponse } = useListWorkspacePlans();
 	const subscription = subscriptionResponse?.data?.data ?? null;
 
 	const upcoming = useMemo(() => {

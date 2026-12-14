@@ -17,7 +17,6 @@ export const REAL_ROUTES: ReadonlyArray<{
 	method: "GET" | "POST";
 	path: string;
 }> = [
-	{ method: "GET", path: "/billing/plans" },
 	{ method: "GET", path: "/billing/subscriptions/plans" },
 	{ method: "GET", path: "/billing/subscriptions/current-subscription" },
 	{ method: "GET", path: "/billing/subscriptions/history" },
@@ -646,7 +645,6 @@ const ROUTES: Route[] = [
 	},
 
 	// Plans
-	{ method: "GET", match: "/billing/plans", handler: () => ({ data: PLANS }) },
 	{
 		method: "GET",
 		match: "/billing/subscriptions/plans",

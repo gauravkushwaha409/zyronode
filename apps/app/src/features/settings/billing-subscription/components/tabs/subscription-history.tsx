@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { useOrganizationMembersQuery } from "@/features/team-management";
 import { formatDateTime } from "../../helpers/billing-dates";
 import { describeSubscriptionEvent } from "../../helpers/describe-subscription-event";
-import { useListBillingPlans } from "../../hooks/query/use-list-billing-plans.query";
+import { useListWorkspacePlans } from "../../hooks/query/use-list-workspace-plans.query";
 import { useSubscriptionHistoryQuery } from "../../hooks/query/use-subscription-history.query";
 import type { BillingPlan } from "../../types/plan.types";
 
@@ -12,7 +12,7 @@ export function SubscriptionHistory() {
 	const { data: historyResponse, isLoading: isHistoryLoading } =
 		useSubscriptionHistoryQuery();
 	const { data: plansResponse, isLoading: isPlansLoading } =
-		useListBillingPlans();
+		useListWorkspacePlans();
 
 	const plansById = useMemo(() => {
 		const plans = plansResponse?.data?.data ?? [];

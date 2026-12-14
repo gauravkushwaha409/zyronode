@@ -12,7 +12,7 @@ import { useDowngradeReviewDialog } from "../../hooks/dialog/use-subscription-di
 import { useScheduleDowngradeMutation } from "../../hooks/mutation/use-schedule-downgrade.mutation";
 import { useCurrentSubscription } from "../../hooks/query/use-current-subscription.query";
 import { useDowngradePreview } from "../../hooks/query/use-downgrade-preview.query";
-import { useListBillingPlans } from "../../hooks/query/use-list-billing-plans.query";
+import { useListWorkspacePlans } from "../../hooks/query/use-list-workspace-plans.query";
 import { useUsage } from "../../hooks/query/use-usage.query";
 import type { BillingPlan } from "../../types/plan.types";
 import { formatPlanPrice } from "../choose-plan/plan-card";
@@ -52,7 +52,7 @@ export function DowngradeReviewDialog() {
 
 	if (!selectedPlanId) return null;
 
-	const { data: plansResponse } = useListBillingPlans();
+	const { data: plansResponse } = useListWorkspacePlans();
 	const plans = plansResponse?.data?.data ?? [];
 	const { data: subscriptionResponse } = useCurrentSubscription();
 	const subscription = subscriptionResponse?.data?.data ?? null;

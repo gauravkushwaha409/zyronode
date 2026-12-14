@@ -123,7 +123,7 @@ export class BillingService {
 		});
 	}
 
-	async listBillingPlans() {
+	private async listBillingPlans() {
 		const plans = await this.organizationRepository.findActivePlans();
 		return plans.flatMap((plan) => this.billingPlanVariants(plan));
 	}

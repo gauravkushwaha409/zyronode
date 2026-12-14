@@ -4,7 +4,7 @@ import { downgradeOverLimitFromError } from "../../helpers/over-limit";
 import { useScheduleSwitchToMonthlyDialog } from "../../hooks/dialog/use-subscription-dialog";
 import { useScheduleCycleSwitchToMonthlyMutation } from "../../hooks/mutation/use-schedule-cycle-switch-to-monthly.mutation";
 import { useCurrentSubscription } from "../../hooks/query/use-current-subscription.query";
-import { useListBillingPlans } from "../../hooks/query/use-list-billing-plans.query";
+import { useListWorkspacePlans } from "../../hooks/query/use-list-workspace-plans.query";
 import { useSwitchToMonthlyPreview } from "../../hooks/query/use-switch-to-monthly-preview.query";
 import { OverLimitList } from "./over-limit-list";
 
@@ -23,7 +23,7 @@ export function ScheduleSwitchToMonthlyDialog() {
 
 	if (!targetPlanSlug) return null;
 
-	const { data: plansResponse } = useListBillingPlans();
+	const { data: plansResponse } = useListWorkspacePlans();
 	const plans = plansResponse?.data?.data ?? [];
 	const subscription = subscriptionResponse?.data?.data ?? null;
 

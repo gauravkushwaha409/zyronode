@@ -90,14 +90,6 @@ export class BillingController {
 		return this.billing.previewCheckout(organizationId, userId, planId, interval);
 	}
 
-	@Get("plans")
-	@UseGuards(JwtAuthGuard)
-	@ApiBearerAuth()
-	@ApiOperation({ summary: "List every purchasable plan and billing interval" })
-	listPlans() {
-		return this.billing.listBillingPlans();
-	}
-
 	@Get("subscriptions/plans")
 	@UseGuards(JwtAuthGuard)
 	@ApiBearerAuth()

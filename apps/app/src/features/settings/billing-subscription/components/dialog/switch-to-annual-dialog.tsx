@@ -9,7 +9,7 @@ import { usePlanChangeFlow } from "../../hooks/custom/use-plan-change-flow";
 import { useSwitchToAnnualDialog } from "../../hooks/dialog/use-subscription-dialog";
 import { useSwitchCycleToAnnualMutation } from "../../hooks/mutation/use-switch-cycle-to-annual.mutation";
 import { useCurrentSubscription } from "../../hooks/query/use-current-subscription.query";
-import { useListBillingPlans } from "../../hooks/query/use-list-billing-plans.query";
+import { useListWorkspacePlans } from "../../hooks/query/use-list-workspace-plans.query";
 import { useSwitchToAnnualPreview } from "../../hooks/query/use-switch-to-annual-preview.query";
 import { OverLimitList } from "./over-limit-list";
 
@@ -42,7 +42,7 @@ export function SwitchToAnnualDialog() {
 
 	if (!planSlug) return null;
 
-	const { data: plansResponse } = useListBillingPlans();
+	const { data: plansResponse } = useListWorkspacePlans();
 	const plans = plansResponse?.data?.data ?? [];
 	const { data: subscriptionResponse } = useCurrentSubscription();
 	const subscription = subscriptionResponse?.data?.data ?? null;

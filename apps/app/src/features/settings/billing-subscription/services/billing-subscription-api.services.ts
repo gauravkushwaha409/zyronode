@@ -35,10 +35,7 @@ import type {
 	StartCardSetupMutation,
 	StartPaymentMethodSetupMutation,
 } from "../types/payment-method.types";
-import type {
-	PlanListQuery,
-	WorkspacePlanListQuery,
-} from "../types/plan.types";
+import type { WorkspacePlanListQuery } from "../types/plan.types";
 import type {
 	CancelScheduledCycleSwitchMutation,
 	CancelScheduledDowngradeMutation,
@@ -99,13 +96,6 @@ class BillingSubscriptionApiService extends BaseAPIService {
 			RequestBillingAccessMutation.ServerResponseType["data"],
 			RequestBillingAccessMutation.AxiosResponseType
 		>(CONFIG.ENDPOINTS.BILLING.ACCESS.REQUESTS, undefined, axiosConfiguration);
-	}
-
-	async listPlans(axiosConfiguration?: AxiosRequestConfig) {
-		return super.get<
-			PlanListQuery.ServerResponseType["data"],
-			PlanListQuery.AxiosResponseType
-		>(CONFIG.ENDPOINTS.BILLING.PLANS, axiosConfiguration);
 	}
 
 	async listWorkspacePlans(axiosConfiguration?: AxiosRequestConfig) {

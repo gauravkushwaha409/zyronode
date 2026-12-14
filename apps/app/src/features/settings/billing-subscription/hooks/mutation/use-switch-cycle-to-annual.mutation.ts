@@ -27,7 +27,7 @@ export function useSwitchCycleToAnnualMutation() {
 				CONFIG.QUERY_KEY.BILLING.CURRENT_SUBSCRIPTION,
 				CONFIG.QUERY_KEY.BILLING.USAGE,
 				CONFIG.QUERY_KEY.BILLING.UPCOMING_INVOICE,
-				CONFIG.QUERY_KEY.BILLING.PLANS,
+				CONFIG.QUERY_KEY.BILLING.WORKSPACE_PLANS,
 			],
 			onError: (error) => {
 				// A declined card is shown inline in the dialog.

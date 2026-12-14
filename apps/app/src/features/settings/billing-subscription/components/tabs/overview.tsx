@@ -4,7 +4,7 @@ import {
 	useReactivateSubscriptionDialog,
 } from "../../hooks/dialog/use-subscription-dialog";
 import { useCurrentSubscription } from "../../hooks/query/use-current-subscription.query";
-import { useListBillingPlans } from "../../hooks/query/use-list-billing-plans.query";
+import { useListWorkspacePlans } from "../../hooks/query/use-list-workspace-plans.query";
 import {
 	OverviewDetailsCard,
 	OverviewStatusCard,
@@ -32,7 +32,7 @@ export function Overview() {
 	const subscriptionQuery = useCurrentSubscription({
 		refetchOnMount: "always",
 	});
-	const plansQuery = useListBillingPlans();
+	const plansQuery = useListWorkspacePlans();
 	const subscriptionResponse = subscriptionQuery.data;
 	const plansResponse = plansQuery.data;
 

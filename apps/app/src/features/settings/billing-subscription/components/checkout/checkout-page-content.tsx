@@ -6,7 +6,7 @@ import { useBillingNavigation } from "../../hooks/custom/use-billing-navigation"
 import { useCreateCheckoutSessionMutation } from "../../hooks/mutation/use-create-checkout-session.mutation";
 import { useCheckoutPreview } from "../../hooks/query/use-checkout-preview.query";
 import { useCurrentSubscription } from "../../hooks/query/use-current-subscription.query";
-import { useListBillingPlans } from "../../hooks/query/use-list-billing-plans.query";
+import { useListWorkspacePlans } from "../../hooks/query/use-list-workspace-plans.query";
 import type {
 	CheckoutPreview,
 	CheckoutSearch,
@@ -28,7 +28,7 @@ export function CheckoutPageContent({ search }: { search: CheckoutSearch }) {
 	const { goToOverview, goToChoosePlan, goToCheckout } = useBillingNavigation();
 	const { access } = useBillingAccess();
 	const { data: plansResponse, isLoading: isPlansLoading } =
-		useListBillingPlans();
+		useListWorkspacePlans();
 	const { data: subscriptionResponse } = useCurrentSubscription();
 
 	const plans = plansResponse?.data?.data ?? [];
