@@ -50,15 +50,6 @@ export class OrganizationRepository {
 		});
 	}
 
-	async findPlanById(planIdentifier: string) {
-		return this.prisma.plan.findFirst({
-			where: {
-				id: planIdentifier,
-				isActive: true,
-			},
-		});
-	}
-
 	async findPlanByStripePriceId(stripePriceId: string) {
 		return this.prisma.plan.findFirst({
 			where: {

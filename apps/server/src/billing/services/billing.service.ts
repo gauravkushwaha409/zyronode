@@ -126,6 +126,7 @@ export class BillingService {
 	 */
 	private async listBillingPlans() {
 		const plans = await this.organizationRepository.findActivePlans();
+		console.log("listBillingPlans plans", plans);
 		return plans.flatMap((plan) => this.billingPlanVariants(plan));
 	}
 
@@ -135,6 +136,7 @@ export class BillingService {
 	 */
 	async listWorkspaceBillingPlans() {
 		const plans = await this.listBillingPlans();
+		console.log("billing varient ---->", plans);
 		return plans.map((plan) => ({
 			...plan,
 			can_purchase: plan.price > 0 && plan.has_active_stripe_price,
