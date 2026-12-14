@@ -39,11 +39,15 @@ export function SidebarFooter({
 	const TriggerButton = ({
 		selectedItem: _selectedItem,
 		isOpen: _isOpen,
+		...props
 	}: TriggerButtonProps<string>) => (
 		<button
 			type="button"
-			className="group flex w-full items-center gap-3 rounded-[6px] p-1 -m-1 disabled:cursor-default enabled:hover:bg-gray-fill-50"
-			disabled={!sidebarOpen}
+			className={cn(
+				"group flex w-full items-center gap-3 rounded-[6px] p-1 -m-1 enabled:hover:bg-gray-fill-50",
+				!sidebarOpen && "cursor-default opacity-50 pointer-events-none",
+			)}
+			{...props}
 		>
 			<Avatar
 				key={profile}
@@ -112,7 +116,11 @@ export function SidebarFooter({
 					</Button>
 				</div>
 			)}
-			<DropdownWrapper dropdown={dropdown} TriggerButton={TriggerButton} />
+			<DropdownWrapper
+				dropdown={dropdown}
+				TriggerButton={TriggerButton}
+				dropdownMenuContentProps={{ className: "w-56" }}
+			/>
 		</section>
 	);
 }
