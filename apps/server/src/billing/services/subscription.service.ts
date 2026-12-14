@@ -33,7 +33,7 @@ export interface OverLimitFeature {
 }
 
 type BillingOrganization = Awaited<
-	ReturnType<BillingOrganizationService["ownerOrganization"]>
+	ReturnType<BillingOrganizationService["getOwnerOrganization"]>
 >;
 
 /** A downgrade either cancels into Free or schedules a cheaper paid price. */
@@ -85,10 +85,11 @@ export class SubscriptionService {
 		organizationId: string | undefined,
 		dto: CancelSubscriptionDto,
 	) {
-		const organization = await this.billingOrganizationService.ownerOrganization(
-			userId,
-			organizationId,
-		);
+		const organization =
+			await this.billingOrganizationService.getOwnerOrganization(
+				userId,
+				organizationId,
+			);
 		const sub = await this.loadLiveSubscription(organization);
 		if (sub.cancel_at_period_end && !sub.metadata?.downgradeToPlanId)
 			return {
@@ -125,10 +126,11 @@ export class SubscriptionService {
 	}
 
 	async resume(userId: string, organizationId: string | undefined) {
-		const organization = await this.billingOrganizationService.ownerOrganization(
-			userId,
-			organizationId,
-		);
+		const organization =
+			await this.billingOrganizationService.getOwnerOrganization(
+				userId,
+				organizationId,
+			);
 		const sub = await this.loadLiveSubscription(organization);
 		if (!sub.cancel_at_period_end || sub.metadata?.downgradeToPlanId)
 			throw new BadRequestException({
@@ -156,7 +158,7 @@ export class SubscriptionService {
 		query: ListHistoryQueryDto,
 	) {
 		const { organization } =
-			await this.billingOrganizationService.memberOrganization(
+			await this.billingOrganizationService.getMemberOrganization(
 				userId,
 				organizationId,
 			);
@@ -165,7 +167,7 @@ export class SubscriptionService {
 
 	async upcomingInvoice(userId: string, organizationId: string | undefined) {
 		const { organization } =
-			await this.billingOrganizationService.memberOrganization(
+			await this.billingOrganizationService.getMemberOrganization(
 				userId,
 				organizationId,
 			);
@@ -203,7 +205,7 @@ export class SubscriptionService {
 		let scheduledChange: { plan_name: string; effective_at: string } | null =
 			null;
 		if (change && change.kind !== "downgrade_to_free") {
-			const target = await this.billingOrganizationService.findPlanVariant(
+			const target = await this.billingOrganizationService.resolvePlanVariant(
 				change.planId,
 			);
 			if (target)
@@ -224,10 +226,11 @@ export class SubscriptionService {
 		organizationId: string | undefined,
 		dto: PlanTargetDto,
 	) {
-		const organization = await this.billingOrganizationService.ownerOrganization(
-			userId,
-			organizationId,
-		);
+		const organization =
+			await this.billingOrganizationService.getOwnerOrganization(
+				userId,
+				organizationId,
+			);
 		const sub = await this.loadSubscription(organization);
 		const target = await this.downgradeTarget(organization, sub, dto.plan_id);
 		return {
@@ -245,10 +248,11 @@ export class SubscriptionService {
 		organizationId: string | undefined,
 		dto: ScheduleDowngradeDto,
 	) {
-		const organization = await this.billingOrganizationService.ownerOrganization(
-			userId,
-			organizationId,
-		);
+		const organization =
+			await this.billingOrganizationService.getOwnerOrganization(
+				userId,
+				organizationId,
+			);
 		const sub = await this.loadSubscription(organization);
 		const target = await this.downgradeTarget(organization, sub, dto.plan_id);
 		const response = (effectiveAt: string | null) => ({
@@ -331,10 +335,11 @@ export class SubscriptionService {
 		userId: string,
 		organizationId: string | undefined,
 	) {
-		const organization = await this.billingOrganizationService.ownerOrganization(
-			userId,
-			organizationId,
-		);
+		const organization =
+			await this.billingOrganizationService.getOwnerOrganization(
+				userId,
+				organizationId,
+			);
 		const sub = await this.loadSubscription(organization);
 		const change = await this.subscriptionScheduleService.read(sub);
 		if (
@@ -363,7 +368,8 @@ export class SubscriptionService {
 				"Resume the subscription before scheduling a downgrade",
 			);
 		const { current, interval } = await this.currentPlan(organization, sub);
-		const target = await this.billingOrganizationService.findPlanVariant(planId);
+		const target =
+			await this.billingOrganizationService.resolvePlanVariant(planId);
 		if (!current || !target)
 			throw downgradeNotAllowed("This plan cannot be scheduled as a downgrade");
 		const sameCycleOnly = () =>
@@ -383,7 +389,7 @@ export class SubscriptionService {
 				currentInterval: interval,
 			};
 		} else {
-			const priceId = this.billingOrganizationService.planPriceId(
+			const priceId = this.billingOrganizationService.getStripePriceIdForPlan(
 				target.plan,
 				target.interval,
 			);
@@ -438,10 +444,11 @@ export class SubscriptionService {
 		organizationId: string | undefined,
 		dto: PlanTargetDto,
 	) {
-		const organization = await this.billingOrganizationService.ownerOrganization(
-			userId,
-			organizationId,
-		);
+		const organization =
+			await this.billingOrganizationService.getOwnerOrganization(
+				userId,
+				organizationId,
+			);
 		const sub = await this.loadSubscription(organization);
 		await this.monthlyTarget(organization, sub, dto.plan_id);
 		return { effective_at: isoDate(subscriptionItem(sub)?.current_period_end) };
@@ -452,10 +459,11 @@ export class SubscriptionService {
 		organizationId: string | undefined,
 		dto: PlanTargetDto,
 	) {
-		const organization = await this.billingOrganizationService.ownerOrganization(
-			userId,
-			organizationId,
-		);
+		const organization =
+			await this.billingOrganizationService.getOwnerOrganization(
+				userId,
+				organizationId,
+			);
 		const sub = await this.loadSubscription(organization);
 		const target = await this.monthlyTarget(organization, sub, dto.plan_id);
 
@@ -489,10 +497,11 @@ export class SubscriptionService {
 		userId: string,
 		organizationId: string | undefined,
 	) {
-		const organization = await this.billingOrganizationService.ownerOrganization(
-			userId,
-			organizationId,
-		);
+		const organization =
+			await this.billingOrganizationService.getOwnerOrganization(
+				userId,
+				organizationId,
+			);
 		const sub = await this.loadSubscription(organization);
 		const change = await this.subscriptionScheduleService.read(sub);
 		if (change?.kind !== "switch_to_monthly")
@@ -510,13 +519,15 @@ export class SubscriptionService {
 		organizationId: string | undefined,
 		planId: string | number,
 	): Promise<PlanChangeTarget> {
-		const organization = await this.billingOrganizationService.ownerOrganization(
-			userId,
-			organizationId,
-		);
+		const organization =
+			await this.billingOrganizationService.getOwnerOrganization(
+				userId,
+				organizationId,
+			);
 		const sub = await this.loadSubscription(organization);
 		const { current, interval } = await this.currentPlan(organization, sub);
-		const target = await this.billingOrganizationService.findPlanVariant(planId);
+		const target =
+			await this.billingOrganizationService.resolvePlanVariant(planId);
 		if (
 			!current ||
 			!target ||
@@ -541,9 +552,13 @@ export class SubscriptionService {
 				"Resume the subscription before switching to monthly billing",
 			);
 		const { current, interval } = await this.currentPlan(organization, sub);
-		const target = await this.billingOrganizationService.findPlanVariant(planId);
+		const target =
+			await this.billingOrganizationService.resolvePlanVariant(planId);
 		const priceId = target
-			? this.billingOrganizationService.planPriceId(target.plan, "monthly")
+			? this.billingOrganizationService.getStripePriceIdForPlan(
+					target.plan,
+					"monthly",
+				)
 			: null;
 		if (
 			!current ||
@@ -567,7 +582,9 @@ export class SubscriptionService {
 		const currentPriceId = subscriptionPriceId(sub);
 		const current =
 			(currentPriceId
-				? await this.billingOrganizationService.planForPrice(currentPriceId)
+				? await this.billingOrganizationService.findPlanByStripePriceId(
+						currentPriceId,
+					)
 				: null) ?? organization.plan;
 		return { current, interval: intervalForPrice(subscriptionItem(sub)?.price) };
 	}
@@ -578,7 +595,9 @@ export class SubscriptionService {
 	): Promise<OverLimitFeature[]> {
 		if (plan.maxMembers === null) return [];
 		const members =
-			await this.billingOrganizationService.memberCount(organizationId);
+			await this.billingOrganizationService.getOrganizationMemberCount(
+				organizationId,
+			);
 		return members > plan.maxMembers
 			? [
 					{ feature_key: "agents", used_value: members, new_limit: plan.maxMembers },

@@ -28,10 +28,10 @@ export class BillingOrganizationService {
 	 * active workspace comes from the `organization` cookie, then the user's
 	 * last organization.
 	 */
-	async resolveOrganizationId(
+	async resolveActiveOrganizationId(
 		userId: string,
 		organizationId: string | undefined,
-	) {
+	): Promise<string> {
 		let resolvedId = organizationId;
 		if (!resolvedId) {
 			const user = await this.prisma.user.findUnique({
@@ -55,7 +55,7 @@ export class BillingOrganizationService {
 		return resolvedId;
 	}
 
-	async memberOrganization(userId: string, organizationId?: string) {
+	async getMemberOrganization(userId: string, organizationId?: string) {
 		return this.organizationRepository.findOrganizationAndMember(
 			userId,
 			organizationId,
@@ -63,8 +63,8 @@ export class BillingOrganizationService {
 	}
 
 	/** Only the owner may change billing. */
-	async ownerOrganization(userId: string, organizationId?: string) {
-		const { organization, member } = await this.memberOrganization(
+	async getOwnerOrganization(userId: string, organizationId?: string) {
+		const { organization, member } = await this.getMemberOrganization(
 			userId,
 			organizationId,
 		);
@@ -76,19 +76,16 @@ export class BillingOrganizationService {
 		return organization;
 	}
 
-	memberCount(organizationId: string) {
-		return this.prisma.organizationMember.count({ where: { organizationId } });
+	async getOrganizationMemberCount(organizationId: string) {
+		return this.organizationRepository.countMembers(organizationId);
 	}
 
-	async findPlanVariant(
+	async resolvePlanVariant(
 		planId: string | number,
 	): Promise<{ plan: Plan; interval: PlanInterval } | null> {
 		if (typeof planId === "number") {
 			const interval = planVariantInterval(planId);
-			const serialId = Math.ceil(planId / 2);
-			const plan = await this.prisma.plan.findFirst({
-				where: { serialId, isActive: true },
-			});
+			const plan = await this.organizationRepository.findPlanByVariantId(planId);
 			return plan ? { plan, interval } : null;
 		}
 
@@ -100,30 +97,26 @@ export class BillingOrganizationService {
 		} else if (planId.endsWith("-monthly")) {
 			slug = planId.slice(0, -"-monthly".length);
 		}
-		const plan = await this.prisma.plan.findFirst({
-			where: { OR: [{ id: planId }, { slug }], isActive: true },
-		});
+		const plan = await this.organizationRepository.findPlanBySlugOrId(slug);
 		return plan ? { plan, interval } : null;
 	}
 
-	planPriceId(plan: Plan, interval: PlanInterval) {
+	getStripePriceIdForPlan(plan: Plan, interval: PlanInterval) {
 		return interval === "annually"
 			? plan.stripeAnnualPriceId
 			: plan.stripeMonthlyPriceId;
 	}
 
 	/** The plan and interval a Stripe price sells, if it is one of ours. */
-	async pricedPlan(price: StripePriceRef): Promise<PricedPlan | null> {
+	async resolvePlanFromStripePrice(
+		price: StripePriceRef,
+	): Promise<PricedPlan | null> {
 		const priceId = priceIdOf(price);
-		const plan = priceId ? await this.planForPrice(priceId) : null;
+		const plan = priceId ? await this.findPlanByStripePriceId(priceId) : null;
 		return plan ? { plan, interval: pricedPlanInterval(plan, price) } : null;
 	}
 
-	planForPrice(priceId: string): Promise<Plan | null> {
-		return this.prisma.plan.findFirst({
-			where: {
-				OR: [{ stripeMonthlyPriceId: priceId }, { stripeAnnualPriceId: priceId }],
-			},
-		});
+	async findPlanByStripePriceId(stripePriceId: string): Promise<Plan | null> {
+		return this.organizationRepository.findPlanByStripePriceId(stripePriceId);
 	}
 }

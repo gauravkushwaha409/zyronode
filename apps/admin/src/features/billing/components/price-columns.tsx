@@ -65,13 +65,13 @@ export function getPriceColumns({
 		{
 			id: "amount",
 			header: "Amount",
-			cell: ({ row }) => formatAmount(row.original.unit_amount / 100),
+			cell: ({ row }) => formatAmount(row.original?.unit_amount / 100),
 		},
 		{
 			id: "amountFormatted",
 			header: "Amount ($)",
 			cell: ({ row }) =>
-				formatCurrency(row.original.unit_amount, row.original.currency),
+				formatCurrency(row.original?.unit_amount, row.original?.currency),
 		},
 		{
 			id: "interval",

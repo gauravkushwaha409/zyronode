@@ -262,7 +262,7 @@ export class SubscriptionScheduleService {
 
 		const currentPriceId = subscriptionPriceId(sub);
 		const currentPlan = currentPriceId
-			? await this.organizations.planForPrice(currentPriceId)
+			? await this.organizations.findPlanByStripePriceId(currentPriceId)
 			: null;
 		await this.historyService.record({
 			organizationId,

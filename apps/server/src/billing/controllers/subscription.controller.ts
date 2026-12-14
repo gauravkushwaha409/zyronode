@@ -12,9 +12,11 @@ import { ActiveOrganizationId } from "../../common/decorator/active-organization
 import { CurrentUser } from "../../common/decorator/current-user.decorator";
 import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
 import { CancelSubscriptionDto } from "../dto/cancel-subscription.dto";
+import { ChangePlanDto } from "../dto/change-plan.dto";
 import { ListHistoryQueryDto } from "../dto/list-history-query.dto";
 import { PlanTargetDto } from "../dto/plan-target.dto";
 import { ScheduleDowngradeDto } from "../dto/schedule-downgrade.dto";
+import { BillingService } from "../services/billing.service";
 import { SubscriptionService } from "../services/subscription.service";
 
 @ApiTags("Billing")
@@ -22,7 +24,10 @@ import { SubscriptionService } from "../services/subscription.service";
 @UseGuards(JwtAuthGuard)
 @Controller("billing/subscriptions")
 export class SubscriptionController {
-	constructor(private readonly lifecycle: SubscriptionService) {}
+	constructor(
+		private readonly lifecycle: SubscriptionService,
+		private readonly billing: BillingService,
+	) {}
 
 	@Post("cancel")
 	@HttpCode(200)
@@ -148,5 +153,46 @@ export class SubscriptionController {
 		@ActiveOrganizationId() organizationId: string | undefined,
 	) {
 		return this.lifecycle.history(userId, organizationId, query);
+	}
+
+	@Get("current-subscription")
+	@ApiOperation({ summary: "Get the active workspace's current subscription" })
+	getCurrentSubscription(
+		@CurrentUser("id") userId: string,
+		@ActiveOrganizationId() organizationId: string | undefined,
+	) {
+		return this.billing.getCurrentSubscription(userId, organizationId);
+	}
+
+	@Post("upgrade/preview")
+	@HttpCode(200)
+	@ApiOperation({ summary: "Preview a plan upgrade's prorated charge" })
+	previewUpgrade(
+		@Body() dto: ChangePlanDto,
+		@CurrentUser("id") userId: string,
+		@ActiveOrganizationId() organizationId: string | undefined,
+	) {
+		return this.billing.previewUpgrade(userId, organizationId, dto.plan_id);
+	}
+
+	@Post("upgrade")
+	@HttpCode(200)
+	@ApiOperation({ summary: "Upgrade the active subscription's plan" })
+	upgrade(
+		@Body() dto: ChangePlanDto,
+		@CurrentUser("id") userId: string,
+		@ActiveOrganizationId() organizationId: string | undefined,
+	) {
+		return this.billing.upgradeSubscription(userId, organizationId, dto.plan_id);
+	}
+
+	@Post("pending-change/complete")
+	@HttpCode(200)
+	@ApiOperation({ summary: "Finish a plan change after the bank's check" })
+	completePendingPlanChange(
+		@CurrentUser("id") userId: string,
+		@ActiveOrganizationId() organizationId: string | undefined,
+	) {
+		return this.billing.completePendingPlanChange(userId, organizationId);
 	}
 }

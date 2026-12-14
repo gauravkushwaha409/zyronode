@@ -37,6 +37,62 @@ export class OrganizationRepository {
 		return { organization, member };
 	}
 
+	async countMembers(organizationId: string) {
+		return this.prisma.organizationMember.count({
+			where: { organizationId },
+		});
+	}
+
+	async findPlanByVariantId(variantId: number) {
+		const serialId = Math.ceil(variantId / 2);
+		return this.prisma.plan.findFirst({
+			where: { serialId, isActive: true },
+		});
+	}
+
+	async findPlanBySlugOrId(planIdentifier: string) {
+		return this.prisma.plan.findFirst({
+			where: {
+				OR: [{ id: planIdentifier }, { slug: planIdentifier }],
+				isActive: true,
+			},
+		});
+	}
+
+	async findPlanByStripePriceId(stripePriceId: string) {
+		return this.prisma.plan.findFirst({
+			where: {
+				OR: [
+					{ stripeMonthlyPriceId: stripePriceId },
+					{ stripeAnnualPriceId: stripePriceId },
+				],
+			},
+		});
+	}
+
+	async findActivePlans() {
+		return this.prisma.plan.findMany({
+			where: { isActive: true },
+			orderBy: { monthlyPrice: "asc" },
+		});
+	}
+
+	async findPlanById(planId: string) {
+		return this.prisma.plan.findFirst({
+			where: { id: planId, isActive: true },
+		});
+	}
+
+	async updateStripeCustomerId(
+		organizationId: string,
+		stripeCustomerId: string,
+	) {
+		return this.prisma.organization.update({
+			where: { id: organizationId },
+			data: { stripeCustomerId },
+		});
+	}
+
 	private async resolveOrganizationId(
 		userId: string,
 		organizationId?: string,

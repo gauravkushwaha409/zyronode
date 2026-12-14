@@ -83,9 +83,9 @@ export const ENDPOINTS = {
 			REMOVE: (paymentMethodUuid: string) =>
 				`/billing/payment-methods/${paymentMethodUuid}`,
 		},
-		CHECKOUT_SESSION: "/payment-integration/checkout-sessions",
+		CHECKOUT_SESSION: "/billing/checkout-sessions",
 		CHECKOUT: {
-			PREVIEW: "/payment-integration/checkout/preview",
+			PREVIEW: "/billing/checkout/preview",
 			CREATE: "/payment-integration/checkout/subscriptions",
 			CURRENT_ATTEMPT: "/payment-integration/checkout/attempts/current",
 			LATEST_RESULT: "/payment-integration/checkout/attempts/latest",

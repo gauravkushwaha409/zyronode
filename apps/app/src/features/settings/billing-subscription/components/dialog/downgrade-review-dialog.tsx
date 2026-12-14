@@ -1,4 +1,4 @@
-import { Button, DialogWrapper, Icon, Typography } from "@package/ui";
+import { Button, DialogWrapper, Icon, Skeleton, Typography } from "@package/ui";
 import { useState } from "react";
 import { intervalSuffix } from "../../helpers/billing-interval";
 import { describeDowngradeChanges } from "../../helpers/downgrade-changes";

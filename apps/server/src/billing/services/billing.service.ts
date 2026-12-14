@@ -10,7 +10,6 @@ import type { ConfigType } from "@nestjs/config";
 import Stripe from "stripe";
 import { appConfig } from "../../config";
 import { Plan } from "../../generated/prisma/client";
-import { PrismaService } from "../../prisma/prisma.service";
 import { StripeService } from "../../stripe/stripe.service";
 import {
 	basePlanSlug,
@@ -25,6 +24,7 @@ import {
 	subscriptionItem,
 	subscriptionPriceId,
 } from "../plan-variant";
+import { OrganizationRepository } from "../repositories/billing-organization.repository";
 import {
 	planChangeKey,
 	SubscriptionHistoryService,
@@ -68,9 +68,9 @@ function replacedPriceId(invoice: Stripe.Invoice) {
 export class BillingService {
 	private readonly logger = new Logger(BillingService.name);
 	constructor(
-		private prisma: PrismaService,
 		private stripeService: StripeService,
 		private organizations: BillingOrganizationService,
+		private organizationRepository: OrganizationRepository,
 		private sync: BillingSyncService,
 		private schedules: SubscriptionScheduleService,
 		private history: SubscriptionHistoryService,
@@ -124,10 +124,7 @@ export class BillingService {
 	}
 
 	async listBillingPlans() {
-		const plans = await this.prisma.plan.findMany({
-			where: { isActive: true },
-			orderBy: { monthlyPrice: "asc" },
-		});
+		const plans = await this.organizationRepository.findActivePlans();
 		return plans.flatMap((plan) => this.billingPlanVariants(plan));
 	}
 
@@ -144,7 +141,7 @@ export class BillingService {
 		userId: string,
 		organizationId: string | undefined,
 	) {
-		const { organization } = await this.organizations.memberOrganization(
+		const { organization } = await this.organizations.getMemberOrganization(
 			userId,
 			organizationId,
 		);
@@ -234,9 +231,7 @@ export class BillingService {
 
 	private async scheduledPlanVariantId(scheduled: ScheduledChange | null) {
 		if (!scheduled) return null;
-		const plan = await this.prisma.plan.findFirst({
-			where: { id: scheduled.planId },
-		});
+		const plan = await this.organizationRepository.findPlanById(scheduled.planId);
 		return plan ? planVariantId(plan.serialId, scheduled.interval) : null;
 	}
 
@@ -271,7 +266,7 @@ export class BillingService {
 	private async requirePlanVariant(
 		planId: string | number,
 	): Promise<PlanChangeTarget> {
-		const target = await this.organizations.findPlanVariant(planId);
+		const target = await this.organizations.resolvePlanVariant(planId);
 		if (!target)
 			throw new NotFoundException({
 				message: "Plan not found",
@@ -281,7 +276,10 @@ export class BillingService {
 	}
 
 	private requirePriceId(target: PlanChangeTarget) {
-		const priceId = this.organizations.planPriceId(target.plan, target.interval);
+		const priceId = this.organizations.getStripePriceIdForPlan(
+			target.plan,
+			target.interval,
+		);
 		if (!priceId)
 			throw new BadRequestException({
 				message: "This plan has no Stripe price for the current interval",
@@ -335,7 +333,7 @@ export class BillingService {
 		kind: PlanChangeKind,
 	) {
 		const stripe = this.requireStripe();
-		const organization = await this.organizations.ownerOrganization(
+		const organization = await this.organizations.getOwnerOrganization(
 			userId,
 			organizationId,
 		);
@@ -348,7 +346,7 @@ export class BillingService {
 		if (kind === "upgraded")
 			this.assertUpgrade(
 				subscription,
-				await this.organizations.pricedPlan(item.price),
+				await this.organizations.resolvePlanFromStripePrice(item.price),
 				target,
 				priceId,
 			);
@@ -399,7 +397,7 @@ export class BillingService {
 		kind: PlanChangeKind,
 	): Promise<PlanChangeResult> {
 		const stripe = this.requireStripe();
-		const organization = await this.organizations.ownerOrganization(
+		const organization = await this.organizations.getOwnerOrganization(
 			userId,
 			organizationId,
 		);
@@ -409,7 +407,7 @@ export class BillingService {
 		const item = subscriptionItem(subscription);
 		if (!item) throw new BadRequestException("The subscription has no items");
 		const priceId = this.requirePriceId(target);
-		const from = await this.organizations.pricedPlan(
+		const from = await this.organizations.resolvePlanFromStripePrice(
 			subscriptionItem(subscription)?.price,
 		);
 		if (kind === "upgraded")
@@ -540,7 +538,7 @@ export class BillingService {
 		organizationId: string | undefined,
 	): Promise<PlanChangeResult> {
 		const stripe = this.requireStripe();
-		const organization = await this.organizations.ownerOrganization(
+		const organization = await this.organizations.getOwnerOrganization(
 			userId,
 			organizationId,
 		);
@@ -600,11 +598,13 @@ export class BillingService {
 		appliedItem: Stripe.SubscriptionItem | undefined,
 	) {
 		const priceId = priceIdOf(appliedItem?.price);
-		const to = await this.organizations.pricedPlan(appliedItem?.price);
+		const to = await this.organizations.resolvePlanFromStripePrice(
+			appliedItem?.price,
+		);
 		if (!appliedItem || !priceId || !to)
 			return this.planChangeResponse(subscription, "applied", null, 0);
 
-		const from = await this.organizations.pricedPlan(fromPriceId);
+		const from = await this.organizations.resolvePlanFromStripePrice(fromPriceId);
 		await this.recordPlanChange(
 			organizationId,
 			userId,
@@ -637,7 +637,7 @@ export class BillingService {
 		interval: "month" | "year",
 	) {
 		const stripe = this.requireStripe();
-		const organization = await this.organizations.ownerOrganization(
+		const organization = await this.organizations.getOwnerOrganization(
 			userId,
 			organizationId,
 		);
@@ -650,9 +650,7 @@ export class BillingService {
 				error_code: "subscription_already_active",
 			});
 		// planId comes from the frontend as the plan's UUID id
-		const plan = await this.prisma.plan.findFirst({
-			where: { id: planId, isActive: true },
-		});
+		const plan = await this.organizationRepository.findPlanById(planId);
 		if (!plan) throw new NotFoundException("Plan not found");
 		const priceId =
 			interval === "year" ? plan.stripeAnnualPriceId : plan.stripeMonthlyPriceId;
@@ -669,10 +667,10 @@ export class BillingService {
 					})
 				).id;
 		if (!organization.stripeCustomerId)
-			await this.prisma.organization.update({
-				where: { id: organizationId },
-				data: { stripeCustomerId: customer },
-			});
+			await this.organizationRepository.updateStripeCustomerId(
+				organizationId,
+				customer,
+			);
 		const session = await stripe.checkout.sessions.create({
 			mode: "subscription",
 			customer,
@@ -692,13 +690,8 @@ export class BillingService {
 		planId: string,
 		interval: "month" | "year",
 	) {
-		const organization = await this.organizations.ownerOrganization(
-			userId,
-			organizationId,
-		);
-		const plan = await this.prisma.plan.findFirst({
-			where: { id: planId, isActive: true },
-		});
+		await this.organizations.getOwnerOrganization(userId, organizationId);
+		const plan = await this.organizationRepository.findPlanById(planId);
 		if (!plan) throw new NotFoundException("Plan not found");
 		const price = interval === "year" ? plan.annualPrice : plan.monthlyPrice;
 		return {
@@ -718,7 +711,7 @@ export class BillingService {
 
 	async createPortalSession(organizationId: string, userId: string) {
 		const stripe = this.requireStripe();
-		const organization = await this.organizations.ownerOrganization(
+		const organization = await this.organizations.getOwnerOrganization(
 			userId,
 			organizationId,
 		);

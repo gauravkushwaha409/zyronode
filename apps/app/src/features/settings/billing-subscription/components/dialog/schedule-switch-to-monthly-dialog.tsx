@@ -148,17 +148,6 @@ export function ScheduleSwitchToMonthlyDialog() {
 						</Button>
 					</div>
 				)}
-
-				{previewData && (
-					<div className="flex items-center justify-between">
-						<Typography.T4 className="font-medium text-gray-600">
-							Total due today
-						</Typography.T4>
-						<Typography.T4 className="font-semibold text-gray-950">
-							{formatPrice(previewData.total / 100, previewData.currency)}
-						</Typography.T4>
-					</div>
-				)}
 			</div>
 		</DialogWrapper>
 	);

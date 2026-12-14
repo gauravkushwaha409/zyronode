@@ -1,10 +1,10 @@
 import type { RawBodyRequest } from "@nestjs/common";
 import {
+	BadRequestException,
 	Body,
 	Controller,
 	Get,
 	Headers,
-	HttpCode,
 	Param,
 	Post,
 	Req,
@@ -16,7 +16,6 @@ import { ActiveOrganizationId } from "../../common/decorator/active-organization
 import { CurrentUser } from "../../common/decorator/current-user.decorator";
 import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
 import { CreateCheckoutSessionDto } from "../../organization/dto/create-checkout-session.dto";
-import { ChangePlanDto } from "../dto/change-plan.dto";
 import { BillingService } from "../services/billing.service";
 import { BillingSyncService } from "../services/billing-sync.service";
 
@@ -45,42 +44,50 @@ export class BillingController {
 		);
 	}
 
-	@Post("subscriptions/upgrade/preview")
-	@HttpCode(200)
+	@Post("checkout-sessions")
 	@UseGuards(JwtAuthGuard)
 	@ApiBearerAuth()
-	@ApiOperation({ summary: "Preview a plan upgrade's prorated charge" })
-	previewUpgrade(
-		@Body() dto: ChangePlanDto,
+	@ApiOperation({ summary: "Create a Stripe Checkout subscription session" })
+	async createCheckoutSession(
+		@Body("plan_id") planId: string,
+		@Body("interval") interval: "month" | "year" = "month",
 		@CurrentUser("id") userId: string,
-		@ActiveOrganizationId() organizationId: string | undefined,
+		@ActiveOrganizationId() organizationId: string,
 	) {
-		return this.billing.previewUpgrade(userId, organizationId, dto.plan_id);
+		if (!organizationId) {
+			throw new BadRequestException({
+				message: "No active organization selected",
+				error_code: "organization_not_selected",
+			});
+		}
+		const result = await this.billing.createCheckoutSession(
+			organizationId,
+			userId,
+			planId,
+			interval,
+		);
+		const url = result.data.url;
+		if (!url) throw new Error("Failed to create checkout session");
+		return { checkout_session_id: url, checkout_url: url };
 	}
 
-	@Post("subscriptions/upgrade")
-	@HttpCode(200)
+	@Post("checkout/preview")
 	@UseGuards(JwtAuthGuard)
 	@ApiBearerAuth()
-	@ApiOperation({ summary: "Upgrade the active subscription's plan" })
-	upgrade(
-		@Body() dto: ChangePlanDto,
+	@ApiOperation({ summary: "Preview a Stripe Checkout session" })
+	async previewCheckout(
+		@Body("plan_id") planId: string,
+		@Body("interval") interval: "month" | "year" = "month",
 		@CurrentUser("id") userId: string,
-		@ActiveOrganizationId() organizationId: string | undefined,
+		@ActiveOrganizationId() organizationId: string,
 	) {
-		return this.billing.upgradeSubscription(userId, organizationId, dto.plan_id);
-	}
-
-	@Post("subscriptions/pending-change/complete")
-	@HttpCode(200)
-	@UseGuards(JwtAuthGuard)
-	@ApiBearerAuth()
-	@ApiOperation({ summary: "Finish a plan change after the bank's check" })
-	completePendingPlanChange(
-		@CurrentUser("id") userId: string,
-		@ActiveOrganizationId() organizationId: string | undefined,
-	) {
-		return this.billing.completePendingPlanChange(userId, organizationId);
+		if (!organizationId) {
+			throw new BadRequestException({
+				message: "No active organization selected",
+				error_code: "organization_not_selected",
+			});
+		}
+		return this.billing.previewCheckout(organizationId, userId, planId, interval);
 	}
 
 	@Get("plans")
@@ -97,17 +104,6 @@ export class BillingController {
 	@ApiOperation({ summary: "List plans for the active workspace" })
 	listWorkspacePlans() {
 		return this.billing.listWorkspaceBillingPlans();
-	}
-
-	@Get("subscriptions/current-subscription")
-	@UseGuards(JwtAuthGuard)
-	@ApiBearerAuth()
-	@ApiOperation({ summary: "Get the active workspace's current subscription" })
-	getCurrentSubscription(
-		@CurrentUser("id") userId: string,
-		@ActiveOrganizationId() organizationId: string | undefined,
-	) {
-		return this.billing.getCurrentSubscription(userId, organizationId);
 	}
 
 	@Post("organizations/:organizationId/portal-session")

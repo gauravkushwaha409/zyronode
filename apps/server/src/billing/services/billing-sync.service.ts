@@ -65,7 +65,7 @@ export class BillingSyncService {
 		const price = item?.price;
 		const priceId = typeof price === "string" ? price : price?.id;
 		if (!priceId) return null;
-		return this.organizations.planForPrice(priceId);
+		return this.organizations.findPlanByStripePriceId(priceId);
 	}
 
 	private async organizationForSubscription(subscription: Stripe.Subscription) {
@@ -271,7 +271,7 @@ export class BillingSyncService {
 		const sub = event.data.object;
 		const synced = await this.syncOrganizationSubscription(sub);
 		if (!synced) return;
-		const priced = await this.organizations.pricedPlan(
+		const priced = await this.organizations.resolvePlanFromStripePrice(
 			subscriptionItem(sub)?.price,
 		);
 		await this.history.record({
@@ -323,8 +323,8 @@ export class BillingSyncService {
 			return false;
 
 		const [from, to] = await Promise.all([
-			this.organizations.pricedPlan(oldPrice),
-			this.organizations.pricedPlan(item.price),
+			this.organizations.resolvePlanFromStripePrice(oldPrice),
+			this.organizations.resolvePlanFromStripePrice(item.price),
 		]);
 		if (!from || !to) {
 			this.logger.warn(
@@ -394,7 +394,7 @@ export class BillingSyncService {
 			await this.invalidateOrganizationMembers(organization.id);
 		}
 
-		const from = await this.organizations.pricedPlan(
+		const from = await this.organizations.resolvePlanFromStripePrice(
 			subscriptionItem(sub)?.price,
 		);
 		await this.history.record({

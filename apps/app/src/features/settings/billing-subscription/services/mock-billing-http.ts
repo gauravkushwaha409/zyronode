@@ -49,11 +49,11 @@ export const REAL_ROUTES: ReadonlyArray<{
 	},
 	{
 		method: "POST",
-		path: "/payment-integration/checkout-sessions",
+		path: "/billing/checkout-sessions",
 	},
 	{
 		method: "POST",
-		path: "/payment-integration/checkout/preview",
+		path: "/billing/checkout/preview",
 	},
 ];
 
@@ -812,7 +812,7 @@ const ROUTES: Route[] = [
 	// Checkout (in-app attempts)
 	{
 		method: "POST",
-		match: "/payment-integration/checkout/preview",
+		match: "/billing/checkout/preview",
 		handler: (_url, body) => ({ data: checkoutPreview(bodyObject(body)) }),
 	},
 	{
@@ -860,7 +860,7 @@ const ROUTES: Route[] = [
 	// Hosted checkout session (Stripe redirect flows)
 	{
 		method: "POST",
-		match: "/payment-integration/checkout-sessions",
+		match: "/billing/checkout-sessions",
 		handler: () => ({
 			data: {
 				checkout_session_id: "cs_mock_0001",
