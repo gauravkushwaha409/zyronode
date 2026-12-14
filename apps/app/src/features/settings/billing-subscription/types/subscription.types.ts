@@ -37,6 +37,7 @@ export namespace CurrentSubscriptionQuery {
 	export interface ResponsePayload extends CurrentSubscriptionPrice {
 		subscription_uuid: string;
 		plan_id: string;
+		plan_name: string | null;
 		status: SubscriptionStatus;
 		auto_renew: boolean;
 		cancel_at_period_end: boolean;

@@ -195,6 +195,7 @@ export class BillingService {
 		return {
 			subscription_uuid: organization.stripeSubscriptionId ?? organization.id,
 			plan_id: plan ? plan.id : null,
+			plan_name: plan ? plan.name : null,
 			status,
 			auto_renew: autoRenew,
 			cancel_at_period_end: cancelAtPeriodEnd,

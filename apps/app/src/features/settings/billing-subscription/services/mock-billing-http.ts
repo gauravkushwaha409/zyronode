@@ -240,6 +240,7 @@ const WORKSPACE_PLANS = PLANS.map((plan) => ({
 const CURRENT_SUBSCRIPTION = {
 	subscription_uuid: SUB_UUID,
 	plan_id: 2,
+	plan_name: "Starter",
 	status: "active",
 	auto_renew: true,
 	cancel_at_period_end: false,

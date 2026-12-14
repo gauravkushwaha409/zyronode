@@ -51,7 +51,7 @@ export function SidebarFooter({
 							<Typography.T5 weight="semibold" className="truncate text-gray-950">
 								{subscriptionQuery.isPending
 									? "Loading…"
-									: (subscription?.plan_id ?? "No plan")}
+									: (subscription?.plan_name ?? "No plan")}
 							</Typography.T5>
 						</div>
 					</div>
