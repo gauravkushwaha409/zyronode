@@ -8,7 +8,7 @@
 		"dev:app": "turbo dev --filter app",
 		"dev:admin": "turbo dev --filter admin",
 		"dev:server": "turbo dev --filter server",
-		"dev:chat-widget": "turbo dev --filter chat-widget-test",
+		"dev:chat-widget": "turbo dev --filter chat-widget",
 		"build": "turbo build",
 		"check-types": "turbo run check-types",
 		"lint": "biome lint .",

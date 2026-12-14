@@ -132,13 +132,13 @@ services:
       server:
         condition: service_healthy
 
-  chat-widget-test:
+  chat-widget:
     build:
       context: ..
-      dockerfile: apps/chat-widget-test/docker/Dockerfile.production
+      dockerfile: apps/chat-widget/docker/Dockerfile.production
       args:
         APP_ENV: production
-    container_name: zyronode-production-widget-test
+    container_name: zyronode-production-widget
     restart: unless-stopped
     env_file:
       - ../env/.env.production

@@ -19,7 +19,7 @@
 #   (env/.env.$APP_ENV) both read it at build time. Runtime stages never
 #   copy it; compose injects runtime env via `env_file`.
 # - Vite bakes VITE_* values into the bundles at BUILD time, so the app /
-#   chat-widget-test images must be rebuilt after changing public URLs.
+#   chat-widget images must be rebuilt after changing public URLs.
 # - No port fallbacks anywhere: APP_PORT / CHAT_WIDGET_PORT / SERVER_PORT
 #   must be provided via env (compose passes them from env/.env.<APP_ENV>);
 #   the container fails fast with a clear message if one is missing.
@@ -39,7 +39,7 @@ FROM base AS builder
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/app/package.json ./apps/app/
 COPY apps/server/package.json ./apps/server/
-COPY apps/chat-widget-test/package.json ./apps/chat-widget-test/
+COPY apps/chat-widget/package.json ./apps/chat-widget/
 COPY packages/api-client/package.json ./packages/api-client/
 COPY packages/call-signaling/package.json ./packages/call-signaling/
 COPY packages/chat-widget/package.json ./packages/chat-widget/
@@ -72,7 +72,7 @@ FROM base AS runtime
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/app/package.json ./apps/app/
 COPY apps/server/package.json ./apps/server/
-COPY apps/chat-widget-test/package.json ./apps/chat-widget-test/
+COPY apps/chat-widget/package.json ./apps/chat-widget/
 COPY packages/api-client/package.json ./packages/api-client/
 COPY packages/call-signaling/package.json ./packages/call-signaling/
 COPY packages/chat-widget/package.json ./packages/chat-widget/

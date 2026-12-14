@@ -26,7 +26,7 @@ A multi-tenant, real-time customer-support chat platform. A visitor opens an emb
 apps/
   app/               Agent dashboard (React + TanStack Router + react-query)
   server/            NestJS API (REST + WebSocket gateways + SSE)
-  chat-widget-test/  Test harness page for the widget
+  chat-widget/  Test harness page for the widget
 packages/
   chat-widget/       Embeddable visitor chat widget
   call-signaling/    Shared WebRTC signaling event names/payloads
@@ -59,7 +59,7 @@ pnpm prisma:generate
 pnpm prisma:migrate
 pnpm prisma:development:seed:all   # requires SEED_SUPERADMIN_* + SEED_USER_* in env
 
-# 4. Run everything (app + server + chat-widget-test)
+# 4. Run everything (app + server + chat-widget)
 pnpm dev
 ```
 

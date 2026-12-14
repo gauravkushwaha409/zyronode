@@ -1,10 +1,10 @@
-# apps/chat-widget-test/docker/Dockerfile.production
+# apps/chat-widget/docker/Dockerfile.production
 #
-# Release image for chat-widget-test (production). Build context is the
+# Release image for chat-widget (production). Build context is the
 # repo root (monorepo workspace). The APP_ENV build arg picks
 # env/.env.<APP_ENV> (default: production):
 #
-#   docker build -f apps/chat-widget-test/docker/Dockerfile.production .
+#   docker build -f apps/chat-widget/docker/Dockerfile.production .
 #
 # docker/docker-compose.production.yml wires this up.
 #
@@ -19,7 +19,7 @@
 #   (env/.env.$APP_ENV) both read it at build time. Runtime stages never
 #   copy it; compose injects runtime env via `env_file`.
 # - Vite bakes VITE_* values into the bundles at BUILD time, so the app /
-#   chat-widget-test images must be rebuilt after changing public URLs.
+#   chat-widget images must be rebuilt after changing public URLs.
 # - No port fallbacks anywhere: APP_PORT / CHAT_WIDGET_PORT / SERVER_PORT
 #   must be provided via env (compose passes them from env/.env.<APP_ENV>);
 #   the container fails fast with a clear message if one is missing.
@@ -33,13 +33,13 @@ ENV APP_ENV=${APP_ENV}
 RUN corepack enable
 WORKDIR /app
 
-# ── chat-widget-test: builder ─────────────────────────────────────
+# ── chat-widget: builder ─────────────────────────────────────
 FROM base AS builder
 
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/app/package.json ./apps/app/
 COPY apps/server/package.json ./apps/server/
-COPY apps/chat-widget-test/package.json ./apps/chat-widget-test/
+COPY apps/chat-widget/package.json ./apps/chat-widget/
 COPY packages/api-client/package.json ./packages/api-client/
 COPY packages/call-signaling/package.json ./packages/call-signaling/
 COPY packages/chat-widget/package.json ./packages/chat-widget/
@@ -56,21 +56,21 @@ COPY packages/typescript-config/package.json ./packages/typescript-config/
 RUN pnpm install --frozen-lockfile
 
 COPY turbo.json tsconfig.json ./
-COPY apps/chat-widget-test ./apps/chat-widget-test
+COPY apps/chat-widget ./apps/chat-widget
 COPY packages ./packages
 
 # build-time env: bakes __APP_CONFIG__ (server/websocket url, org id)
 COPY env/.env.${APP_ENV} ./env/
 
-RUN pnpm --filter chat-widget-test build --mode ${APP_ENV}
+RUN pnpm --filter chat-widget build --mode ${APP_ENV}
 
-# ── chat-widget-test: runtime (vite preview) ───────────────────────
+# ── chat-widget: runtime (vite preview) ───────────────────────
 FROM base AS runtime
 
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/app/package.json ./apps/app/
 COPY apps/server/package.json ./apps/server/
-COPY apps/chat-widget-test/package.json ./apps/chat-widget-test/
+COPY apps/chat-widget/package.json ./apps/chat-widget/
 COPY packages/api-client/package.json ./packages/api-client/
 COPY packages/call-signaling/package.json ./packages/call-signaling/
 COPY packages/chat-widget/package.json ./packages/chat-widget/
@@ -86,12 +86,12 @@ COPY packages/typescript-config/package.json ./packages/typescript-config/
 
 RUN pnpm install --frozen-lockfile
 
-COPY --from=builder /app/apps/chat-widget-test/dist ./apps/chat-widget-test/dist
-COPY --from=builder /app/apps/chat-widget-test/vite.config.ts /app/apps/chat-widget-test/index.html /app/apps/chat-widget-test/tsconfig.json ./apps/chat-widget-test/
+COPY --from=builder /app/apps/chat-widget/dist ./apps/chat-widget/dist
+COPY --from=builder /app/apps/chat-widget/vite.config.ts /app/apps/chat-widget/index.html /app/apps/chat-widget/tsconfig.json ./apps/chat-widget/
 
 # CHAT_WIDGET_PORT must be provided via env (no fallback).
 # Unlike `app`, this vite.config defines `preview.proxy`, so /v1 and
 # /socket.io are forwarded server-side to VITE_CHAT_WIDGET_SERVER_URL.
 EXPOSE 4000
 
-CMD sh -c "pnpm --filter chat-widget-test preview -- --host 0.0.0.0 --port ${CHAT_WIDGET_PORT:?CHAT_WIDGET_PORT must be provided}"
+CMD sh -c "pnpm --filter chat-widget preview -- --host 0.0.0.0 --port ${CHAT_WIDGET_PORT:?CHAT_WIDGET_PORT must be provided}"

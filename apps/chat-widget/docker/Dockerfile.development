@@ -1,6 +1,6 @@
-# apps/chat-widget-test/docker/Dockerfile.development
+# apps/chat-widget/docker/Dockerfile.development
 #
-# Development image for chat-widget-test. Build context is the repo root; source comes
+# Development image for chat-widget. Build context is the repo root; source comes
 # from bind mounts in docker/docker-compose.development.yml.
 
 FROM node:22-alpine
@@ -10,7 +10,7 @@ WORKDIR /app
 
 # ── manifests only -> install layer stays cached until deps change ──
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
-COPY apps/chat-widget-test/package.json ./apps/chat-widget-test/
+COPY apps/chat-widget/package.json ./apps/chat-widget/
 COPY packages/chat-widget/package.json ./packages/chat-widget/
 COPY packages/api-client/package.json ./packages/api-client/
 COPY packages/call-signaling/package.json ./packages/call-signaling/
@@ -26,10 +26,10 @@ RUN pnpm install --frozen-lockfile
 # ── tooling & configs (source itself comes from bind mounts) ──
 COPY turbo.json tsconfig.json ./
 
-COPY apps/chat-widget-test/index.html \
-     apps/chat-widget-test/vite.config.ts \
-     apps/chat-widget-test/tsconfig.json \
-     ./apps/chat-widget-test/
+COPY apps/chat-widget/index.html \
+     apps/chat-widget/vite.config.ts \
+     apps/chat-widget/tsconfig.json \
+     ./apps/chat-widget/
 
 COPY packages/chat-widget/tsconfig.json ./packages/chat-widget/tsconfig.json
 COPY packages/api-client/tsconfig.json ./packages/api-client/tsconfig.json

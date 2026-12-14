@@ -154,11 +154,11 @@ services:
       - ../packages/ui/src:/app/packages/ui/src
       - ../packages/typescript-config:/app/packages/typescript-config
 
-  chat-widget-test:
+  chat-widget:
     build:
       context: ..
-      dockerfile: apps/chat-widget-test/docker/Dockerfile.development
-    container_name: zyronode-widget-test
+      dockerfile: apps/chat-widget/docker/Dockerfile.development
+    container_name: zyronode-widget
     command: sh -c "pnpm dev:chat-widget"
     restart: unless-stopped
     env_file:
@@ -172,7 +172,7 @@ services:
       server:
         condition: service_healthy
     volumes:
-      - ../apps/chat-widget-test/src:/app/apps/chat-widget-test/src
+      - ../apps/chat-widget/src:/app/apps/chat-widget/src
       - ../env:/app/env:ro
       - ../packages/chat-widget/src:/app/packages/chat-widget/src
       - ../packages/api-client/src:/app/packages/api-client/src
