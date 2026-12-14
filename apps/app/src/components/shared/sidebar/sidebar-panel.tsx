@@ -19,8 +19,6 @@ interface SidebarPanelProps {
 	onSwitchOrganization: (organizationId: string) => void;
 	isSwitchingOrganization?: boolean;
 	onCreateOrganization: () => void;
-	onLogout: () => void;
-	isLoggingOut?: boolean;
 	onPin: () => void;
 	onCollapse: () => void;
 }
@@ -38,8 +36,6 @@ export function SidebarPanel({
 	onSwitchOrganization,
 	isSwitchingOrganization,
 	onCreateOrganization,
-	onLogout,
-	isLoggingOut,
 	onPin,
 	onCollapse,
 }: SidebarPanelProps) {
@@ -71,12 +67,7 @@ export function SidebarPanel({
 				collapsed={collapsed}
 				hovered={hovered}
 			/>
-			<SidebarFooter
-				open={open}
-				userData={userData}
-				onLogout={onLogout}
-				isLoggingOut={isLoggingOut}
-			/>
+			<SidebarFooter open={open} userData={userData} />
 		</section>
 	);
 }

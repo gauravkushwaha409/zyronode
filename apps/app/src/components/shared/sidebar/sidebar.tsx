@@ -1,7 +1,7 @@
 import { toast } from "@package/ui";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
-import { useLogoutMutation, useMeQuery } from "@/features/auth/hooks";
+import { useMeQuery } from "@/features/auth/hooks";
 import {
 	useCreateOrganizationDialog,
 	useMyOrganizationsQuery,
@@ -21,7 +21,6 @@ export function Sidebar() {
 	const router = useRouter();
 	const { data } = useMeQuery();
 	const { data: organizationsData } = useMyOrganizationsQuery();
-	const logoutMutation = useLogoutMutation();
 	const switchOrganizationMutation = useSwitchOrganizationMutation();
 	const { open: openCreateOrganizationDialog } = useCreateOrganizationDialog();
 
@@ -55,12 +54,6 @@ export function Sidebar() {
 		});
 	};
 
-	const handleLogout = () => {
-		logoutMutation.mutate(undefined, {
-			onSuccess: () => router.navigate({ to: "/auth/login" }),
-		});
-	};
-
 	return (
 		<section
 			aria-hidden={collapsed && !hovered}
@@ -89,8 +82,6 @@ export function Sidebar() {
 				onSwitchOrganization={handleSwitchOrganization}
 				isSwitchingOrganization={switchOrganizationMutation.isPending}
 				onCreateOrganization={() => openCreateOrganizationDialog()}
-				onLogout={handleLogout}
-				isLoggingOut={logoutMutation.isPending}
 				onPin={() => {
 					setCollapsed(false);
 					setHovered(false);
