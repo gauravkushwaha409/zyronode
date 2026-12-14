@@ -14,7 +14,6 @@ export interface BillingPlan {
 	id: string;
 	uuid: string;
 	name: string;
-	slug: string;
 	price: number;
 	currency: string;
 	interval: "monthly" | "annually";

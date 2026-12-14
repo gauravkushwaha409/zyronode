@@ -6,7 +6,7 @@ import type {
 	SubscriptionPayload,
 	SubscriptionResponse,
 	SubscriptionsResponse,
-} from "../types";
+} from "../types/subscription.types";
 
 class SubscriptionService extends BaseAPIService {
 	list() {

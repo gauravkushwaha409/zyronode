@@ -378,7 +378,7 @@ export class SubscriptionService {
 			);
 
 		let result: DowngradeTarget;
-		if (target.plan.slug === "free") {
+		if (target.plan.name === "Free") {
 			// Free has no Stripe price and only a monthly variant: it is reached
 			// by cancelling at period end, from either interval.
 			result = {

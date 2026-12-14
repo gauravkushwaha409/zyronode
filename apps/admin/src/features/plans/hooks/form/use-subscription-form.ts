@@ -1,11 +1,13 @@
 import { useForm } from "@package/form";
 import type { SubscriptionFormSchema } from "../../schema/subscription.schema";
 import { subscriptionSchema } from "../../schema/subscription.schema";
-import type { Subscription, SubscriptionPayload } from "../../types";
+import type {
+	Subscription,
+	SubscriptionPayload,
+} from "../../types/subscription.types";
 
 export const EMPTY_SUBSCRIPTION_VALUES: SubscriptionFormSchema = {
 	name: "",
-	slug: "",
 	description: "",
 	monthlyPrice: 0,
 	annualPrice: 0,
@@ -33,7 +35,6 @@ export function toFormValues(
 ): Partial<SubscriptionFormSchema> {
 	return {
 		name: subscription?.name ?? "",
-		slug: subscription?.slug ?? "",
 		description: subscription?.description ?? "",
 		monthlyPrice: (subscription?.monthlyPrice ?? 0) / 100,
 		annualPrice: (subscription?.annualPrice ?? 0) / 100,
@@ -51,7 +52,6 @@ export function toSubscriptionPayload(
 ): SubscriptionPayload {
 	return {
 		name: values.name.trim(),
-		slug: values.slug.trim(),
 		description: values.description?.trim() || undefined,
 		monthlyPrice: Math.round((values.monthlyPrice ?? 0) * 100),
 		annualPrice: Math.round((values.annualPrice ?? 0) * 100),

@@ -6,7 +6,7 @@ import type {
 	SubscriptionResponse,
 	SubscriptionsError,
 	SubscriptionsResponse,
-} from "../types";
+} from "../types/subscription.types";
 
 export function useSubscriptionsQuery() {
 	return useQuery<SubscriptionsResponse, SubscriptionsError>(

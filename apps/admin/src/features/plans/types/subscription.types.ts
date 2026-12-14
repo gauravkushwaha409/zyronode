@@ -3,7 +3,6 @@ import type { APIError, ApiResponse } from "@package/api-client";
 export interface Subscription {
 	id: string;
 	name: string;
-	slug: string;
 	description: string | null;
 	monthlyPrice: number;
 	annualPrice: number;
@@ -19,7 +18,6 @@ export interface Subscription {
 
 export interface SubscriptionPayload {
 	name: string;
-	slug: string;
 	description?: string;
 	monthlyPrice?: number;
 	annualPrice?: number;
@@ -31,6 +29,18 @@ export interface SubscriptionPayload {
 	isActive?: boolean;
 }
 
-export type SubscriptionsResponse = ApiResponse<{ items: Subscription[] }>;
-export type SubscriptionResponse = ApiResponse<Subscription>;
+export namespace PlansQuery {
+	export type ServerResponseType = ApiResponse<{ items: Subscription[] }>;
+	export type AxiosResponseType = ApiResponse<{ items: Subscription[] }>;
+	export type ErrorResponseType = APIError<string, null>;
+}
+
+export namespace SubscriptionQuery {
+	export type ServerResponseType = ApiResponse<Subscription>;
+	export type AxiosResponseType = ApiResponse<Subscription>;
+	export type ErrorResponseType = APIError<string, null>;
+}
+
+export type SubscriptionsResponse = PlansQuery.ServerResponseType;
+export type SubscriptionResponse = SubscriptionQuery.ServerResponseType;
 export type SubscriptionsError = APIError;

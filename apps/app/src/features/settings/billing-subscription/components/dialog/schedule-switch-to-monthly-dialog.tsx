@@ -27,7 +27,7 @@ export function ScheduleSwitchToMonthlyDialog() {
 	const plans = plansResponse?.data?.data ?? [];
 	const subscription = subscriptionResponse?.data?.data ?? null;
 
-	const targetPlan = plans.find((p) => p.slug === targetPlanSlug) ?? null;
+	const targetPlan = plans.find((p) => p.id === targetPlanSlug) ?? null;
 	const currentPlan = subscription
 		? (plans.find((p) => p.id === subscription.plan_id) ?? null)
 		: null;
@@ -79,7 +79,7 @@ export function ScheduleSwitchToMonthlyDialog() {
 						isPending={isBusy}
 						onClick={() => {
 							scheduleSwitch.mutate(
-								{ plan_id: targetPlan.slug },
+								{ plan_id: targetPlan.id },
 								{ onSuccess: () => closeDialog() },
 							);
 						}}

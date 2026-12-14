@@ -75,7 +75,7 @@ function createColumns(
 			cell: ({ row }) => (
 				<Badge
 					variant={
-						planVariants[row.original.plan?.slug.toUpperCase() ?? ""] ?? "secondary"
+						planVariants[row.original.plan?.name.toUpperCase() ?? ""] ?? "secondary"
 					}
 					size="sm"
 				>

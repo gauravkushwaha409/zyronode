@@ -29,7 +29,7 @@ export function getUpcomingInvoice(
 	if (subscription.status === "trialing") {
 		return { kind: "none", reason: "trial" };
 	}
-	if (plan.slug === "free" || plan.price <= 0) {
+	if (plan.name === "Free" || plan.price <= 0) {
 		return { kind: "none", reason: "free" };
 	}
 
@@ -50,7 +50,7 @@ export function getUpcomingInvoice(
 			? plans.find((p) => p.id === subscription.scheduled_downgrade_plan_id)
 			: undefined;
 	const nextPlan = target ?? plan;
-	if (nextPlan.slug === "free" || nextPlan.price <= 0) {
+	if (nextPlan.name === "Free" || nextPlan.price <= 0) {
 		return { kind: "none", reason: "free" };
 	}
 

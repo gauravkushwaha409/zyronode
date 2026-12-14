@@ -1,5 +1,5 @@
 import { Badge, Button, type ColumnDef } from "@package/ui";
-import type { Subscription } from "../types";
+import type { Subscription } from "../types/subscription.types";
 
 function formatPrice(minorUnits: number) {
 	return String(minorUnits);
@@ -24,7 +24,6 @@ export function getSubscriptionColumns({
 			cell: ({ row }) => (
 				<div>
 					<p className="font-semibold text-gray-950">{row.original.name}</p>
-					<p className="text-xs text-gray-500">{row.original.slug}</p>
 				</div>
 			),
 		},

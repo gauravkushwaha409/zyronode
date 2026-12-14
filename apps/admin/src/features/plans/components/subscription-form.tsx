@@ -15,7 +15,7 @@ import {
 import type { Price } from "../../billing/types/price";
 import type { Product } from "../../billing/types/product";
 import type { SubscriptionFormSchema } from "../schema/subscription.schema";
-import type { Subscription } from "../types";
+import type { Subscription } from "../types/subscription.types";
 
 const NONE = "__none__";
 
@@ -312,7 +312,6 @@ export function SubscriptionForm({
 	return (
 		<div className="flex flex-col gap-4">
 			<FormInput name="name" label="Subscription name" placeholder="e.g. Pro" />
-			<FormInput name="slug" label="Slug" placeholder="e.g. pro" />
 			<FormTextarea
 				name="description"
 				label="Description"

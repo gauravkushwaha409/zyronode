@@ -12,7 +12,6 @@ import { appConfig } from "../../config";
 import { Plan } from "../../generated/prisma/client";
 import { StripeService } from "../../stripe/stripe.service";
 import {
-	basePlanSlug,
 	classifyPlanChange,
 	intervalForPrice,
 	type PlanInterval,
@@ -92,8 +91,7 @@ export class BillingService {
 	}
 
 	private billingPlanVariants(plan: Plan) {
-		const slug = basePlanSlug(plan.slug);
-		const isSingleInterval = SINGLE_INTERVAL_PLAN_SLUGS.has(slug);
+		const isSingleInterval = SINGLE_INTERVAL_PLAN_SLUGS.has(plan.name);
 		const intervals: PlanInterval[] = isSingleInterval
 			? ["monthly"]
 			: ["monthly", "annually"];
@@ -108,7 +106,6 @@ export class BillingService {
 				id: plan.id,
 				uuid: `${plan.id}:${interval}`,
 				name: plan.name,
-				slug: isSingleInterval ? slug : `${slug}-${interval}`,
 				price,
 				currency: "usd",
 				interval,
@@ -123,11 +120,19 @@ export class BillingService {
 		});
 	}
 
+	/**
+	 * Fetches all active plans from the repository and maps them to billing variants.
+	 * @see listWorkspaceBillingPlans — the only caller of this private method.
+	 */
 	private async listBillingPlans() {
 		const plans = await this.organizationRepository.findActivePlans();
 		return plans.flatMap((plan) => this.billingPlanVariants(plan));
 	}
 
+	/**
+	 * List all billing plans
+	 * @returns List of all billing plans with their details.
+	 */
 	async listWorkspaceBillingPlans() {
 		const plans = await this.listBillingPlans();
 		return plans.map((plan) => ({

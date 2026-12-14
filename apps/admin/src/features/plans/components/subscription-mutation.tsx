@@ -11,7 +11,7 @@ import {
 	useSubscriptionCreateDialog,
 	useSubscriptionEditDialog,
 } from "../hooks/use-subscription-dialog";
-import type { Subscription } from "../types";
+import type { Subscription } from "../types/subscription.types";
 import { SubscriptionForm } from "./subscription-form";
 
 export function CreateSubscriptionMutation() {

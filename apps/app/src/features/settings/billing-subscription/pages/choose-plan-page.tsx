@@ -49,7 +49,7 @@ export default function ChoosePlanPage() {
 	const subscriptionStatus = subscriptionResponse?.data?.data?.status ?? null;
 	const trialState = subscriptionResponse?.data?.data?.trial_state ?? null;
 
-	// One card per tier the API returns (by slug, cheapest first), labelled
+	// One card per tier the API returns (by name, cheapest first), labelled
 	// with the API's own plan name, so a plan is never dropped or renamed.
 	const tiers = useMemo(() => selfServeTiers(plans), [plans]);
 

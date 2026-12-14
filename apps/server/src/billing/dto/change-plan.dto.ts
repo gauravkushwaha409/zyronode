@@ -3,7 +3,7 @@ import { IsDefined } from "class-validator";
 
 export class ChangePlanDto {
 	@ApiProperty({
-		description: "Plan to switch to: numeric billing id, uuid, or slug",
+		description: "Plan to switch to: numeric billing id or uuid",
 		oneOf: [{ type: "number" }, { type: "string" }],
 	})
 	@IsDefined()

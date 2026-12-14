@@ -72,7 +72,7 @@ export function DowngradeReviewDialog() {
 	const downgradeChanges = describeDowngradeChanges(selectedPlan, storageUsed);
 	const deletionImpact = previewData?.deletion_impact ?? null;
 	const needsAcknowledgement = requiresDeletionAcknowledgement(
-		selectedPlan.slug,
+		selectedPlan.id,
 		deletionImpact,
 	);
 	// The preview's live over list, or the 422's when usage grew since (a

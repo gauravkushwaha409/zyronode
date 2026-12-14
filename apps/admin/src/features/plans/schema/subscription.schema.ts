@@ -8,7 +8,6 @@ const nullableNumber = () =>
 
 export const subscriptionSchema = z.object({
 	name: z.string().min(1, "Subscription name is required"),
-	slug: z.string().min(1, "Slug is required"),
 	description: z.string().optional(),
 	monthlyPrice: nullableNumber(),
 	annualPrice: nullableNumber(),

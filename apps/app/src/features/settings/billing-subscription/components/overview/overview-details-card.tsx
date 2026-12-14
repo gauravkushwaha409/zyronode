@@ -29,7 +29,7 @@ export function OverviewDetailsCard({
 	/** The plan the ended trial ran on; the card keeps showing it (CI-707). */
 	trialEndedPlan?: BillingPlan | null;
 }) {
-	const isFree = plan?.slug === "free";
+	const isFree = plan?.name === "Free";
 	// Cycle switches, Cancel subscription and Manage billing need Manage
 	// billing; a view-only member gets none of them.
 	const { access } = useBillingAccess();
@@ -109,14 +109,14 @@ export function OverviewDetailsCard({
 					<CycleSwitchAction
 						label={`Switch to annual billing and pay ${formatMoney(sameTierAnnual.price, sameTierAnnual.currency)}/year`}
 						actionText="Switch"
-						onAction={() => switchToAnnualDialog.open(sameTierAnnual.slug)}
+						onAction={() => switchToAnnualDialog.open(sameTierAnnual.id)}
 					/>
 				)}
 				{canManage && canScheduleSwitchToMonthly && sameTierMonthly && (
 					<CycleSwitchAction
 						label="Prefer monthly billing?"
 						actionText="Switch to monthly"
-						onAction={() => scheduleSwitchToMonthlyDialog.open(sameTierMonthly.slug)}
+						onAction={() => scheduleSwitchToMonthlyDialog.open(sameTierMonthly.id)}
 					/>
 				)}
 				{canManage && isCycleSwitchScheduled && (

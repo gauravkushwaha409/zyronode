@@ -47,7 +47,7 @@ export function SwitchToAnnualDialog() {
 	const { data: subscriptionResponse } = useCurrentSubscription();
 	const subscription = subscriptionResponse?.data?.data ?? null;
 
-	const targetPlan = plans.find((p) => p.slug === planSlug) ?? null;
+	const targetPlan = plans.find((p) => p.id === planSlug) ?? null;
 	const currentPlan = subscription
 		? (plans.find((p) => p.id === subscription.plan_id) ?? null)
 		: null;
@@ -97,7 +97,7 @@ export function SwitchToAnnualDialog() {
 						onClick={() => {
 							flow.setError(null);
 							switchToAnnual.mutate(
-								{ plan_id: targetPlan.slug },
+								{ plan_id: targetPlan.id },
 								{
 									onSuccess: (response) => flow.handleResult(response.data.data),
 								},

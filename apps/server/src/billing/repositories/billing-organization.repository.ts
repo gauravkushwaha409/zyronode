@@ -50,10 +50,10 @@ export class OrganizationRepository {
 		});
 	}
 
-	async findPlanBySlugOrId(planIdentifier: string) {
+	async findPlanById(planIdentifier: string) {
 		return this.prisma.plan.findFirst({
 			where: {
-				OR: [{ id: planIdentifier }, { slug: planIdentifier }],
+				id: planIdentifier,
 				isActive: true,
 			},
 		});

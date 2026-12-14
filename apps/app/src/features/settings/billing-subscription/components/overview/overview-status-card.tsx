@@ -51,7 +51,7 @@ function buildProgress(
 
 	// Trial ended (the organization is back on Free): the whole bar is used.
 	if (
-		plan?.slug === "free" &&
+		plan?.name === "Free" &&
 		subscription?.status === "active" &&
 		subscription.trial_used_at
 	) {

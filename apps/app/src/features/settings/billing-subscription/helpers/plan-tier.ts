@@ -1,14 +1,11 @@
 import type { BillingPlan } from "../types/plan.types";
 import { PLAN_DESCRIPTIONS } from "../types/plan-constants.types";
 
-// A plan tier is sold as one row per billing interval, with the interval
-// appended to the slug (`starter-monthly`, `starter-annually`); `free` and
-// `enterprise` have a single row. The slug minus that suffix is the tier's
-// stable key and, unlike the display name, is not meant to be edited.
-const INTERVAL_SUFFIX = /-(monthly|annually)$/;
+// A plan tier is sold as one row per billing interval. Plans in the same tier
+// share the same name; unlike the display name, the key is not meant to be edited.
 
-export function planTierKey(plan: Pick<BillingPlan, "slug">) {
-	return plan.slug.replace(INTERVAL_SUFFIX, "");
+export function planTierKey(plan: Pick<BillingPlan, "name">) {
+	return plan.name;
 }
 
 export interface PlanTier<P extends BillingPlan = BillingPlan> {

@@ -48,7 +48,7 @@ function buildStatusView(
 	cancelDowngradePending: boolean,
 	isTopSelfServePlan: boolean,
 ): StatusView {
-	const isFree = plan?.slug === "free";
+	const isFree = plan?.name === "Free";
 	// scheduled_downgrade_plan_id is dual-purpose on the backend -- same
 	// tier + different interval means this is a cycle switch, not a real
 	// downgrade to a cheaper plan (mirrors overview-details-card.tsx).
@@ -255,10 +255,10 @@ export function OverviewStatusHeader({
 	const showDeletionReminder =
 		subscription?.scheduled_downgrade_plan_id != null &&
 		subscription.data_deletion_acknowledged &&
-		scheduledTargetPlan?.slug === "free" &&
+		scheduledTargetPlan?.name === "Free" &&
 		!subscription.cancel_at_period_end;
 	const isFreeNoIssues =
-		plan?.slug === "free" && subscription?.trial_used_at == null;
+		plan?.name === "Free" && subscription?.trial_used_at == null;
 	const freePlanStart =
 		subscription?.current_period_start ?? subscription?.created_at;
 

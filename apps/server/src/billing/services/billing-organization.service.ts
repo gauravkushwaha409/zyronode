@@ -89,16 +89,8 @@ export class BillingOrganizationService {
 			return plan ? { plan, interval } : null;
 		}
 
-		let slug = planId;
-		let interval: PlanInterval = "monthly";
-		if (planId.endsWith("-annually")) {
-			slug = planId.slice(0, -"-annually".length);
-			interval = "annually";
-		} else if (planId.endsWith("-monthly")) {
-			slug = planId.slice(0, -"-monthly".length);
-		}
-		const plan = await this.organizationRepository.findPlanBySlugOrId(slug);
-		return plan ? { plan, interval } : null;
+		const plan = await this.organizationRepository.findPlanById(planId);
+		return plan ? { plan, interval: "monthly" } : null;
 	}
 
 	getStripePriceIdForPlan(plan: Plan, interval: PlanInterval) {

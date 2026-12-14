@@ -52,7 +52,7 @@ export const plansList = {
 >;
 
 /**
- * Plan-card blurbs by tier key (the slug without its interval suffix). The
+ * Plan-card blurbs by tier key (the plan name). The
  * seeded paid tier is `business` (shown as "Essentials" in the design), so
  * both keys carry the same blurb.
  */

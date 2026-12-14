@@ -5,7 +5,7 @@ import type {
 	SubscriptionPayload,
 	SubscriptionResponse,
 	SubscriptionsError,
-} from "../../types";
+} from "../../types/subscription.types";
 
 export function useSubscriptionMutation(subscriptionId?: string) {
 	return useMutation<

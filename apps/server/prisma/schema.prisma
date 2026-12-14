@@ -86,7 +86,6 @@ model Plan {
   /// Stable numeric id exposed to the portal billing API.
   serialId       Int            @unique @default(autoincrement())
   name           String
-  slug           String         @unique
   description    String?
   monthlyPrice   Int            @default(0) // minor currency units
   annualPrice    Int            @default(0) // minor currency units

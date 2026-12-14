@@ -28,10 +28,6 @@ export const STRIPE_STATUS_MAP: Record<string, string> = {
 	paused: "suspended",
 };
 
-export function basePlanSlug(slug: string) {
-	return slug.replace(/-(monthly|annually)$/, "");
-}
-
 /**
  * The portal catalog sells one row per billing interval. Plans are stored as
  * one row holding both prices, so each interval gets a stable numeric id:

@@ -1,6 +1,6 @@
 import { Button, DialogWrapper, SelectWrapper, toast } from "@package/ui";
 import { useState } from "react";
-import type { Subscription } from "@/features/plans/types";
+import type { Subscription } from "@/features/plans/types/subscription.types";
 import { useUpdateOrganizationPlanMutation } from "../hooks/use-update-organization-plan";
 import type { AdminOrganization } from "../types";
 
