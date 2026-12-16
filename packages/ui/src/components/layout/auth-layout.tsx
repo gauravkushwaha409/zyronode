@@ -126,10 +126,10 @@ export const AuthLayout: React.FC<React.PropsWithChildren> = ({ children }) => {
 						pauseOnMouseEnter: false,
 					}}
 					modules={[Autoplay, Pagination]}
-					onSwiper={(swiper) => {
+					onSwiper={(swiper: SwiperType) => {
 						parentSwiperRef.current = swiper;
 					}}
-					onSlideChange={(swiper) => {
+					onSlideChange={(swiper: SwiperType) => {
 						setActiveSlide(swiper.realIndex);
 					}}
 				>
@@ -321,7 +321,7 @@ const TestimonialSection: React.FC<TestimonialSectionProps> = ({
 				className="h-fit w-full rounded-[10px]"
 				loop
 				spaceBetween={20}
-				onSwiper={(swiper) => {
+				onSwiper={(swiper: SwiperType) => {
 					testimonialSwiperRef.current = swiper;
 				}}
 			>

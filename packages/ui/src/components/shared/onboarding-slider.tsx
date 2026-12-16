@@ -71,10 +71,10 @@ export const OnboardingSlider = ({
 						slides.length > 1 ? { delay: 5000, disableOnInteraction: false } : false
 					}
 					modules={[Autoplay]}
-					onSwiper={(swiper) => {
+					onSwiper={(swiper: SwiperType) => {
 						swiperRef.current = swiper;
 					}}
-					onSlideChange={(swiper) => {
+					onSlideChange={(swiper: SwiperType) => {
 						setActiveSlide(swiper.realIndex);
 					}}
 					className="h-full w-full"
