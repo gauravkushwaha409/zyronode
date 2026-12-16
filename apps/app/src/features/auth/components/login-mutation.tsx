@@ -14,7 +14,6 @@ export function LoginMutation() {
 			{
 				email: data?.email,
 				password: data?.password,
-				captcha_token: data?.captcha_token,
 			},
 			{
 				onSuccess: async (response) => {
@@ -36,11 +35,7 @@ export function LoginMutation() {
 			useFormMethods={loginForm.form}
 			formProps={{ onSubmit: handleSubmit }}
 		>
-			<LoginForm
-				setTurnstileToken={loginForm.setTurnstileToken}
-				removeTurnstileToken={loginForm.removeTurnstileToken}
-				isPending={loginMutation.isPending}
-			/>
+			<LoginForm isPending={loginMutation.isPending} />
 		</FormWrapper>
 	);
 }

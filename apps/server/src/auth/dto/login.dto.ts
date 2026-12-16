@@ -14,9 +14,4 @@ export class LoginDto {
 	@IsString()
 	@IsNotEmpty()
 	password!: string;
-
-	@ApiProperty({ description: "Cloudflare Turnstile captcha token" })
-	@IsString()
-	@IsNotEmpty()
-	captcha_token!: string;
 }
