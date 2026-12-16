@@ -1,17 +1,10 @@
-import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { FormInput, FormPassword } from "@package/form";
 import { Button } from "@package/ui";
 import { Link } from "@tanstack/react-router";
-import { useRef } from "react";
 import { FormHeader } from "../form-header";
 import { Google } from "../google";
 
-const Step1 = ({
-	setTurnstileToken,
-}: {
-	setTurnstileToken: (token: string) => void;
-}) => {
-	const turnstileRef = useRef<TurnstileInstance | null>(null);
+const Step1 = () => {
 	return (
 		<div className="space-y-4">
 			<FormHeader
@@ -21,14 +14,6 @@ const Step1 = ({
 			<Google text="Continue with Google" />
 			<p className="text-center text-sm text-gray-400">Or</p>
 			<FormInput name="email" label="Email" placeholder="Enter your email" />
-			<Turnstile
-				ref={turnstileRef}
-				siteKey={import.meta.env.VITE_CLOUDFLARE_TURNSTILE_SITE_KEY}
-				onSuccess={(token) => setTurnstileToken(token)}
-				options={{
-					size: "flexible",
-				}}
-			/>
 			<Button type="submit" size="xl" className="w-full">
 				Continue
 			</Button>

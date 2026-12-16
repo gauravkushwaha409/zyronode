@@ -30,9 +30,7 @@ export function RegisterMutation() {
 			useFormMethods={signUpForm.form}
 			formProps={{ onSubmit: handleSubmit }}
 		>
-			{signUpForm.currentStep === 1 && (
-				<SignUpForm.Step1 setTurnstileToken={signUpForm.setTurnstileToken} />
-			)}
+			{signUpForm.currentStep === 1 && <SignUpForm.Step1 />}
 			{signUpForm.currentStep === 2 && (
 				<SignUpForm.Step2
 					isPending={signUpForm.signUpMutation.isPending}

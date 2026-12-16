@@ -6,7 +6,6 @@ export const loginSchema = z.object({
 	checkbox: z.boolean().refine((value) => value === true, {
 		message: "You must accept the terms and conditions",
 	}),
-	captcha_token: z.string().min(1, "Turnstile token is required"),
 });
 
 export type LoginSchema = z.infer<typeof loginSchema>;

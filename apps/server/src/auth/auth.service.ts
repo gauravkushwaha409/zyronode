@@ -12,7 +12,7 @@ import {
 import type { ConfigType } from "@nestjs/config";
 import * as bcryptjs from "bcryptjs";
 import type { Response } from "express";
-import { appConfig, authConfig } from "../config";
+import { appConfig } from "../config";
 import { EmailService } from "../email/email.service";
 import { OtpService } from "../otp/otp.service";
 import { OtpPurpose } from "../otp/types/otp-purpose.type";
@@ -41,8 +41,6 @@ export class AuthService {
 		private redis: RedisService,
 		private email: EmailService,
 		@Inject(appConfig.KEY) private readonly app: ConfigType<typeof appConfig>,
-		@Inject(authConfig.KEY)
-		private readonly auth: ConfigType<typeof authConfig>,
 	) {}
 
 	private async hashPassword(password: string) {
@@ -108,12 +106,6 @@ export class AuthService {
 	}
 
 	async login(dto: LoginDto, response: Response) {
-		const isValidUser = await this.verifyTurnstileToken(dto.captcha_token);
-
-		if (!isValidUser) {
-			throw new UnauthorizedException("Turnstile verification failed");
-		}
-
 		const user = await this.prisma.user.findUnique({
 			where: {
 				email: dto.email,
@@ -279,42 +271,6 @@ export class AuthService {
 		});
 
 		return user;
-	}
-
-	async verifyTurnstileToken(token: string): Promise<boolean> {
-		const secretKey = this.auth.turnstileSecretKey;
-		if (!secretKey) {
-			if (this.app.isProduction) {
-				console.error("Cloudflare Turnstile secret key is not set");
-				return false;
-			}
-			console.warn(
-				"Cloudflare Turnstile secret key is not set — skipping verification in development",
-			);
-			return true;
-		}
-
-		try {
-			const response = await fetch(
-				"https://challenges.cloudflare.com/turnstile/v0/siteverify",
-				{
-					method: "POST",
-					headers: {
-						"Content-Type": "application/x-www-form-urlencoded",
-					},
-					body: new URLSearchParams({
-						secret: secretKey,
-						response: token,
-					}),
-				},
-			);
-
-			const data = await response.json();
-			return data.success === true;
-		} catch (error) {
-			console.error("Error verifying Turnstile token:", error);
-			return false;
-		}
 	}
 
 	async logout(response: Response) {

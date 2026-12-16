@@ -1,31 +1,12 @@
-import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
-import {
-	FormCheckbox,
-	FormInput,
-	FormPassword,
-	useFormContext,
-} from "@package/form";
-import { Button, cn } from "@package/ui";
+import { FormCheckbox, FormInput, FormPassword } from "@package/form";
+import { Button } from "@package/ui";
 import { Link } from "@tanstack/react-router";
-import { useRef } from "react";
 
 interface LoginFormProps {
-	setTurnstileToken: (token: string) => void;
-	removeTurnstileToken: () => void;
 	isPending: boolean;
 }
 
-export function LoginForm({
-	setTurnstileToken,
-	removeTurnstileToken,
-	isPending,
-}: LoginFormProps) {
-	const turnstileRef = useRef<TurnstileInstance | null>(null);
-	const {
-		formState: { errors },
-	} = useFormContext();
-	const captchaError = errors?.captcha_token?.message as string | undefined;
-
+export function LoginForm({ isPending }: LoginFormProps) {
 	return (
 		<div className="w-full space-y-4">
 			<FormInput name="email" label="Email" placeholder="Enter your email" />
@@ -44,24 +25,6 @@ export function LoginForm({
 				>
 					Forgot Password
 				</Link>
-			</div>
-
-			<div className={cn("space-y-3", captchaError && "space-y-1")}>
-				<Turnstile
-					ref={turnstileRef}
-					onSuccess={(token) => setTurnstileToken(token)}
-					siteKey={import.meta.env.VITE_CLOUDFLARE_TURNSTILE_SITE_KEY}
-					onExpire={removeTurnstileToken}
-					options={{
-						size: "flexible",
-						theme: "light",
-					}}
-				/>
-				{captchaError && (
-					<p role="alert" className="text-destructive text-sm">
-						{captchaError}
-					</p>
-				)}
 			</div>
 
 			<Button type="submit" disabled={isPending} className="w-full" size="xl">

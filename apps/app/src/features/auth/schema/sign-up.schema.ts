@@ -3,7 +3,6 @@ import z from "zod";
 export const signUpStep1Schema = z.object({
 	email: z.string().email("Invalid email address"),
 	step: z.literal(1).default(1),
-	captcha_token: z.string().min(1, "Turnstile token is required"),
 });
 
 export const signUpStep2Schema = signUpStep1Schema.extend({

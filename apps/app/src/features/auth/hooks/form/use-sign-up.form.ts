@@ -58,7 +58,7 @@ export function useSignUpForm() {
 		typeof window !== "undefined" ? sessionStorage.getItem(STORAGE_KEY) : null;
 	const defaultValues = saved
 		? JSON.parse(saved)
-		: { email: "", password: "", token: "", step: 1, captcha_token: "" };
+		: { email: "", password: "", token: "", step: 1 };
 
 	const form = useForm<SignUpSchema>({
 		schema: signUpSchema,
@@ -118,7 +118,6 @@ export function useSignUpForm() {
 				{
 					email: data.email,
 					password: data.password,
-					captcha_token: data?.captcha_token,
 				},
 				{
 					onSuccess: () => {
@@ -158,14 +157,6 @@ export function useSignUpForm() {
 		};
 	}, []);
 
-	const setTurnstileToken = (token: string) => {
-		form.setValue("captcha_token", token, { shouldValidate: true });
-	};
-
-	const removeTurnstileToken = () => {
-		form.setValue("captcha_token", "", { shouldValidate: true });
-	};
-
 	return {
 		form,
 		currentStep: form.watch("step") || 1,
@@ -179,7 +170,5 @@ export function useSignUpForm() {
 		handleStep2,
 		handleStep3,
 		signUpMutation,
-		setTurnstileToken,
-		removeTurnstileToken,
 	};
 }
