@@ -1,18 +1,11 @@
 import type React from "react";
-import { useRef, useState } from "react";
-import type { Swiper as SwiperType } from "swiper";
-import { Autoplay, Pagination } from "swiper/modules";
-import { Swiper, SwiperSlide } from "swiper/react";
-
-import "swiper/css";
-import "swiper/css/pagination";
-
 import { Icon } from "#components/icons/Icons";
 import {
 	Avatar,
 	AvatarGroup,
 	AvatarGroupCount,
 } from "#components/shadcn/avatar";
+import { CarouselTrack, useCarousel } from "#components/shared/carousel";
 import { Typography } from "#components/shared/typography";
 
 interface SlideItem {
@@ -77,18 +70,6 @@ const TESTIMONIALS: TestimonialItem[] = [
 ];
 
 export const AuthLayout: React.FC<React.PropsWithChildren> = ({ children }) => {
-	const [activeSlide, setActiveSlide] = useState(0);
-	const parentSwiperRef = useRef<SwiperType | null>(null);
-	const [animationKey, setAnimationKey] = useState(0);
-
-	const resetAutoplay = () => {
-		if (!parentSwiperRef.current?.autoplay) return;
-
-		parentSwiperRef.current.autoplay.stop();
-		parentSwiperRef.current.autoplay.start();
-		setAnimationKey((k) => k + 1);
-	};
-
 	const slides: SlideItem[] = [
 		{
 			id: 1,
@@ -100,43 +81,36 @@ export const AuthLayout: React.FC<React.PropsWithChildren> = ({ children }) => {
 		},
 		{
 			id: 3,
-			content: <TestimonialSection onInteract={resetAutoplay} />,
+			content: (
+				<TestimonialSection onInteract={() => carousel.goTo(carousel.index)} />
+			),
 		},
 	];
+	const carousel = useCarousel({ count: slides.length, autoplayMs: 10000 });
+
 	return (
 		<section className="flex h-screen overflow-hidden">
 			<aside className="relative flex h-full w-[384px] flex-col overflow-hidden pt-8 pl-8 max-lg:hidden 2xl:w-137.5 2xl:pt-16 2xl:pl-12 bg-[linear-gradient(180deg,_#FEFAF6_0%,_#F9F6FE_100%)]">
 				<Header
 					slides={slides.length}
-					activeSlide={activeSlide}
-					animationKey={animationKey}
-					onNavigate={(index) => {
-						parentSwiperRef.current?.slideToLoop(index);
-						resetAutoplay();
-					}}
+					activeSlide={carousel.index}
+					animationKey={carousel.cycle}
+					onNavigate={carousel.goTo}
 				/>
 
-				<Swiper
-					className="relative h-full w-full overflow-hidden"
-					loop={true}
-					spaceBetween={20}
-					autoplay={{
-						delay: 10000,
-						disableOnInteraction: false,
-						pauseOnMouseEnter: false,
-					}}
-					modules={[Autoplay, Pagination]}
-					onSwiper={(swiper: SwiperType) => {
-						parentSwiperRef.current = swiper;
-					}}
-					onSlideChange={(swiper: SwiperType) => {
-						setActiveSlide(swiper.realIndex);
-					}}
+				<CarouselTrack
+					index={carousel.index}
+					onNext={carousel.next}
+					onPrev={carousel.prev}
+					gap={20}
+					className="relative h-full w-full"
 				>
 					{slides.map(({ id, content }) => (
-						<SwiperSlide key={id}>{content}</SwiperSlide>
+						<div key={id} className="h-full">
+							{content}
+						</div>
 					))}
-				</Swiper>
+				</CarouselTrack>
 			</aside>
 
 			<main className="flex flex-1 justify-center bg-white-base py-8 2xl:py-16">
@@ -269,17 +243,11 @@ interface TestimonialSectionProps {
 const TestimonialSection: React.FC<TestimonialSectionProps> = ({
 	onInteract,
 }) => {
-	const testimonialSwiperRef = useRef<SwiperType | null>(null);
+	const { index, next, prev } = useCarousel({ count: TESTIMONIALS.length });
 
 	const handleNavigation = (direction: "prev" | "next") => {
-		if (!testimonialSwiperRef.current) return;
-
-		if (direction === "prev") {
-			testimonialSwiperRef.current.slidePrev();
-		} else {
-			testimonialSwiperRef.current.slideNext();
-		}
-
+		if (direction === "prev") prev();
+		else next();
 		onInteract?.();
 	};
 
@@ -317,20 +285,20 @@ const TestimonialSection: React.FC<TestimonialSectionProps> = ({
 				</div>
 			</div>
 
-			<Swiper
-				className="h-fit w-full rounded-[10px]"
-				loop
-				spaceBetween={20}
-				onSwiper={(swiper: SwiperType) => {
-					testimonialSwiperRef.current = swiper;
-				}}
-			>
-				{TESTIMONIALS.map((testimonial) => (
-					<SwiperSlide
-						key={testimonial.id}
-						className="relative rounded-[10px] bg-[linear-gradient(180deg,#EFE8FD_0%,rgba(252,250,255,0.50)_100%)] p-6"
-					>
-						<div className="flex h-full flex-col justify-between">
+			<div className="relative h-fit w-full">
+				<CarouselTrack
+					index={index}
+					onNext={() => handleNavigation("next")}
+					onPrev={() => handleNavigation("prev")}
+					gap={20}
+					className="rounded-[10px]"
+					slideClassName="rounded-[10px] bg-[linear-gradient(180deg,#EFE8FD_0%,rgba(252,250,255,0.50)_100%)] p-6"
+				>
+					{TESTIMONIALS.map((testimonial) => (
+						<div
+							key={testimonial.id}
+							className="flex h-full flex-col justify-between"
+						>
 							<Typography.H4 weight="medium" className="mb-7 max-2xl:text-base">
 								&ldquo;{testimonial.quote}&rdquo;
 							</Typography.H4>
@@ -350,14 +318,14 @@ const TestimonialSection: React.FC<TestimonialSectionProps> = ({
 								</div>
 							</section>
 						</div>
-					</SwiperSlide>
-				))}
+					))}
+				</CarouselTrack>
 
 				<SliderNavigation
 					onPrev={() => handleNavigation("prev")}
 					onNext={() => handleNavigation("next")}
 				/>
-			</Swiper>
+			</div>
 		</section>
 	);
 };
