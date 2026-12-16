@@ -1,8 +1,4 @@
-// Main dynamic icon component
-
+export type { IconComponent, IconName } from "./icon-map";
 export { iconMap } from "./icon-map";
-// Named exports for tree-shaking
+// Custom icons with no lucide equivalent (brand, gradient, product-specific)
 export * from "./icons";
-// Types and constants
-export type { IconName } from "./types";
-export { ICON_NAMES } from "./types";

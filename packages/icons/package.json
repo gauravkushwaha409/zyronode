@@ -9,7 +9,6 @@
 		".": "./src/index.ts"
 	},
 	"scripts": {
-		"generate": "ts-node --compiler-options \"{\\\"module\\\":\\\"commonjs\\\"}\" scripts/generate-types.ts",
 		"check-types": "tsc --noEmit"
 	},
 	"peerDependencies": {
@@ -23,11 +22,9 @@
 		"@types/react-dom": "catalog:",
 		"react": "catalog:",
 		"react-dom": "catalog:",
-		"ts-node": "catalog:",
 		"typescript": "catalog:"
 	},
 	"dependencies": {
-		"clsx": "catalog:",
-		"tailwind-merge": "catalog:"
+		"lucide-react": "^1.17.0"
 	}
 }
