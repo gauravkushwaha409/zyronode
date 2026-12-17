@@ -11,6 +11,7 @@ import { CallsModule } from "./calls/calls.module";
 import { configNamespaces, validateEnv } from "./config";
 import { normalizeSecret } from "./config/env.util";
 import { InboxModule } from "./inbox/inbox.module";
+import { KnowledgeModule } from "./knowledge/knowledge.module";
 import { MessageModule } from "./message/message.module";
 import { NotificationsModule } from "./notifications/notifications.module";
 import { OrganizationModule } from "./organization/organization.module";
@@ -55,6 +56,7 @@ const hasObserveCreds = !!observeAppKey && !!observeAppSecret;
 		OtpModule,
 		MessageModule,
 		InboxModule,
+		KnowledgeModule,
 		RoleModule,
 		SseModule,
 		StorageModule,

@@ -1,0 +1,148 @@
+import {
+	Body,
+	Controller,
+	Delete,
+	ForbiddenException,
+	Get,
+	Param,
+	Patch,
+	Post,
+	Query,
+	UploadedFile,
+	UseGuards,
+	UseInterceptors,
+	BadRequestException,
+} from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
+import {
+	ApiBearerAuth,
+	ApiConsumes,
+	ApiOperation,
+	ApiParam,
+	ApiResponse,
+	ApiTags,
+} from "@nestjs/swagger";
+import { CurrentUser } from "../common/decorator/current-user.decorator";
+import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
+import { PrismaService } from "../prisma/prisma.service";
+import { KnowledgeService } from "./knowledge.service";
+import { ListKnowledgeFilesDto } from "./dto/list-knowledge-files.dto";
+import { UpdateKnowledgeFileDto } from "./dto/update-knowledge-file.dto";
+import { FILES_PAGE_SIZE } from "./constants/knowledge.constants";
+
+@ApiTags("Knowledge Hub")
+@Controller("knowledge")
+@UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
+export class KnowledgeController {
+	constructor(
+		private readonly knowledgeService: KnowledgeService,
+		private readonly prisma: PrismaService,
+	) {}
+
+	private async assertMembership(userId: string, organizationId: string) {
+		if (!organizationId) {
+			throw new BadRequestException("organizationId is required");
+		}
+		const membership = await this.prisma.organizationMember.findUnique({
+			where: { userId_organizationId: { userId, organizationId } },
+		});
+		if (!membership) {
+			throw new ForbiddenException("You are not a member of this organization");
+		}
+	}
+
+	@Post("files")
+	@UseInterceptors(FileInterceptor("file"))
+	@ApiConsumes("multipart/form-data")
+	@ApiOperation({ summary: "Upload a file to the knowledge base" })
+	@ApiResponse({ status: 201, description: "File uploaded and queued for processing" })
+	async upload(
+		@Query("organizationId") organizationId: string,
+		@UploadedFile() file: Express.Multer.File,
+		@CurrentUser("id") userId: string,
+	) {
+		await this.assertMembership(userId, organizationId);
+		if (!file) {
+			throw new BadRequestException("No file provided");
+		}
+		return this.knowledgeService.upload({ organizationId, file });
+	}
+
+	@Get("files")
+	@ApiOperation({ summary: "List knowledge files" })
+	@ApiResponse({ status: 200, description: "Paginated list of files" })
+	async list(
+		@Query() query: ListKnowledgeFilesDto & { organizationId: string },
+		@CurrentUser("id") userId: string,
+	) {
+		await this.assertMembership(userId, query.organizationId);
+		return this.knowledgeService.list({
+			organizationId: query.organizationId,
+			q: query.q,
+			state: query.state,
+			page: query.page ?? 1,
+			limit: query.limit ?? FILES_PAGE_SIZE,
+		});
+	}
+
+	@Get("files/limits")
+	@ApiOperation({ summary: "Get file upload limits" })
+	@ApiResponse({ status: 200, description: "File limits" })
+	async getLimits() {
+		return this.knowledgeService.getFileLimits();
+	}
+
+	@Get("files/:id")
+	@ApiOperation({ summary: "Get a single knowledge file" })
+	@ApiParam({ name: "id", description: "File ID" })
+	@ApiResponse({ status: 200, description: "File details" })
+	async getFile(
+		@Param("id") id: string,
+		@Query("organizationId") organizationId: string,
+		@CurrentUser("id") userId: string,
+	) {
+		await this.assertMembership(userId, organizationId);
+		return this.knowledgeService.getFile(id, organizationId);
+	}
+
+	@Patch("files/:id")
+	@ApiOperation({ summary: "Update file visibility" })
+	@ApiParam({ name: "id", description: "File ID" })
+	@ApiResponse({ status: 200, description: "Updated file" })
+	async updateVisibility(
+		@Param("id") id: string,
+		@Body() dto: UpdateKnowledgeFileDto,
+		@Query("organizationId") organizationId: string,
+		@CurrentUser("id") userId: string,
+	) {
+		await this.assertMembership(userId, organizationId);
+		return this.knowledgeService.updateVisibility(id, organizationId, dto.visibility);
+	}
+
+	@Delete("files/:id")
+	@ApiOperation({ summary: "Delete a knowledge file" })
+	@ApiParam({ name: "id", description: "File ID" })
+	@ApiResponse({ status: 200, description: "File deleted" })
+	async delete(
+		@Param("id") id: string,
+		@Query("organizationId") organizationId: string,
+		@CurrentUser("id") userId: string,
+	) {
+		await this.assertMembership(userId, organizationId);
+		return this.knowledgeService.delete(id, organizationId);
+	}
+
+	@Post("files/:id/retry")
+	@ApiOperation({ summary: "Retry processing a failed file" })
+	@ApiParam({ name: "id", description: "File ID" })
+	@ApiResponse({ status: 200, description: "File re-queued" })
+	async retry(
+		@Param("id") id: string,
+		@Query("organizationId") organizationId: string,
+		@CurrentUser("id") userId: string,
+	) {
+		await this.assertMembership(userId, organizationId);
+		return this.knowledgeService.retry(id, organizationId);
+	}
+}
