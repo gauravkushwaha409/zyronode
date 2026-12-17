@@ -11,3 +11,7 @@ export {
 	useStripePricesQuery,
 	useStripeProductsQuery,
 } from "./use-stripe.query";
+export {
+	useSetDefaultPlanMutation,
+	useSetTrialPlanMutation,
+} from "./use-billing-settings.mutation";

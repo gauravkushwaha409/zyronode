@@ -47,6 +47,12 @@ async function main() {
 			`  roles:      ${summary.roles.roles} roles, ${summary.roles.permissions} permissions`,
 		);
 	}
+
+	if (summary.plans) {
+		console.log(
+			`  plans:      ${summary.plans.created} created, ${summary.plans.skipped} skipped`,
+		);
+	}
 }
 
 main()
