@@ -16,15 +16,11 @@ import { ActiveOrganizationId } from "../../common/decorator/active-organization
 import { CurrentUser } from "../../common/decorator/current-user.decorator";
 import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
 import { BillingService } from "../services/billing.service";
-import { BillingSyncService } from "../services/billing-sync.service";
 
 @ApiTags("Billing")
 @Controller("billing")
 export class BillingController {
-	constructor(
-		private readonly billing: BillingService,
-		private readonly sync: BillingSyncService,
-	) {}
+	constructor(private readonly billing: BillingService) {}
 
 	@Post("checkout-sessions")
 	@UseGuards(JwtAuthGuard)
@@ -96,6 +92,6 @@ export class BillingController {
 		@Req() request: RawBodyRequest<Request>,
 	) {
 		console.log("Received Stripe webhook:", request.body);
-		return this.sync.handleWebhook(request.rawBody, signature);
+		return this.billing.handleWebhook(request.rawBody, signature);
 	}
 }

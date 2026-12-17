@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from "@package/query";
 import { toast } from "@package/ui";
 import { useRouter } from "@tanstack/react-router";
+import { QUERY_KEY } from "@/config/query-key";
 import { onboardingApiService } from "../../services/onboarding-api.service";
 import type { OrganizationOnboardingMutation } from "../../types";
-import { QUERY_KEY } from "@/config/query-key";
 
 export function useOrganizationOnboardingMutation() {
 	const router = useRouter();

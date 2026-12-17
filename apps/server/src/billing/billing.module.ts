@@ -5,7 +5,7 @@ import { SubscriptionController } from "./controllers/subscription.controller";
 import { BillingOrganizationRepository } from "./repositories/billing-organization.repository";
 import { BillingService } from "./services/billing.service";
 import { BillingOrganizationService } from "./services/billing-organization.service";
-import { BillingSyncService } from "./services/billing-sync.service";
+import { StripeWebhookService } from "./services/stripe-webhook.service";
 import { SubscriptionService } from "./services/subscription.service";
 import { SubscriptionScheduleService } from "./services/subscription-schedule.service";
 import { SubscriptionHistoryService } from "./subscription-history.service";
@@ -15,7 +15,7 @@ import { SubscriptionHistoryService } from "./subscription-history.service";
 	controllers: [BillingController, SubscriptionController],
 	providers: [
 		BillingOrganizationService,
-		BillingSyncService,
+		StripeWebhookService,
 		BillingService,
 		SubscriptionHistoryService,
 		SubscriptionService,

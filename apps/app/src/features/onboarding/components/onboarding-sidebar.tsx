@@ -24,7 +24,7 @@ export function OnboardingSidebar({
 	return (
 		<div className="flex w-3/10 flex-col 2xl:w-137.5 pl-8 2xl:pl-11 bg-primary-100 gap-8 2xl:gap-16 h-full overflow-hidden">
 			<div className="mt-8 2xl:mt-16 flex justify-between items-center pr-8 2xl:pr-11 z-10">
-	<div className="flex items-center gap-1.5 select-none">
+				<div className="flex items-center gap-1.5 select-none">
 					<Icon name="chatboq-logo" size={40} />
 					<img alt="chatboq" src="/images/chatboq.svg" className="h-5" />
 				</div>
