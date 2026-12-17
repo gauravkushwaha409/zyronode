@@ -74,6 +74,8 @@ model Organization {
 
   roles Role[]
 
+  knowledgeFiles KnowledgeFile[]
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -579,11 +581,60 @@ model SubscriptionEvent {
   toInterval     String?
   actorId        String?
   metadata       Json?
-  /// Makes recording idempotent across webhook retries and the endpoint that caused the change.
   dedupeKey      String?      @unique
 
   createdAt DateTime @default(now()) @map("created_at")
 
   @@index([organizationId, createdAt])
   @@map("subscription_events")
+}
+
+// ─── Knowledge Hub ───────────────────────────────────────────────────────────
+
+enum KnowledgeFileState {
+  WAITING_TO_INDEX
+  INDEXING
+  INDEXED
+  COULDNT_READ
+  COULDNT_INDEX
+  EXCLUDED
+}
+
+enum KnowledgeFileVisibility {
+  PUBLIC
+  INTERNAL
+}
+
+model KnowledgeFile {
+  id             String               @id @default(uuid())
+  organizationId String
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  name        String
+  fileType    String // pdf, docx, txt, md, csv
+  sizeBytes   Int      @map("size_bytes")
+  state       KnowledgeFileState @default(WAITING_TO_INDEX)
+
+  /// Why extraction/indexing failed (pdf_no_text, embedding_failed, etc.)
+  reason        String?
+  reasonMessage String?  @map("reason_message")
+
+  /// True when the text was truncated (e.g. first 2M chars only).
+  truncated     Boolean  @default(false)
+  textCharCount Int      @default(0) @map("text_char_count")
+
+  visibility KnowledgeFileVisibility @default(PUBLIC)
+
+  /// S3 key for the original uploaded file.
+  s3Key String @map("s3_key")
+
+  /// Extracted plain text (for preview / debugging). Nullable until processed.
+  extractedText String? @map("extracted_text") @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([organizationId])
+  @@index([organizationId, state])
+  @@map("knowledge_files")
 }
