@@ -18,7 +18,11 @@ export function useSidebarDropdown({
 	const isLoggingOut = externalIsLoggingOut ?? logoutMutation.isPending;
 
 	const onLogout = () => {
-		logoutMutation.mutate(undefined);
+		logoutMutation.mutate(undefined, {
+			onSuccess: () => {
+				navigate({ to: "/auth/login" });
+			},
+		});
 	};
 
 	type SidebarDropdownRoute = FileRouteTypes["to"];
@@ -82,7 +86,7 @@ export function useSidebarDropdown({
 	const dropdown = useDropdownWrapper({
 		items,
 		defaultValue: undefined,
-		paramKey: "sidebar-dropdown",
+		paramKey: null,
 	});
 
 	return {

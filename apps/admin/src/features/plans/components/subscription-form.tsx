@@ -16,8 +16,6 @@ import type { Product } from "../../billing/types/product";
 import type { SubscriptionFormSchema } from "../schema/subscription.schema";
 import type { Subscription } from "../types/subscription.types";
 
-const NONE = "__none__";
-
 type SelectOption = {
 	value: string;
 	label: React.ReactNode;
@@ -44,7 +42,6 @@ function stripeProductOptions(
 		currentValue === "" || products.some((p) => p.id === currentValue);
 
 	return [
-		{ value: NONE, label: "None" },
 		...(!hasCurrent && currentValue
 			? [{ value: currentValue, label: <span>{currentValue}</span> }]
 			: []),
@@ -112,7 +109,7 @@ export function SubscriptionForm({
 		"";
 
 	useEffect(() => {
-		if (!selectedProductId || selectedProductId === NONE) return;
+		if (!selectedProductId) return;
 
 		const monthly = pickPriceForProduct(stripePrices, selectedProductId, "month");
 		const annual = pickPriceForProduct(stripePrices, selectedProductId, "year");

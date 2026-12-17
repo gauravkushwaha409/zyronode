@@ -1,14 +1,12 @@
 import { useMutation } from "@package/query";
 import { ADMIN_QUERY_KEY } from "@/config/admin-api";
-import {
-	billingSettingsService,
-	type UpdateBillingSettingsPayload,
-} from "../services/billing-settings.service";
+import { subscriptionService } from "@/features/plans/services/subscription-service";
+import type { UpdateBillingSettingsPayload } from "@/features/plans/types/subscription.types";
 
 export function useUpdateBillingSettingsMutation() {
 	return useMutation(
 		(payload: UpdateBillingSettingsPayload) =>
-			billingSettingsService.updateSettings(payload),
+			subscriptionService.updateBillingSettings(payload),
 		{
 			invalidateKeys: [ADMIN_QUERY_KEY.PLANS.LIST],
 		},

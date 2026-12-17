@@ -1,6 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
 import type Stripe from "stripe";
-import { Plan } from "../../generated/prisma";
 import { PrismaService } from "../../prisma/prisma.service";
 import { RedisKey } from "../../redis/redis.keys";
 import { RedisService } from "../../redis/redis.service";
@@ -20,6 +19,7 @@ import {
 } from "../subscription-history.service";
 import { BillingOrganizationService } from "./billing-organization.service";
 import { SubscriptionScheduleService } from "./subscription-schedule.service";
+import { Plan } from "../../generated/prisma/client";
 
 /** Stripe statuses a subscription never leaves. */
 const TERMINAL_STATUSES = new Set(["canceled", "incomplete_expired"]);

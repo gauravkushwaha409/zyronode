@@ -7,11 +7,6 @@ export class CreatePlanDto {
 	@IsNotEmpty()
 	name!: string;
 
-	@ApiProperty({ example: "pro" })
-	@IsString()
-	@IsNotEmpty()
-	slug!: string;
-
 	@ApiPropertyOptional()
 	@IsString()
 	@IsOptional()
@@ -71,4 +66,18 @@ export class CreatePlanDto {
 	@ApiPropertyOptional({ default: true })
 	@IsOptional()
 	isActive?: boolean;
+
+	@ApiPropertyOptional({
+		description: "Set as default plan for new organizations",
+		default: false,
+	})
+	@IsOptional()
+	isDefault?: boolean;
+
+	@ApiPropertyOptional({
+		description: "Set as trial-eligible plan",
+		default: false,
+	})
+	@IsOptional()
+	isTrial?: boolean;
 }

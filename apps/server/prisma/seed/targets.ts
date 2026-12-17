@@ -1,10 +1,11 @@
 import type { PrismaClient } from "../../src/generated/prisma/client";
 import { assertProductionCredentials, type SeedMode } from "./config";
+import { seedPlans } from "./plans";
 import { seedRoles } from "./roles";
 import { seedSuperadmin } from "./superadmin";
 import { seedUser } from "./user";
 
-export const SEED_TARGETS = ["superadmin", "user", "roles"] as const;
+export const SEED_TARGETS = ["superadmin", "user", "roles", "plans"] as const;
 
 export type SeedTarget = (typeof SEED_TARGETS)[number];
 
@@ -21,12 +22,16 @@ export interface SeedSummary {
 		roles: number;
 		permissions: number;
 	};
+	plans?: {
+		created: number;
+		skipped: number;
+	};
 }
 
 export function parseSeedTargets(raw: string | undefined): SeedTarget[] {
 	if (!raw?.trim()) {
 		throw new Error(
-			"SEED_TARGETS is required. Choose one or more of: superadmin, user, roles.",
+			"SEED_TARGETS is required. Choose one or more of: superadmin, user, roles, plans.",
 		);
 	}
 
@@ -82,6 +87,10 @@ export async function runSeedTargets(
 			}
 			case "roles": {
 				summary.roles = await seedRoles(prisma);
+				break;
+			}
+			case "plans": {
+				summary.plans = await seedPlans(prisma);
 				break;
 			}
 		}
