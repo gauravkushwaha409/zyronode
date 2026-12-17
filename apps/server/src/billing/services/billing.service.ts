@@ -1,6 +1,7 @@
 import {
 	BadRequestException,
 	ConflictException,
+	ForbiddenException,
 	Inject,
 	Injectable,
 	Logger,
@@ -29,7 +30,7 @@ import {
 	SubscriptionHistoryService,
 } from "../subscription-history.service";
 import { BillingOrganizationService } from "./billing-organization.service";
-import { BillingSyncService } from "./billing-sync.service";
+import { StripeWebhookService } from "./stripe-webhook.service";
 import {
 	type ScheduledChange,
 	SubscriptionScheduleService,
@@ -70,7 +71,7 @@ export class BillingService {
 		private stripeService: StripeService,
 		private billingOrganizationService: BillingOrganizationService,
 		private billingOrganizationRepository: BillingOrganizationRepository,
-		private sync: BillingSyncService,
+		private stripeWebhookService: StripeWebhookService,
 		private schedules: SubscriptionScheduleService,
 		private history: SubscriptionHistoryService,
 		@Inject(appConfig.KEY) private app: ConfigType<typeof appConfig>,
@@ -441,7 +442,7 @@ export class BillingService {
 
 		const invoice = updated.latest_invoice as Stripe.Invoice | null;
 		if (invoice?.status === "paid") {
-			await this.sync.syncOrganizationSubscription(updated);
+			await this.syncOrganizationSubscription(updated);
 			await this.recordPlanChange(
 				organization.id,
 				userId,
@@ -575,7 +576,7 @@ export class BillingService {
 					message: "The plan change payment is still pending",
 					error_code: "plan_change_payment_pending",
 				});
-			await this.sync.syncOrganizationSubscription(subscription, true);
+			await this.syncOrganizationSubscription(subscription, true);
 			return this.completedPlanChange(
 				organization.id,
 				userId,
@@ -589,7 +590,7 @@ export class BillingService {
 			invoice?.status === "paid" &&
 			invoice.billing_reason === "subscription_update"
 		) {
-			await this.sync.syncOrganizationSubscription(subscription);
+			await this.syncOrganizationSubscription(subscription);
 			return this.completedPlanChange(
 				organization.id,
 				userId,
@@ -747,5 +748,39 @@ export class BillingService {
 			return_url: `${this.app.appUrl}/billing`,
 		});
 		return { message: "Portal session created", data: { url: session.url } };
+	}
+
+	async handleWebhook(rawBody: Buffer | undefined, signature: string) {
+		const stripeClient = this.stripeService.getClient();
+		const webhookSecret = this.stripeService.webhookSecret();
+
+		if (!rawBody || !signature || !webhookSecret) {
+			throw new ForbiddenException("Invalid Stripe webhook request");
+		}
+
+		let event: Stripe.Event;
+		try {
+			event = stripeClient.webhooks.constructEvent(rawBody, signature, webhookSecret);
+		} catch {
+			throw new ForbiddenException("Invalid Stripe webhook signature");
+		}
+
+		this.logger.log(
+			`[Stripe Webhook] Received event: ${event.type} (id: ${event.id})`,
+		);
+
+		await this.stripeWebhookService.handleEvent(event);
+
+		return { received: true as const };
+	}
+
+	async syncOrganizationSubscription(
+		subscription: Stripe.Subscription,
+		usePendingPlan = false,
+	) {
+		return this.stripeWebhookService.syncOrganizationSubscription(
+			subscription,
+			usePendingPlan,
+		);
 	}
 }

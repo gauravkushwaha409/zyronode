@@ -30,13 +30,25 @@ export class OrganizationService {
 	async create(createOrganizationDto: CreateOrganizationDto, userId: string) {
 		const organization = await this.prisma.$transaction(async (tx) => {
 			const { name, website, phone, industry, planId } = createOrganizationDto;
+
+			// If no planId provided, assign the default plan
+			let finalPlanId = planId;
+			if (!finalPlanId) {
+				const defaultPlan = await tx.plan.findFirst({
+					where: { isDefault: true, isActive: true },
+				});
+				if (defaultPlan) {
+					finalPlanId = defaultPlan.id;
+				}
+			}
+
 			const org = await tx.organization.create({
 				data: {
 					name,
 					website,
 					phone,
 					industry,
-					...(planId && { plan: { connect: { id: planId } } }),
+					...(finalPlanId && { plan: { connect: { id: finalPlanId } } }),
 				},
 			});
 

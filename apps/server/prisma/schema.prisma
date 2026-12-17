@@ -95,12 +95,18 @@ model Plan {
   maxMembers     Int?
   maxVisitors    Int?
   isActive       Boolean        @default(true)
+  /// Plan assigned by default when creating a new organization.
+  isDefault      Boolean        @default(false)
+  /// Plan that can be used for free trials.
+  isTrial        Boolean        @default(false)
   organizations  Organization[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([isActive])
+  @@index([isDefault])
+  @@index([isTrial])
   @@map("plans")
 }
 
