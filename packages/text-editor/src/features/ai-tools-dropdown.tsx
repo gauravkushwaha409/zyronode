@@ -47,7 +47,7 @@ export function AiToolsDropdown({
 				{
 					label: "Suggest reply",
 					value: "suggest-reply",
-					leftIcon: { name: "chatboq-ai" },
+					leftIcon: { name: "zyronode-ai" },
 					onClick: onSuggestReplyClick.onClick,
 				},
 			],
