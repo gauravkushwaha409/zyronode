@@ -6,21 +6,15 @@ import {
 } from "@package/form";
 import { Button, SectionHeader, Typography, toast } from "@package/ui";
 import { useEffect } from "react";
-import { z } from "zod";
 import { useSubscriptionsQuery } from "@/features/plans/hooks/use-subscriptions";
 import { useUpdateBillingSettingsMutation } from "../hooks";
-
-const settingsSchema = z.object({
-	defaultPlanId: z.string().min(1, "Default plan is required"),
-	trialPlanId: z.string().min(1, "Trial plan is required"),
-});
-
-type SettingsForm = z.infer<typeof settingsSchema>;
+import type { SettingsFormSchema } from "../schema/billing-settings.schema";
+import { settingsSchema } from "../schema/billing-settings.schema";
 
 function DefaultPlanSelect() {
 	const { data: plansData } = useSubscriptionsQuery();
 	const plans = plansData?.data?.data?.items ?? [];
-	const { watch } = useFormContext<SettingsForm>();
+	const { watch } = useFormContext<SettingsFormSchema>();
 
 	const defaultPlanId = watch("defaultPlanId");
 	const trialPlanId = watch("trialPlanId");
@@ -49,7 +43,7 @@ function DefaultPlanSelect() {
 function TrialPlanSelect() {
 	const { data: plansData } = useSubscriptionsQuery();
 	const plans = plansData?.data?.data?.items ?? [];
-	const { watch } = useFormContext<SettingsForm>();
+	const { watch } = useFormContext<SettingsFormSchema>();
 
 	const defaultPlanId = watch("defaultPlanId");
 	const trialPlanId = watch("trialPlanId");
@@ -80,7 +74,7 @@ function SettingsFormContent() {
 	const plans = plansData?.data?.data?.items ?? [];
 	const updateBillingSettings = useUpdateBillingSettingsMutation();
 
-	const form = useForm<SettingsForm>({
+	const form = useForm<SettingsFormSchema>({
 		schema: settingsSchema,
 		defaultValues: { defaultPlanId: "", trialPlanId: "" },
 	});
@@ -98,7 +92,7 @@ function SettingsFormContent() {
 		});
 	}, [form, currentDefaultPlanId, currentTrialPlanId]);
 
-	const onSubmit = (data: SettingsForm) => {
+	const onSubmit = (data: SettingsFormSchema) => {
 		if (data.defaultPlanId === data.trialPlanId) {
 			toast.error("Default and trial plans cannot be the same");
 			return;
@@ -117,7 +111,7 @@ function SettingsFormContent() {
 	};
 
 	return (
-		<FormWrapper<SettingsForm>
+		<FormWrapper<SettingsFormSchema>
 			useFormMethods={form}
 			formProps={{ onSubmit: form.handleSubmit(onSubmit), className: "space-y-6" }}
 		>
