@@ -1,10 +1,11 @@
-export { default as ChatboqAi } from "./chatboq-ai";
+export { default as ZyronodeAi } from "./zyronode-ai";
 export { default as ChatboqLogo } from "./chatboq-logo";
 export { default as Chrome } from "./chrome";
 export { default as CustomerWaitingGradient } from "./customer-waiting-gradient";
 export { default as Dot } from "./dot";
 export { default as Instagram } from "./instagram";
 export { default as K } from "./k";
+export { default as KnowledgeHub } from "./knowledge-hub";
 export { default as Messenger } from "./messenger";
 export { default as Offline } from "./offline";
 export { default as OnlineOnly } from "./online-only";

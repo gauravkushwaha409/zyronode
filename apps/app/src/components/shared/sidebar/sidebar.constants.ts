@@ -22,6 +22,16 @@ export const getSidebarData = (orgId: string): SidebarItems => ({
 			icon: "ban-visitor",
 			path: `/${orgId}${NAV_ITEMS.LIVE_VISITOR}`,
 		},
+		{
+			label: "Zyronode AI",
+			icon: "zyronode-ai",
+			path: `/${orgId}${NAV_ITEMS.ZYRONODE_AI}`,
+		},
+		{
+			label: "Knowledge Hub",
+			icon: "knowledge-hub",
+			path: `/${orgId}${NAV_ITEMS.KNOWLEDGE_HUB}`,
+		},
 	],
 	LOWER: [
 		{

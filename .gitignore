@@ -32,6 +32,7 @@ out/
 build
 dist
 dist-seed
+*.tsbuildinfo
 
 # Accidental JS emit alongside source (from running tsc without noEmit)
 apps/*/src/**/*.js
