@@ -47,6 +47,11 @@ export function toFormValues(
 	};
 }
 
+function cleanStripeId(value: string | undefined): string | undefined {
+	const trimmed = value?.trim();
+	return trimmed || undefined;
+}
+
 export function toSubscriptionPayload(
 	values: SubscriptionFormSchema,
 ): SubscriptionPayload {
@@ -55,9 +60,9 @@ export function toSubscriptionPayload(
 		description: values.description?.trim() || undefined,
 		monthlyPrice: Math.round((values.monthlyPrice ?? 0) * 100),
 		annualPrice: Math.round((values.annualPrice ?? 0) * 100),
-		stripeMonthlyPriceId: values.stripeMonthlyPriceId?.trim() || undefined,
-		stripeAnnualPriceId: values.stripeAnnualPriceId?.trim() || undefined,
-		stripeProductId: values.stripeProductId?.trim() || undefined,
+		stripeMonthlyPriceId: cleanStripeId(values.stripeMonthlyPriceId),
+		stripeAnnualPriceId: cleanStripeId(values.stripeAnnualPriceId),
+		stripeProductId: cleanStripeId(values.stripeProductId),
 		maxMembers: values.maxMembers,
 		maxVisitors: values.maxVisitors,
 		isActive: values.isActive,

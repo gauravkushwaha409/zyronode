@@ -6,6 +6,7 @@ import type {
 	SubscriptionPayload,
 	SubscriptionResponse,
 	SubscriptionsResponse,
+	UpdateBillingSettingsPayload,
 } from "../types/subscription.types";
 
 class SubscriptionService extends BaseAPIService {
@@ -27,6 +28,13 @@ class SubscriptionService extends BaseAPIService {
 			ADMIN_ENDPOINTS.PLANS.UPDATE(subscriptionId),
 			payload,
 		) as Promise<SubscriptionResponse>;
+	}
+
+	updateBillingSettings(payload: UpdateBillingSettingsPayload) {
+		return super.patch<UpdateBillingSettingsPayload>(
+			ADMIN_ENDPOINTS.PLANS.BILLING_SETTINGS,
+			payload,
+		);
 	}
 }
 

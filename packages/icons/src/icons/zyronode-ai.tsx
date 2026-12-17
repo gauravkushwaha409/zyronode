@@ -1,6 +1,6 @@
 import type { SVGProps } from "react";
 
-const ChatboqAI = (props: SVGProps<SVGSVGElement>) => (
+const ZyronodeAi = (props: SVGProps<SVGSVGElement>) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		width="24"
@@ -20,4 +20,4 @@ const ChatboqAI = (props: SVGProps<SVGSVGElement>) => (
 	</svg>
 );
 
-export default ChatboqAI;
+export default ZyronodeAi;

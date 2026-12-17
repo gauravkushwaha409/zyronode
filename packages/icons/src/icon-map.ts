@@ -104,13 +104,13 @@ import {
 } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import {
-	ChatboqAi,
 	ChatboqLogo,
 	Chrome,
 	CustomerWaitingGradient,
 	Dot,
 	Instagram,
 	K,
+	KnowledgeHub,
 	Messenger,
 	Offline,
 	OnlineOnly,
@@ -124,6 +124,7 @@ import {
 	Telegram,
 	Vip,
 	Whatsapp,
+	ZyronodeAi,
 } from "./icons";
 
 export type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
@@ -155,7 +156,6 @@ export const iconMap = {
 	campaigns: Megaphone,
 	channels: Share2,
 	"chat-outline": MessageSquareText,
-	"chatboq-ai": ChatboqAi,
 	"chatboq-logo": ChatboqLogo,
 	checkmark: CircleCheck,
 	chrome: Chrome,
@@ -192,6 +192,7 @@ export const iconMap = {
 	"invoice-04": ReceiptText,
 	italic: Italic,
 	k: K,
+	"knowledge-hub": KnowledgeHub,
 	laptop: Laptop,
 	link: Link,
 	"list-view": LayoutList,
@@ -254,6 +255,7 @@ export const iconMap = {
 	vip: Vip,
 	whatsapp: Whatsapp,
 	workspace: Building2,
+	"zyronode-ai": ZyronodeAi,
 } satisfies Record<string, IconComponent>;
 
 export type IconName = keyof typeof iconMap;

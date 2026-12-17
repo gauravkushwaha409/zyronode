@@ -1,3 +1,4 @@
+export { useUpdateBillingSettingsMutation } from "./use-billing-settings.mutation";
 export {
 	useArchivePriceMutation,
 	useArchiveProductMutation,

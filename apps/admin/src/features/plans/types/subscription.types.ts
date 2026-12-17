@@ -2,6 +2,7 @@ import type { APIError, ApiResponse } from "@package/api-client";
 
 export interface Subscription {
 	id: string;
+	serialId: number;
 	name: string;
 	description: string | null;
 	monthlyPrice: number;
@@ -12,6 +13,8 @@ export interface Subscription {
 	maxMembers: number | null;
 	maxVisitors: number | null;
 	isActive: boolean;
+	isDefault: boolean;
+	isTrial: boolean;
 	createdAt: string;
 	updatedAt: string;
 }
@@ -27,6 +30,11 @@ export interface SubscriptionPayload {
 	maxMembers?: number;
 	maxVisitors?: number;
 	isActive?: boolean;
+}
+
+export interface UpdateBillingSettingsPayload {
+	defaultPlanId?: string;
+	trialPlanId?: string;
 }
 
 export namespace PlansQuery {

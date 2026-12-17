@@ -7,7 +7,7 @@ export const NAV_ITEMS = {
 	// extra items cloned from portal/src/config/path.ts
 	CONTACTS: "/contacts",
 	LEAD: "/lead",
-	CHATBOQ_AI: "/chatboq-ai",
+	ZYRONODE_AI: "/zyronode-ai",
 	CAMPAIGNS: "/campaigns",
 	KNOWLEDGE_HUB: "/knowledge-hub",
 	ANALYTICS: "/analytics",

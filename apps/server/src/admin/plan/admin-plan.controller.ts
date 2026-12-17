@@ -13,6 +13,7 @@ import { PlatformAdminGuard } from "../../auth/gaurds/platform-admin.guard";
 import { CurrentUser } from "../../common/decorator/current-user.decorator";
 import { AdminPlanService } from "./admin-plan.service";
 import { CreatePlanDto } from "./dto/create-plan.dto";
+import { UpdateBillingSettingsDto } from "./dto/update-billing-settings.dto";
 import { UpdatePlanDto } from "./dto/update-plan.dto";
 
 @ApiTags("Admin")
@@ -42,5 +43,16 @@ export class AdminPlanController {
 		@CurrentUser("id") callerId: string,
 	) {
 		return this.adminPlanService.updatePlan(planId, dto, callerId);
+	}
+
+	@Patch("billing-settings")
+	@ApiOperation({
+		summary: "Update platform billing settings (default and trial plans)",
+	})
+	updateBillingSettings(
+		@Body() dto: UpdateBillingSettingsDto,
+		@CurrentUser("id") callerId: string,
+	) {
+		return this.adminPlanService.updateBillingSettings(dto, callerId);
 	}
 }

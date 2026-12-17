@@ -32,6 +32,7 @@ out/
 build
 dist
 dist-seed
+*.tsbuildinfo
 
 # Accidental JS emit alongside source (from running tsc without noEmit)
 apps/*/src/**/*.js
@@ -50,5 +51,5 @@ yarn-error.log*
 AGENTS.md
 ARCHITECTURE.md
 docs/
-plans/2026-11-25-billing-subscription-frontend-port.md
+plans/
 routeTree.gen.ts
