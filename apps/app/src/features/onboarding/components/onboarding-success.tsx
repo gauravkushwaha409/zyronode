@@ -14,8 +14,8 @@ export function OnboardingSuccess() {
 				</div>
 			</div>
 
-			<div className="bg-white flex items-center justify-center gap-y-3">
-				<div className="max-w-screen-3xl mx-auto flex flex-col items-center justify-center">
+			<div className="bg-white flex items-center justify-center gap-y-3 -mx-16 2xl:-mx-36 px-16 2xl:px-36">
+				<div className="flex flex-col items-center justify-center w-full">
 					<Typography.D1 className="text-gray-950 font-semibold">
 						Welcome to zyronode!
 					</Typography.D1>

@@ -1,7 +1,6 @@
-import { Button, Icon, OnboardingSlider, Typography } from "@package/ui";
+import { Button, Icon, Typography } from "@package/ui";
 import { useRouter } from "@tanstack/react-router";
 import { useLogoutMutation } from "@/features/auth/hooks";
-import { ONBOARDING_STEPS } from "@/features/onboarding/config";
 import type { OnboardingStep } from "@/features/onboarding/types";
 
 interface OnboardingSidebarProps {
@@ -25,7 +24,7 @@ export function OnboardingSidebar({
 	return (
 		<div className="flex w-3/10 flex-col 2xl:w-137.5 pl-8 2xl:pl-11 bg-primary-100 gap-8 2xl:gap-16 h-full overflow-hidden">
 			<div className="mt-8 2xl:mt-16 flex justify-between items-center pr-8 2xl:pr-11 z-10">
-				<div className="flex items-center gap-1.5 select-none">
+	<div className="flex items-center gap-1.5 select-none">
 					<Icon name="chatboq-logo" size={40} />
 					<img alt="chatboq" src="/images/chatboq.svg" className="h-5" />
 				</div>
@@ -57,10 +56,6 @@ export function OnboardingSidebar({
 					>
 						{currentData.description}
 					</Typography.H6>
-				</div>
-
-				<div className="flex-1 relative overflow-hidden select-none">
-					<OnboardingSlider slides={ONBOARDING_STEPS} />
 				</div>
 			</div>
 		</div>
