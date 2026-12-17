@@ -16,6 +16,7 @@ import { NotificationsModule } from "./notifications/notifications.module";
 import { OrganizationModule } from "./organization/organization.module";
 import { OtpModule } from "./otp/otp.module";
 import { PrismaModule } from "./prisma/prisma.module";
+import { QueueModule } from "./queue/queue.module";
 import { RedisModule } from "./redis/redis.module";
 import { RoleModule } from "./role/role.module";
 import { SseModule } from "./sse/sse.module";
@@ -43,6 +44,7 @@ const hasObserveCreds = !!observeAppKey && !!observeAppSecret;
 		WebsocketModule,
 		PrismaModule,
 		RedisModule,
+		QueueModule,
 		AuthModule,
 		AdminModule,
 		AiModule,
