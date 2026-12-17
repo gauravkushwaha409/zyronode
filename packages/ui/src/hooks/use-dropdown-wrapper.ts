@@ -76,13 +76,13 @@ export interface DropdownWrapperApi<T extends string> {
 interface UseDropdownWrapperOptions<T extends string> {
 	items: DropdownItems<T>;
 	defaultValue?: T;
-	paramKey?: string;
+	paramKey?: string | null;
 }
 
 export function useDropdownWrapper<T extends string>({
 	items,
 	defaultValue,
-	paramKey = "dropdown",
+	paramKey = null,
 }: UseDropdownWrapperOptions<T>): DropdownWrapperApi<T> {
 	const navigate = useNavigate();
 	const search = useSearch({ strict: false }) as Record<string, unknown>;
@@ -90,28 +90,34 @@ export function useDropdownWrapper<T extends string>({
 
 	const flatItems = useMemo(() => flattenItems(items), [items]);
 
-	const rawValue = search[paramKey] as T | undefined;
-	const validValues = new Set(flatItems.map((i) => i.value));
-	const currentValue = (
-		rawValue !== undefined && validValues.has(rawValue) ? rawValue : defaultValue
-	) as T | undefined;
+	const key = paramKey ? paramKey : null;
+	const rawValue = key !== null ? (search[key] as T | undefined) : undefined;
+	const currentValue = rawValue ?? defaultValue;
 
-	const selectedItem = currentValue
-		? flatItems.find((i) => i.value === currentValue)
+	const validValues = new Set(flatItems.map((i) => i.value));
+	const resolvedValue =
+		currentValue !== undefined && validValues.has(currentValue)
+			? currentValue
+			: undefined;
+
+	const selectedItem = resolvedValue
+		? flatItems.find((i) => i.value === resolvedValue)
 		: undefined;
 
 	const onChange = useCallback(
 		(value: T) => {
-			navigate({
-				search: (prev: Record<string, unknown>) => ({
-					...prev,
-					[paramKey]: value,
-				}),
-				replace: true,
-			} as never);
+			if (key !== null) {
+				navigate({
+					search: (prev: Record<string, unknown>) => ({
+						...prev,
+						[key]: value,
+					}),
+					replace: true,
+				} as never);
+			}
 			setOpen(false);
 		},
-		[navigate, paramKey],
+		[navigate, key],
 	);
 
 	return {

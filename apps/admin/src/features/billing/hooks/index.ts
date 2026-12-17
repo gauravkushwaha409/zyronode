@@ -1,3 +1,4 @@
+export { useUpdateBillingSettingsMutation } from "./use-billing-settings.mutation";
 export {
 	useArchivePriceMutation,
 	useArchiveProductMutation,
@@ -11,7 +12,3 @@ export {
 	useStripePricesQuery,
 	useStripeProductsQuery,
 } from "./use-stripe.query";
-export {
-	useSetDefaultPlanMutation,
-	useSetTrialPlanMutation,
-} from "./use-billing-settings.mutation";

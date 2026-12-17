@@ -19,11 +19,14 @@ export function useStripePricesQuery() {
 	);
 }
 
-export function useStripePriceQuery(priceId: string) {
+export function useStripePriceQuery(
+	priceId: string,
+	options?: { enabled?: boolean },
+) {
 	return useQuery<PriceResponse, StripeError>(
 		[...ADMIN_QUERY_KEY.STRIPE.PRICES, priceId],
 		() => stripeCatalogService.getPrice(priceId),
 		undefined,
-		{ enabled: !!priceId },
+		{ enabled: !!priceId && (options?.enabled ?? true) },
 	);
 }

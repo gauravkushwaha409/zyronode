@@ -15,8 +15,7 @@ export const ADMIN_ENDPOINTS = {
 		LIST: "/admin/all-plan",
 		CREATE: "/admin/plans",
 		UPDATE: (planId: string) => `/admin/plans/${planId}`,
-		SET_DEFAULT: (planId: string) => `/admin/plans/${planId}/set-default`,
-		SET_TRIAL: (planId: string) => `/admin/plans/${planId}/set-trial`,
+		BILLING_SETTINGS: "/admin/billing-settings",
 	},
 	STRIPE: {
 		PRODUCTS: "/admin/stripe/products",
