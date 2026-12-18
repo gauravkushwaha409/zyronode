@@ -170,4 +170,12 @@ export const ENDPOINTS = {
 		SUGGEST_REPLY: (conversationId: string) =>
 			`/ai/conversations/${conversationId}/suggest-reply`,
 	},
+	KNOWLEDGE: {
+		FILES: (organizationId: string) => `/knowledge/files?organizationId=${organizationId}`,
+		FILE_LIMITS: "/knowledge/files/limits",
+		FILE: (organizationId: string, fileId: string) =>
+			`/knowledge/files/${fileId}?organizationId=${organizationId}`,
+		FILE_RETRY: (organizationId: string, fileId: string) =>
+			`/knowledge/files/${fileId}/retry?organizationId=${organizationId}`,
+	},
 };

@@ -96,4 +96,11 @@ export const QUERY_KEY = {
 		COUNTRY_OPTIONS: (organizationId: string) =>
 			["visitor", organizationId, "country-options"] as const,
 	},
+	KNOWLEDGE: {
+		/** Root key - invalidate this to refresh every knowledge query at once. */
+		ALL: (organizationId: string) => ["knowledge", organizationId] as const,
+		FILES: (organizationId: string, filters?: unknown) =>
+			["knowledge", organizationId, "files", filters] as const,
+		FILE_LIMITS: ["knowledge", "file-limits"] as const,
+	},
 };

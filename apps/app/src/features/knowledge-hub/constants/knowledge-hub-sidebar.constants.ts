@@ -6,4 +6,9 @@ export const KNOWLEDGE_HUB_SIDEBAR_DATA: InnerSidebarData[] = [
 		href: "/$organization/knowledge-hub/articles",
 		icon: "note",
 	},
+	{
+		title: "Files",
+		href: "/$organization/knowledge-hub/files",
+		icon: "file",
+	},
 ];
