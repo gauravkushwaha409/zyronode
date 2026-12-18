@@ -25,6 +25,7 @@ import {
 import { CurrentUser } from "../common/decorator/current-user.decorator";
 import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
 import { PrismaService } from "../prisma/prisma.service";
+import { KnowledgeRagService } from "./knowledge-rag.service";
 import { KnowledgeService } from "./knowledge.service";
 import { ListKnowledgeFilesDto } from "./dto/list-knowledge-files.dto";
 import { UpdateKnowledgeFileDto } from "./dto/update-knowledge-file.dto";
@@ -37,6 +38,7 @@ import { FILES_PAGE_SIZE } from "./constants/knowledge.constants";
 export class KnowledgeController {
 	constructor(
 		private readonly knowledgeService: KnowledgeService,
+		private readonly knowledgeRagService: KnowledgeRagService,
 		private readonly prisma: PrismaService,
 	) {}
 
@@ -144,5 +146,22 @@ export class KnowledgeController {
 	) {
 		await this.assertMembership(userId, organizationId);
 		return this.knowledgeService.retry(id, organizationId);
+	}
+
+	@Post("ask")
+	@ApiOperation({ summary: "Ask a question using knowledge base (RAG)" })
+	@ApiResponse({
+		status: 200,
+		description: "Answer generated from knowledge base",
+	})
+	async ask(
+		@Body() body: { question: string; organizationId: string },
+		@CurrentUser("id") userId: string,
+	) {
+		await this.assertMembership(userId, body.organizationId);
+		return this.knowledgeRagService.answerQuestion(
+			body.question,
+			body.organizationId,
+		);
 	}
 }

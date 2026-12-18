@@ -6,5 +6,6 @@ import { OpenRouterClient } from "./openrouter.client";
 @Module({
 	controllers: [AiController],
 	providers: [AiService, OpenRouterClient],
+	exports: [OpenRouterClient],
 })
 export class AiModule {}
