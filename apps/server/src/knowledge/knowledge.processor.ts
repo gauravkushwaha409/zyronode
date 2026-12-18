@@ -1,4 +1,4 @@
-import { Processor } from "@nestjs/bullmq";
+import { Processor, WorkerHost } from "@nestjs/bullmq";
 import type { Job } from "bullmq";
 import { Injectable, Logger } from "@nestjs/common";
 import { S3Service } from "../storage/s3.service";
@@ -16,16 +16,28 @@ interface IndexFileJobData {
  */
 @Processor(KNOWLEDGE_QUEUE_NAME)
 @Injectable()
-export class KnowledgeProcessor {
+export class KnowledgeProcessor extends WorkerHost {
 	private readonly logger = new Logger(KnowledgeProcessor.name);
 
 	constructor(
 		private readonly knowledgeRepository: KnowledgeRepository,
 		private readonly s3Service: S3Service,
 		private readonly langchainService: LangChainService,
-	) {}
+	) {
+		super();
+	}
 
-	async [INDEX_FILE_JOB](job: Job<IndexFileJobData>) {
+	async process(job: Job): Promise<unknown> {
+		switch (job.name) {
+			case INDEX_FILE_JOB:
+				return this.indexFile(job as Job<IndexFileJobData>);
+			default:
+				this.logger.warn(`Unknown job name: ${job.name}`);
+				return undefined;
+		}
+	}
+
+	private async indexFile(job: Job<IndexFileJobData>) {
 		const { fileId } = job.data;
 		this.logger.log(`Processing file: ${fileId}`);
 
