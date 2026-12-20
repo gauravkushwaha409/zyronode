@@ -25,7 +25,16 @@ function RadioGroupItem({
 		<RadioGroupPrimitive.Item
 			data-slot="radio-group-item"
 			className={cn(
-				"group/radio-group-item peer relative flex aspect-square size-6 shrink-0 rounded-full border border-input outline-none after:absolute after:-inset-x-3 after:-inset-y-2 data-checked:border-primary data-checked:bg-primary data-checked:text-white-base disabled:bg-gray-200 disabled:border-gray-200",
+				// Base layout
+				"group/radio-group-item peer relative flex aspect-square shrink-0",
+				// Sizing
+				"size-6",
+				// Shape, border & focus ring
+				"rounded-full border border-input outline-none after:absolute after:-inset-x-3 after:-inset-y-2",
+				// Checked state (dark)
+				"data-checked:border-primary data-checked:bg-primary data-checked:text-white-base",
+				// Disabled state (light)
+				"disabled:bg-gray-200 disabled:border-gray-200",
 				className,
 			)}
 			{...props}

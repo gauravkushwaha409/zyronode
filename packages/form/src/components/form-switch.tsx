@@ -1,4 +1,4 @@
-import { Label, Switch, Typography } from "@package/ui";
+import { cn, Label, Switch, Typography } from "@package/ui";
 import type * as React from "react";
 import {
 	Controller,
@@ -39,7 +39,7 @@ export function FormSwitch({
 
 	return (
 		<div
-			className={`flex flex-col gap-1 ${wrapperClassName || ""}`}
+			className={cn("flex flex-col gap-1", wrapperClassName)}
 			{...restWrapperProps}
 		>
 			<div className="flex items-center gap-4">
@@ -59,11 +59,7 @@ export function FormSwitch({
 					)}
 				/>
 				{label && (
-					<Label
-						htmlFor={name}
-						{...labelProps}
-						className="typo-t1 text-gray-800"
-					>
+					<Label htmlFor={name} {...labelProps} className="typo-t1 text-gray-800">
 						{label}
 					</Label>
 				)}

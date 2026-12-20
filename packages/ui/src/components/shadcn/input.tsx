@@ -80,7 +80,9 @@ function Input({
 			className={cn(
 				"group",
 				inputVariants({ size }),
+				// Disabled state
 				"data-[disabled=true]:pointer-events-none data-[disabled=true]:border-gray-border-200 data-[disabled=true]:bg-gray-50 data-[disabled=true]:text-gray-400",
+				// Invalid state
 				"data-[invalid=true]:border-alert-500 focus-within:data-[invalid=true]:ring-2 data-[invalid=true]:focus-within:ring-alert-100",
 				className,
 			)}

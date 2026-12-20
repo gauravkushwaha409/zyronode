@@ -46,7 +46,26 @@ function SelectTrigger({
 			data-slot="select-trigger"
 			data-size={size}
 			className={cn(
-				"group data-[size=default]:typo-t3 data-[size=lg]:typo-t1 flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-[6px] border border-gray-200 bg-transparent text-sm font-medium whitespace-nowrap text-gray-700 outline-none hover:bg-primary-50 hover:text-gray-950 focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-100 disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-3 data-placeholder:font-normal data-placeholder:text-gray-400 data-[size=default]:h-10 data-[size=default]:px-3 data-[size=lg]:h-11 data-[size=lg]:px-3.5 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+				// Base layout
+				"group flex w-full cursor-pointer items-center justify-between gap-1.5",
+				// Typography per size
+				"data-[size=default]:typo-t3 data-[size=lg]:typo-t1 text-sm font-medium whitespace-nowrap",
+				// Shape, border & focus ring
+				"rounded-[6px] border border-gray-200 outline-none focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-100",
+				// Light mode colors
+				"bg-transparent text-gray-700",
+				// Hover state
+				"hover:bg-primary-50 hover:text-gray-950",
+				// Disabled & invalid states
+				"disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-3",
+				// Placeholder state
+				"data-placeholder:font-normal data-placeholder:text-gray-400",
+				// Sizing per size variant
+				"data-[size=default]:h-10 data-[size=default]:px-3 data-[size=lg]:h-11 data-[size=lg]:px-3.5",
+				// Selected value slot styles
+				"*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5",
+				// Icon styles
+				"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 				className,
 			)}
 			{...props}
@@ -90,7 +109,13 @@ function SelectContent({
 				data-slot="select-content"
 				data-align-trigger={position === "item-aligned"}
 				className={cn(
-					"relative z-50 max-h-75 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md bg-white-base ring-1 ring-gray-200 duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+					// Base layout & scroll
+					"relative z-50 max-h-75 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto",
+					// Shape & colors
+					"rounded-md bg-white-base ring-1 ring-gray-200",
+					// Animation (enter/exit)
+					"duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+					// Popper position offset
 					position === "popper" &&
 						"data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
 					className,
@@ -137,8 +162,21 @@ function SelectItem({
 		<SelectPrimitive.Item
 			data-slot="select-item"
 			className={cn(
-				"group relative flex w-full cursor-pointer items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-gray-700 outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+				// Base layout
+				"group relative flex w-full cursor-pointer items-center gap-2",
+				// Shape & spacing
+				"rounded-sm py-1.5 pr-8 pl-2 outline-hidden select-none",
+				// Light mode colors
+				"text-gray-700",
+				// Disabled state
+				"data-disabled:pointer-events-none data-disabled:opacity-50",
+				// Icon styles
+				"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+				// Span (label) styles
+				"*:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+				// Focus state
 				"focus:bg-primary-50",
+				// Checked state (dark)
 				"data-[state=checked]:bg-primary-100",
 				className,
 			)}
