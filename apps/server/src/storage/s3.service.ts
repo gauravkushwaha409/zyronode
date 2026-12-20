@@ -1,4 +1,4 @@
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { Inject, Injectable } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import { awsConfig } from "../config";
@@ -32,6 +32,22 @@ export class S3Service {
 		);
 
 		return { key: params.key, url: this.publicUrl(params.key) };
+	}
+
+	async getObject(key: string): Promise<Buffer> {
+		const response = await this.client.send(
+			new GetObjectCommand({
+				Bucket: this.bucket,
+				Key: key,
+			}),
+		);
+
+		if (!response.Body) {
+			throw new Error(`S3 object is empty: ${key}`);
+		}
+
+		const bytes = await response.Body.transformToByteArray();
+		return Buffer.from(bytes);
 	}
 
 	publicUrl(key: string): string {

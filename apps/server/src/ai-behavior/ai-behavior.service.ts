@@ -1,0 +1,101 @@
+import { ForbiddenException, Injectable } from "@nestjs/common";
+import { AiParticipationMode } from "../generated/prisma/client";
+import { PrismaService } from "../prisma/prisma.service";
+import { UpdateAiBehaviorDto } from "./dto/update-ai-behavior.dto";
+
+const NOT_ORGANIZATION_MEMBER = "You are not a member of this organization";
+
+/** Public shape of an organization's AI behavior settings. */
+export interface AiBehaviorResponse {
+	participationMode: AiParticipationMode;
+	humanFirstWaitSeconds: number;
+	greetingEnabled: boolean;
+	greetingText: string | null;
+}
+
+/**
+ * Defaults returned when an organization has never saved
+ * its AI behavior settings.
+ */
+const DEFAULT_BEHAVIOR: AiBehaviorResponse = {
+	participationMode: AiParticipationMode.AI_FIRST,
+	humanFirstWaitSeconds: 30,
+	greetingEnabled: false,
+	greetingText: null,
+};
+
+@Injectable()
+export class AiBehaviorService {
+	constructor(private readonly prisma: PrismaService) {}
+
+	/**
+	 * Returns the organization's AI behavior settings, falling back to
+	 * defaults when nothing has been saved yet.
+	 */
+	async getBehavior(
+		organizationId: string,
+		userId: string,
+	): Promise<AiBehaviorResponse> {
+		await this.assertMembership(organizationId, userId);
+
+		const settings = await this.prisma.aiBehaviorSettings.findUnique({
+			where: { organizationId },
+		});
+		if (!settings) {
+			return { ...DEFAULT_BEHAVIOR };
+		}
+		return this.toResponse(settings);
+	}
+
+	/** Creates or updates the organization's AI behavior settings. */
+	async updateBehavior(
+		dto: UpdateAiBehaviorDto,
+		userId: string,
+	): Promise<AiBehaviorResponse> {
+		await this.assertMembership(dto.organizationId, userId);
+
+		const settings = await this.prisma.aiBehaviorSettings.upsert({
+			where: { organizationId: dto.organizationId },
+			create: {
+				organizationId: dto.organizationId,
+				participationMode: dto.participationMode,
+				humanFirstWaitSeconds: dto.humanFirstWaitSeconds,
+				greetingEnabled: dto.greetingEnabled,
+				greetingText: dto.greetingText ?? null,
+			},
+			update: {
+				participationMode: dto.participationMode,
+				humanFirstWaitSeconds: dto.humanFirstWaitSeconds,
+				greetingEnabled: dto.greetingEnabled,
+				greetingText: dto.greetingText ?? null,
+			},
+		});
+		return this.toResponse(settings);
+	}
+
+	private async assertMembership(organizationId: string, userId: string) {
+		const membership = await this.prisma.organizationMember.findUnique({
+			where: { userId_organizationId: { userId, organizationId } },
+		});
+		if (!membership) {
+			throw new ForbiddenException({
+				message: NOT_ORGANIZATION_MEMBER,
+				error_code: "NOT_ORGANIZATION_MEMBER",
+			});
+		}
+	}
+
+	private toResponse(settings: {
+		participationMode: AiParticipationMode;
+		humanFirstWaitSeconds: number;
+		greetingEnabled: boolean;
+		greetingText: string | null;
+	}): AiBehaviorResponse {
+		return {
+			participationMode: settings.participationMode,
+			humanFirstWaitSeconds: settings.humanFirstWaitSeconds,
+			greetingEnabled: settings.greetingEnabled,
+			greetingText: settings.greetingText,
+		};
+	}
+}

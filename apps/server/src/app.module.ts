@@ -3,6 +3,7 @@ import { ConfigModule } from "@nestjs/config";
 import { createObserveModule } from "@nestjs/observe";
 import { AdminModule } from "./admin/admin.module";
 import { AiModule } from "./ai/ai.module";
+import { AiBehaviorModule } from "./ai-behavior/ai-behavior.module";
 import { AppController } from "./app.controller";
 import { AppService } from "./app.service";
 import { AuthModule } from "./auth/auth.module";
@@ -11,6 +12,7 @@ import { CallsModule } from "./calls/calls.module";
 import { configNamespaces, validateEnv } from "./config";
 import { normalizeSecret } from "./config/env.util";
 import { InboxModule } from "./inbox/inbox.module";
+import { KnowledgeModule } from "./knowledge/knowledge.module";
 import { MessageModule } from "./message/message.module";
 import { NotificationsModule } from "./notifications/notifications.module";
 import { OrganizationModule } from "./organization/organization.module";
@@ -48,6 +50,7 @@ const hasObserveCreds = !!observeAppKey && !!observeAppSecret;
 		AuthModule,
 		AdminModule,
 		AiModule,
+		AiBehaviorModule,
 		CallsModule,
 		BillingModule,
 		OrganizationModule,
@@ -55,6 +58,7 @@ const hasObserveCreds = !!observeAppKey && !!observeAppSecret;
 		OtpModule,
 		MessageModule,
 		InboxModule,
+		KnowledgeModule,
 		RoleModule,
 		SseModule,
 		StorageModule,

@@ -59,7 +59,12 @@ function DropdownMenuContent({
 				sideOffset={sideOffset}
 				align={align}
 				className={cn(
-					"z-50 p-1 rounded-[10px] border border-gray-200 bg-white-base shadow-[0_12px_16px_-4px_rgba(16,24,40,0.08),0_4px_6px_-2px_rgba(16,24,40,0.03)]",
+					// Base layout
+					"z-50 p-1",
+					// Shape & border
+					"rounded-[10px] border border-gray-200",
+					// Colors & shadow
+					"bg-white-base shadow-[0_12px_16px_-4px_rgba(16,24,40,0.08),0_4px_6px_-2px_rgba(16,24,40,0.03)]",
 					className,
 				)}
 				{...props}
@@ -124,7 +129,16 @@ function DropdownMenuCheckboxItem({
 			data-slot="dropdown-menu-checkbox-item"
 			data-inset={inset}
 			className={cn(
-				"py-2 pl-3 pr-2.5 flex gap-x-4 typo-t4 font-medium cursor-pointer text-gray-700 rounded-[6px] hover:border-none hover:outline-none hover:bg-primary-50",
+				// Base layout
+				"py-2 pl-3 pr-2.5 flex gap-x-4 cursor-pointer",
+				// Typography
+				"typo-t4 font-medium",
+				// Light mode colors
+				"text-gray-700",
+				// Shape
+				"rounded-[6px]",
+				// Hover state
+				"hover:border-none hover:outline-none hover:bg-primary-50",
 				className,
 			)}
 			checked={checked ?? false}
@@ -166,7 +180,18 @@ function DropdownMenuRadioItem({
 			data-slot="dropdown-menu-radio-item"
 			data-inset={inset}
 			className={cn(
-				"py-2 pl-3 pr-2.5 flex gap-x-4 typo-t4 font-medium cursor-pointer text-gray-700 rounded-[6px] data-[state=checked]:text-gray-950 data-[state=checked]:bg-primary-100 hover:border-none hover:outline-none hover:bg-primary-50 group/dropdown-menu-radio-item",
+				// Base layout
+				"py-2 pl-3 pr-2.5 flex gap-x-4 cursor-pointer group/dropdown-menu-radio-item",
+				// Typography
+				"typo-t4 font-medium",
+				// Light mode colors
+				"text-gray-700",
+				// Shape
+				"rounded-[6px]",
+				// Checked state (dark)
+				"data-[state=checked]:text-gray-950 data-[state=checked]:bg-primary-100",
+				// Hover state
+				"hover:border-none hover:outline-none hover:bg-primary-50",
 				className,
 			)}
 			{...props}
@@ -244,7 +269,18 @@ function DropdownMenuSubTrigger({
 			data-slot="dropdown-menu-sub-trigger"
 			data-inset={inset}
 			className={cn(
-				"flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-8 data-open:bg-accent data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+				// Base layout
+				"flex cursor-default items-center gap-2 select-none",
+				// Shape & spacing
+				"rounded-sm px-2 py-1.5 outline-hidden",
+				// Typography
+				"text-sm",
+				// Focus state
+				"focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground",
+				// Open & inset states
+				"data-inset:pl-8 data-open:bg-accent data-open:text-accent-foreground",
+				// Icon styles
+				"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 				className,
 			)}
 			{...props}
@@ -263,7 +299,12 @@ function DropdownMenuSubContent({
 		<DropdownMenuPrimitive.SubContent
 			data-slot="dropdown-menu-sub-content"
 			className={cn(
-				"z-50 min-w-24 origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-md bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+				// Base layout
+				"z-50 min-w-24 origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden p-1",
+				// Shape & colors
+				"rounded-md bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10",
+				// Animation (enter/exit)
+				"duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
 				className,
 			)}
 			{...props}

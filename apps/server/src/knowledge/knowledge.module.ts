@@ -1,0 +1,29 @@
+import { Module } from "@nestjs/common";
+import { BullModule } from "@nestjs/bullmq";
+import { AiModule } from "../ai/ai.module";
+import { StorageModule } from "../storage/storage.module";
+import { KNOWLEDGE_QUEUE_NAME } from "./constants/knowledge.constants";
+import { KnowledgeController } from "./knowledge.controller";
+import { KnowledgeProcessor } from "./knowledge.processor";
+import { KnowledgeRagService } from "./knowledge-rag.service";
+import { KnowledgeRepository } from "./knowledge.repository";
+import { KnowledgeService } from "./knowledge.service";
+import { LangChainService } from "./langchain.service";
+
+@Module({
+	imports: [
+		BullModule.registerQueue({ name: KNOWLEDGE_QUEUE_NAME }),
+		StorageModule,
+		AiModule,
+	],
+	controllers: [KnowledgeController],
+	providers: [
+		KnowledgeRepository,
+		KnowledgeService,
+		KnowledgeProcessor,
+		KnowledgeRagService,
+		LangChainService,
+	],
+	exports: [KnowledgeService, LangChainService, KnowledgeRagService],
+})
+export class KnowledgeModule {}
