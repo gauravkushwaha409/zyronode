@@ -6,4 +6,9 @@ export const ZYRONODE_AI_SIDEBAR_DATA: InnerSidebarData[] = [
 		href: "/$organization/zyronode-ai/overview",
 		icon: "zyronode-ai",
 	},
+	{
+		title: "Behavior",
+		href: "/$organization/zyronode-ai/behavior",
+		icon: "settings",
+	},
 ];
