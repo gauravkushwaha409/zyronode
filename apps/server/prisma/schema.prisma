@@ -33,14 +33,14 @@ model User {
   lastOrgId     String?
   lastOrg       Organization?        @relation("UserLastOrg", fields: [lastOrgId], references: [id])
 
-  assignedVisitors Visitor[]     @relation("VisitorAssignedAgent")
-  visitorNotes     VisitorNote[] @relation("VisitorNoteAuthor")
-  deletedConversations Conversation[] @relation("ConversationDeletedBy")
-  startedCalls     Call[]        @relation("CallStartedBy")
-  callParticipations CallParticipant[] @relation("CallParticipations")
-  leadingTeams     Team[]        @relation("TeamLeader")
-  teamInvitations  TeamInvitation[] @relation("TeamInvitationInvitedBy")
-  pushTokens       PushToken[]    @relation("PushTokenUser")
+  assignedVisitors     Visitor[]         @relation("VisitorAssignedAgent")
+  visitorNotes         VisitorNote[]     @relation("VisitorNoteAuthor")
+  deletedConversations Conversation[]    @relation("ConversationDeletedBy")
+  startedCalls         Call[]            @relation("CallStartedBy")
+  callParticipations   CallParticipant[] @relation("CallParticipations")
+  leadingTeams         Team[]            @relation("TeamLeader")
+  teamInvitations      TeamInvitation[]  @relation("TeamInvitationInvitedBy")
+  pushTokens           PushToken[]       @relation("PushTokenUser")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -49,25 +49,25 @@ model User {
 }
 
 model Organization {
-  id            String               @id @default(uuid())
-  name          String
-  website       String? // their public website
-  phone         String?
-  industry      String?
-  planId        String?
-  plan          Plan?                @relation(fields: [planId], references: [id], onDelete: SetNull)
-  stripeCustomerId       String? @unique
-  stripeSubscriptionId   String? @unique
-  subscriptionStatus     String?
-  subscriptionPeriodEnd  DateTime?
-  isActive      Boolean              @default(true)
-  visitors      Visitor[]
-  members       OrganizationMember[]
-  conversations Conversation[]
-  teams         Team[]
-  teamInvitations TeamInvitation[]
-  pushTokens    PushToken[]
-  subscriptionEvents SubscriptionEvent[]
+  id                    String               @id @default(uuid())
+  name                  String
+  website               String? // their public website
+  phone                 String?
+  industry              String?
+  planId                String?
+  plan                  Plan?                @relation(fields: [planId], references: [id], onDelete: SetNull)
+  stripeCustomerId      String?              @unique
+  stripeSubscriptionId  String?              @unique
+  subscriptionStatus    String?
+  subscriptionPeriodEnd DateTime?
+  isActive              Boolean              @default(true)
+  visitors              Visitor[]
+  members               OrganizationMember[]
+  conversations         Conversation[]
+  teams                 Team[]
+  teamInvitations       TeamInvitation[]
+  pushTokens            PushToken[]
+  subscriptionEvents    SubscriptionEvent[]
 
   // back-relation for lastOrg
   lastOrgUsers User[] @relation("UserLastOrg")
@@ -75,6 +75,8 @@ model Organization {
   roles Role[]
 
   knowledgeFiles KnowledgeFile[]
+
+  aiBehaviorSettings AiBehaviorSettings?
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -84,24 +86,24 @@ model Organization {
 
 // SaaS subscription catalog managed by platform administrators.
 model Plan {
-  id             String         @id @default(uuid())
+  id                   String         @id @default(uuid())
   /// Stable numeric id exposed to the portal billing API.
-  serialId       Int            @unique @default(autoincrement())
-  name           String
-  description    String?
-  monthlyPrice   Int            @default(0) // minor currency units
-  annualPrice    Int            @default(0) // minor currency units
-  stripeProductId String?
+  serialId             Int            @unique @default(autoincrement())
+  name                 String
+  description          String?
+  monthlyPrice         Int            @default(0) // minor currency units
+  annualPrice          Int            @default(0) // minor currency units
+  stripeProductId      String?
   stripeMonthlyPriceId String?
   stripeAnnualPriceId  String?
-  maxMembers     Int?
-  maxVisitors    Int?
-  isActive       Boolean        @default(true)
+  maxMembers           Int?
+  maxVisitors          Int?
+  isActive             Boolean        @default(true)
   /// Plan assigned by default when creating a new organization.
-  isDefault      Boolean        @default(false)
+  isDefault            Boolean        @default(false)
   /// Plan that can be used for free trials.
-  isTrial        Boolean        @default(false)
-  organizations  Organization[]
+  isTrial              Boolean        @default(false)
+  organizations        Organization[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -122,10 +124,10 @@ model OrganizationMember {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   roleId String?
-  role   Role?  @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  role   Role?   @relation(fields: [roleId], references: [id], onDelete: SetNull)
 
   teamId String?
-  team   Team?  @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  team   Team?   @relation(fields: [teamId], references: [id], onDelete: SetNull)
 
   joinedAt DateTime @default(now()) @map("joined_at")
 
@@ -139,8 +141,8 @@ model OrganizationMember {
 // Global, platform-level permission registry. Seeded idempotently on server
 // boot; `key` (module.resource.verb) is the stable identity.
 model Permission {
-  id          String           @id @default(uuid())
-  key         String           @unique
+  id          String  @id @default(uuid())
+  key         String  @unique
   name        String
   description String?
   module      String
@@ -156,18 +158,18 @@ model Permission {
 // Database-backed roles for both scopes. `isSystem` marks seeded roles that
 // application APIs must never mutate; custom roles are editable.
 model Role {
-  id             String           @id @default(uuid())
+  id             String        @id @default(uuid())
   organizationId String?
-  organization   Organization?    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  scope          RoleScope        @default(ORGANIZATION)
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  scope          RoleScope     @default(ORGANIZATION)
   name           String
   description    String?
-  isSystem       Boolean          @default(false)
+  isSystem       Boolean       @default(false)
 
-  permissions RolePermission[]
-  members     OrganizationMember[]
-  invitations TeamInvitation[]
-  platformUsers User[]              @relation("UserPlatformRole")
+  permissions   RolePermission[]
+  members       OrganizationMember[]
+  invitations   TeamInvitation[]
+  platformUsers User[]               @relation("UserPlatformRole")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -189,15 +191,15 @@ model RolePermission {
 // Functional/department groups. Organization-scoped; members reference
 // OrganizationMember so a user belongs to a team within an org.
 model Team {
-  id             String @id @default(uuid())
+  id             String       @id @default(uuid())
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   name           String
   description    String?
 
-  leaderId String?
-  leader   User?             @relation("TeamLeader", fields: [leaderId], references: [id], onDelete: SetNull)
-  members  OrganizationMember[]
+  leaderId    String?
+  leader      User?                @relation("TeamLeader", fields: [leaderId], references: [id], onDelete: SetNull)
+  members     OrganizationMember[]
   invitations TeamInvitation[]
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -218,12 +220,12 @@ model TeamInvitation {
 
   // Optional slot the invitee fills on acceptance
   teamId String?
-  team   Team?  @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  team   Team?   @relation(fields: [teamId], references: [id], onDelete: SetNull)
   roleId String?
-  role   Role?  @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  role   Role?   @relation(fields: [roleId], references: [id], onDelete: SetNull)
 
   invitedById String?
-  invitedBy   User?           @relation("TeamInvitationInvitedBy", fields: [invitedById], references: [id], onDelete: SetNull)
+  invitedBy   User?   @relation("TeamInvitationInvitedBy", fields: [invitedById], references: [id], onDelete: SetNull)
 
   status    InvitationStatus @default(PENDING)
   token     String           @unique @default(uuid())
@@ -291,12 +293,12 @@ model Visitor {
   assignedAgentId String?
   assignedAgent   User?   @relation("VisitorAssignedAgent", fields: [assignedAgentId], references: [id], onDelete: SetNull)
 
-  notes         VisitorNote[]
-  pageVisits    VisitorPageVisit[]
-  conversations Conversation[]
-  startedCalls  Call[]            @relation("CallStartedByVisitor")
-  callParticipations CallParticipant[] @relation("CallParticipationsVisitor")
-  pushTokens    PushToken[]       @relation("PushTokenVisitor")
+  notes              VisitorNote[]
+  pageVisits         VisitorPageVisit[]
+  conversations      Conversation[]
+  startedCalls       Call[]             @relation("CallStartedByVisitor")
+  callParticipations CallParticipant[]  @relation("CallParticipationsVisitor")
+  pushTokens         PushToken[]        @relation("PushTokenVisitor")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -407,12 +409,12 @@ enum CallParticipantStatus {
 }
 
 model Call {
-  id             String     @id @default(uuid())
+  id             String       @id @default(uuid())
   conversationId String
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
   startedById String?
-  startedBy   User?  @relation("CallStartedBy", fields: [startedById], references: [id], onDelete: Cascade)
+  startedBy   User?   @relation("CallStartedBy", fields: [startedById], references: [id], onDelete: Cascade)
 
   // Visitor starter (when the call was started from the chat widget).
   // Exactly one of startedBy / startedByVisitor is set.
@@ -422,9 +424,9 @@ model Call {
   type   CallType
   status CallStatus @default(RINGING)
 
-  startedAt  DateTime  @default(now()) @map("started_at")
-  answeredAt DateTime? @map("answered_at")
-  endedAt    DateTime? @map("ended_at")
+  startedAt  DateTime       @default(now()) @map("started_at")
+  answeredAt DateTime?      @map("answered_at")
+  endedAt    DateTime?      @map("ended_at")
   endReason  CallEndReason? @map("end_reason")
 
   participants CallParticipant[]
@@ -444,7 +446,7 @@ model CallParticipant {
   call   Call   @relation(fields: [callId], references: [id], onDelete: Cascade)
 
   userId String?
-  user   User?  @relation("CallParticipations", fields: [userId], references: [id], onDelete: Cascade)
+  user   User?   @relation("CallParticipations", fields: [userId], references: [id], onDelete: Cascade)
 
   // Visitor participant (chat widget side). Exactly one of user / visitor
   // is set per row; enforced in CallsService (not a DB check constraint).
@@ -540,11 +542,11 @@ model Message {
 /// session cookie. Tokens are unique per browser install; re-registering the
 /// same token reassigns ownership (shared browser / logout).
 model PushToken {
-  id             String  @id @default(uuid())
-  userId         String?
-  user           User?   @relation("PushTokenUser", fields: [userId], references: [id], onDelete: Cascade)
-  visitorId      String?
-  visitor        Visitor? @relation("PushTokenVisitor", fields: [visitorId], references: [id], onDelete: Cascade)
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation("PushTokenUser", fields: [userId], references: [id], onDelete: Cascade)
+  visitorId String?
+  visitor   Visitor? @relation("PushTokenVisitor", fields: [visitorId], references: [id], onDelete: Cascade)
 
   /// Visitor tokens are scoped to the organization whose site issued them.
   organizationId String?
@@ -606,22 +608,22 @@ enum KnowledgeFileVisibility {
 }
 
 model KnowledgeFile {
-  id             String               @id @default(uuid())
+  id             String       @id @default(uuid())
   organizationId String
-  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  name        String
-  fileType    String // pdf, docx, txt, md, csv
-  sizeBytes   Int      @map("size_bytes")
-  state       KnowledgeFileState @default(WAITING_TO_INDEX)
+  name      String
+  fileType  String // pdf, docx, txt, md, csv
+  sizeBytes Int                @map("size_bytes")
+  state     KnowledgeFileState @default(WAITING_TO_INDEX)
 
   /// Why extraction/indexing failed (pdf_no_text, embedding_failed, etc.)
   reason        String?
-  reasonMessage String?  @map("reason_message")
+  reasonMessage String? @map("reason_message")
 
   /// True when the text was truncated (e.g. first 2M chars only).
-  truncated     Boolean  @default(false)
-  textCharCount Int      @default(0) @map("text_char_count")
+  truncated     Boolean @default(false)
+  textCharCount Int     @default(0) @map("text_char_count")
 
   visibility KnowledgeFileVisibility @default(PUBLIC)
 
@@ -637,4 +639,28 @@ model KnowledgeFile {
   @@index([organizationId])
   @@index([organizationId, state])
   @@map("knowledge_files")
+}
+
+/// How Zyronode AI participates in an organization's conversations.
+enum AiParticipationMode {
+  AI_FIRST
+  HUMAN_FIRST
+  OFF
+}
+
+/// Org-level AI behavior settings (participation mode, greeting, etc.).
+model AiBehaviorSettings {
+  id             String       @id @default(uuid())
+  organizationId String       @unique
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  participationMode     AiParticipationMode @default(AI_FIRST)
+  humanFirstWaitSeconds Int                 @default(30)
+  greetingEnabled       Boolean             @default(false)
+  greetingText          String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("ai_behavior_settings")
 }
