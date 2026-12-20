@@ -1,10 +1,15 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Button, PageHeader, Typography } from "@package/ui";
-import { FormWrapper } from "@package/form";
+import { FormSwitch, FormTextarea, FormWrapper } from "@package/form";
 import { AiParticipantCards } from "./ai-participant-cards";
 import { useBehaviorForm } from "../hooks/form-handler/use-behavior-form.form";
 import {
 	DISCARD_COPY,
+	GREETING_SWITCH_LABEL,
+	GREETING_TEXT_HINT,
+	GREETING_TEXT_LABEL,
+	GREETING_TITLE,
+	INSERT_AI_NAME_COPY,
 	SAVE_CHANGES_COPY,
 	SAVING_COPY,
 	UNSAVED_CHANGES_COPY,
@@ -12,6 +17,7 @@ import {
 
 export function BehaviorPage() {
 	const form = useBehaviorForm();
+	const greetingInput = useRef<HTMLTextAreaElement>(null);
 
 	const {
 		watch,
@@ -21,6 +27,8 @@ export function BehaviorPage() {
 
 	const mode = watch("participation_mode");
 	const wait = watch("human_first_wait_seconds") ?? "30";
+	const greetingEnabled = watch("greeting_enabled");
+	const greetingText = watch("greeting_text") ?? "";
 
 	// TODO: Replace with actual API call to fetch participation mode
 	// For now, using local state defaults
@@ -39,6 +47,19 @@ export function BehaviorPage() {
 	const handleDiscard = () => {
 		// TODO: Reset to saved values from API
 		reset();
+	};
+
+	const insertAiName = () => {
+		const text = greetingText;
+		const start = greetingInput.current?.selectionStart ?? text.length;
+		const end = greetingInput.current?.selectionEnd ?? text.length;
+		const newText = text.slice(0, start) + "{AI name}" + text.slice(end);
+		form.setValue("greeting_text", newText);
+		const caret = start + "{AI name}".length;
+		requestAnimationFrame(() => {
+			greetingInput.current?.focus();
+			greetingInput.current?.setSelectionRange(caret, caret);
+		});
 	};
 
 	return (
@@ -77,7 +98,41 @@ export function BehaviorPage() {
 					masterOff={false}
 				/>
 
-				{/* TODO: Add more behavior settings here (greeting, limits, etc.) */}
+				{/* Greeting Section */}
+				<section className="flex flex-col gap-5 rounded-[12px] border border-gray-100 bg-white-base p-5">
+					<Typography.T3 weight="medium" className="text-gray-950">
+						{GREETING_TITLE}
+					</Typography.T3>
+					<FormSwitch
+						name="greeting_enabled"
+						label={GREETING_SWITCH_LABEL}
+					/>
+					<FormTextarea
+						name="greeting_text"
+						label={GREETING_TEXT_LABEL}
+						hint={GREETING_TEXT_HINT}
+						rows={3}
+						textareaProps={{
+							ref: greetingInput,
+							disabled: !greetingEnabled,
+						}}
+					/>
+					{greetingEnabled && (
+						<div className="flex items-center gap-2">
+							<Button
+								type="button"
+								variant="outline"
+								size="xs"
+								className="w-auto"
+								onClick={insertAiName}
+							>
+								{INSERT_AI_NAME_COPY}
+							</Button>
+						</div>
+					)}
+				</section>
+
+				{/* TODO: Add more behavior settings here (limits, etc.) */}
 
 				{/* Unsaved changes bar at the bottom */}
 				{formIsDirty && !isSubmitting && (

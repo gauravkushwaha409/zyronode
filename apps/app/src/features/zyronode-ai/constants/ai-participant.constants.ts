@@ -31,3 +31,10 @@ export const AI_PARTICIPANT_LOAD_ERROR_COPY = "Couldn't load the AI switches.";
 export const HUMAN_FIRST_WAIT_LABEL = 'Wait for an agent (seconds)';
 export const HUMAN_FIRST_WAIT_HINT =
   'If no agent replies within this time, AI answers. When nobody on the team is online, AI answers at once.';
+
+export const GREETING_TITLE = 'Greeting';
+export const GREETING_SWITCH_LABEL = 'Send a greeting';
+export const GREETING_TEXT_LABEL = 'Greeting text';
+export const GREETING_TEXT_HINT =
+  "Type {AI name} (or use Insert AI name) and it is replaced with the AI's name.";
+export const INSERT_AI_NAME_COPY = 'Insert AI name';

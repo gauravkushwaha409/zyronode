@@ -10,6 +10,8 @@ export function useBehaviorForm() {
 		defaultValues: {
 			participation_mode: "ai_first",
 			human_first_wait_seconds: "30",
+			greeting_enabled: false,
+			greeting_text: "",
 		},
 	});
 }
