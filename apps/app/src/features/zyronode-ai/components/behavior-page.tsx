@@ -1,8 +1,6 @@
-import { useEffect, useRef } from "react";
-import { Button, PageHeader, Typography } from "@package/ui";
 import { FormSwitch, FormTextarea, FormWrapper } from "@package/form";
-import { AiParticipantCards } from "./ai-participant-cards";
-import { useBehaviorForm } from "../hooks/form-handler/use-behavior-form.form";
+import { Button, PageHeader, Typography } from "@package/ui";
+import { useEffect, useRef } from "react";
 import {
 	DISCARD_COPY,
 	GREETING_SWITCH_LABEL,
@@ -14,6 +12,8 @@ import {
 	SAVING_COPY,
 	UNSAVED_CHANGES_COPY,
 } from "../constants/ai-participant.constants";
+import { useBehaviorForm } from "../hooks/form-handler/use-behavior-form.form";
+import { AiParticipantCards } from "./ai-participant-cards";
 
 export function BehaviorPage() {
 	const form = useBehaviorForm();
@@ -79,7 +79,7 @@ export function BehaviorPage() {
 						{isSubmitting ? SAVING_COPY : SAVE_CHANGES_COPY}
 					</Button>
 				</div>
-				
+
 				<AiParticipantCards
 					loadState="ready"
 					onRetry={() => {
@@ -103,10 +103,7 @@ export function BehaviorPage() {
 					<Typography.T3 weight="medium" className="text-gray-950">
 						{GREETING_TITLE}
 					</Typography.T3>
-					<FormSwitch
-						name="greeting_enabled"
-						label={GREETING_SWITCH_LABEL}
-					/>
+					<FormSwitch name="greeting_enabled" label={GREETING_SWITCH_LABEL} />
 					<FormTextarea
 						name="greeting_text"
 						label={GREETING_TEXT_LABEL}

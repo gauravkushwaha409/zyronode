@@ -103,4 +103,8 @@ export const QUERY_KEY = {
 			["knowledge", organizationId, "files", filters] as const,
 		FILE_LIMITS: ["knowledge", "file-limits"] as const,
 	},
+	AI_BEHAVIOR: {
+		BEHAVIOR: (organizationId: string) =>
+			["ai-behavior", organizationId] as const,
+	},
 };

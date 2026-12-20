@@ -169,9 +169,11 @@ export const ENDPOINTS = {
 		REWRITE: "/ai/rewrite",
 		SUGGEST_REPLY: (conversationId: string) =>
 			`/ai/conversations/${conversationId}/suggest-reply`,
+		BEHAVIOR: "/ai-behavior",
 	},
 	KNOWLEDGE: {
-		FILES: (organizationId: string) => `/knowledge/files?organizationId=${organizationId}`,
+		FILES: (organizationId: string) =>
+			`/knowledge/files?organizationId=${organizationId}`,
 		FILE_LIMITS: "/knowledge/files/limits",
 		FILE: (organizationId: string, fileId: string) =>
 			`/knowledge/files/${fileId}?organizationId=${organizationId}`,
