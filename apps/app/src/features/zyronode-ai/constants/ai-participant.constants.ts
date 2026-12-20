@@ -11,12 +11,12 @@ export const DISCARD_COPY = "Discard";
 /** Card order follows Figma: AI-first, Human-first. */
 export const AI_PARTICIPANT_OPTIONS = [
 	{
-		mode: "ai_first",
+		mode: "AI_FIRST",
 		title: "AI-first",
 		description: "AI responds to customers first and hands over when necessary.",
 	},
 	{
-		mode: "human_first",
+		mode: "HUMAN_FIRST",
 		title: "Human-first",
 		description:
 			"Agents reply to customers first. If no agent replies within the wait, AI answers.",

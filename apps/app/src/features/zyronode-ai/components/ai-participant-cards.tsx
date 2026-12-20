@@ -91,7 +91,7 @@ export function AiParticipantCards({
 				{masterOff && (
 					<Alert level="info" role="status" title={AI_PARTICIPANT_MASTER_OFF_COPY} />
 				)}
-				{mode === "off" && (
+				{mode === "OFF" && (
 					<Alert
 						level="warning"
 						role="status"
@@ -101,7 +101,7 @@ export function AiParticipantCards({
 				)}
 				<RadioGroup
 					aria-label={AI_PARTICIPANT_TITLE}
-					value={mode === "off" ? "" : mode}
+					value={mode === "OFF" ? "" : mode}
 					disabled={locked}
 					onValueChange={(value) =>
 						onModeChange(value as SelectableAiParticipantMode)
@@ -125,7 +125,7 @@ export function AiParticipantCards({
 										</Typography.T5>
 									</span>
 								</Label>
-								{option.mode === "human_first" && mode === "human_first" && (
+								{option.mode === "HUMAN_FIRST" && mode === "HUMAN_FIRST" && (
 									<div className="flex flex-col gap-1.5 pl-7">
 										<label htmlFor={HUMAN_FIRST_WAIT_ID}>
 											<Typography.T4 weight="medium" className="text-gray-900">
