@@ -3,6 +3,7 @@ import { ConfigModule } from "@nestjs/config";
 import { createObserveModule } from "@nestjs/observe";
 import { AdminModule } from "./admin/admin.module";
 import { AiModule } from "./ai/ai.module";
+import { AiBehaviorModule } from "./ai-behavior/ai-behavior.module";
 import { AppController } from "./app.controller";
 import { AppService } from "./app.service";
 import { AuthModule } from "./auth/auth.module";
@@ -49,6 +50,7 @@ const hasObserveCreds = !!observeAppKey && !!observeAppSecret;
 		AuthModule,
 		AdminModule,
 		AiModule,
+		AiBehaviorModule,
 		CallsModule,
 		BillingModule,
 		OrganizationModule,
