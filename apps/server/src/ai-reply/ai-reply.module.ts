@@ -17,7 +17,5 @@ import { AI_REPLY_QUEUE_NAME } from "./constants/ai-reply.constants";
 		WidgetEventsModule,
 	],
 	providers: [AiReplyProcessor],
-	// MessageModule imports this module for @InjectQueue(AI_REPLY_QUEUE_NAME).
-	exports: [AiReplyProcessor],
 })
 export class AiReplyModule {}

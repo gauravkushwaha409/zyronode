@@ -1,9 +1,17 @@
+import { InjectQueue } from "@nestjs/bullmq";
 import {
 	BadRequestException,
 	ForbiddenException,
 	Injectable,
 	NotFoundException,
 } from "@nestjs/common";
+import type { Queue } from "bullmq";
+import {
+	AI_REPLY_JOB,
+	AI_REPLY_JOB_ATTEMPTS,
+	AI_REPLY_JOB_RETRY_DELAY_MS,
+	AI_REPLY_QUEUE_NAME,
+} from "../ai-reply/constants/ai-reply.constants";
 import { ConversationCacheService } from "../inbox/conversation-cache.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { SendMessageDto } from "./dto/send-message.dto";
@@ -36,6 +44,8 @@ export class MessageService {
 	constructor(
 		private readonly prisma: PrismaService,
 		private readonly conversationCache: ConversationCacheService,
+		@InjectQueue(AI_REPLY_QUEUE_NAME)
+		private readonly aiReplyQueue: Queue,
 	) {}
 
 	async create(
@@ -92,6 +102,27 @@ export class MessageService {
 			conversation.organizationId,
 			conversationId,
 		);
+
+		// AI auto-reply: queue a job when a visitor sends a text message. The
+		// worker decides (org participation mode, KB answer / polite handoff)
+		// and posts the AI reply — see AiReplyProcessor.
+		if (senderType === "VISITOR" && (dto.messageType ?? "TEXT") === "TEXT") {
+			await this.aiReplyQueue.add(
+				AI_REPLY_JOB,
+				{
+					conversationId,
+					messageId: message.id,
+					organizationId: conversation.organizationId,
+				},
+				{
+					attempts: AI_REPLY_JOB_ATTEMPTS,
+					backoff: {
+						type: "exponential",
+						delay: AI_REPLY_JOB_RETRY_DELAY_MS,
+					},
+				},
+			);
+		}
 
 		return {
 			message: "Message sent successfully",
