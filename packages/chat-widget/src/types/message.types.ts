@@ -1,6 +1,6 @@
 import type { APIError, ApiResponse } from "@package/api-client";
 
-export type MessageSenderType = "VISITOR" | "AGENT" | "SYSTEM";
+export type MessageSenderType = "VISITOR" | "AGENT" | "SYSTEM" | "AI";
 export type MessageType = "TEXT" | "FILE" | "INTERNAL_NOTE";
 
 export interface ChatMessage {
