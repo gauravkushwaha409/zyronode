@@ -1,4 +1,4 @@
-export const ACCEPTED_EXTENSIONS = [".pdf", ".docx", ".txt", ".md", ".csv"] as const;
+export const ACCEPTED_EXTENSIONS = [".pdf"] as const;
 
 export const FILES_PAGE_SIZE = 50;
 

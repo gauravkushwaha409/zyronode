@@ -1,5 +1,5 @@
-import { Button, Typography, type ColumnDef } from "@package/ui";
 import { formatBytes, formatDate } from "@package/hooks";
+import { Button, type ColumnDef, Typography } from "@package/ui";
 import { KnowledgeFileStateBadge } from "../components/knowledge-file-state-badge";
 import type { KnowledgeFile } from "../types/knowledge-file.types";
 
@@ -37,9 +37,7 @@ export function getKnowledgeFileColumns({
 			accessorKey: "textCharCount",
 			header: "Characters",
 			cell: ({ row }) => (
-				<Typography.T5>
-					{row.original.textCharCount.toLocaleString()}
-				</Typography.T5>
+				<Typography.T5>{row.original.textCharCount.toLocaleString()}</Typography.T5>
 			),
 		},
 		{

@@ -1,26 +1,37 @@
-import { useState } from "react";
+import { formatBytes } from "@package/hooks";
 import {
 	BaseTable,
 	Button,
-	Skeleton,
-	Typography,
 	Input,
 	SelectWrapper,
+	Skeleton,
+	Typography,
 } from "@package/ui";
-import { KnowledgeFilesDropZone } from "./knowledge-files-drop-zone";
-import { getKnowledgeFileColumns, } from "../columns";
-import { useKnowledgeFilesQuery } from "../hooks/use-knowledge-files.query";
+import { useState } from "react";
+import { getKnowledgeFileColumns } from "../columns";
+import {
+	FILE_STATE_FILTER_OPTIONS,
+	FILES_PAGE_SIZE,
+} from "../constants/knowledge-file.constants";
 import { useKnowledgeFileUploads } from "../hooks/use-knowledge-file-uploads";
-import { useDeleteKnowledgeFileMutation, useRetryKnowledgeFileMutation } from "../hooks/use-knowledge-mutations";
-import { FILES_PAGE_SIZE, FILE_STATE_FILTER_OPTIONS } from "../constants/knowledge-file.constants";
-import type { KnowledgeFile, KnowledgeFileState } from "../types/knowledge-file.types";
-import { formatBytes } from "@package/hooks";
+import { useKnowledgeFilesQuery } from "../hooks/use-knowledge-files.query";
+import {
+	useDeleteKnowledgeFileMutation,
+	useRetryKnowledgeFileMutation,
+} from "../hooks/use-knowledge-mutations";
+import type {
+	KnowledgeFile,
+	KnowledgeFileState,
+} from "../types/knowledge-file.types";
+import { KnowledgeFilesDropZone } from "./knowledge-files-drop-zone";
 
 interface KnowledgeFilesPageProps {
 	organizationId: string;
 }
 
-export function KnowledgeFilesPage({ organizationId }: KnowledgeFilesPageProps) {
+export function KnowledgeFilesPage({
+	organizationId,
+}: KnowledgeFilesPageProps) {
 	const [search, setSearch] = useState("");
 	const [stateFilter, setStateFilter] = useState<KnowledgeFileState | "">("");
 	const [page, setPage] = useState(1);
@@ -86,9 +97,8 @@ export function KnowledgeFilesPage({ organizationId }: KnowledgeFilesPageProps) 
 			<KnowledgeFilesDropZone onFiles={uploads.addFiles} />
 
 			<Typography.T5 className="text-gray-500">
-				CSV files are read as plain text documents, not as a
-				question-and-answer table. Duplicate content under different names is
-				indexed twice.
+				CSV files are read as plain text documents, not as a question-and-answer
+				table. Duplicate content under different names is indexed twice.
 			</Typography.T5>
 
 			<div className="flex flex-wrap items-center gap-3">
@@ -138,9 +148,7 @@ export function KnowledgeFilesPage({ organizationId }: KnowledgeFilesPageProps) 
 								{uploads.pending.map((upload) => (
 									<div key={upload.id} className="flex items-center justify-between">
 										<div>
-											<Typography.T3 weight="medium">
-												{upload.file.name}
-											</Typography.T3>
+											<Typography.T3 weight="medium">{upload.file.name}</Typography.T3>
 											<Typography.T5 className="text-gray-500">
 												{formatBytes(upload.file.size)}
 											</Typography.T5>
@@ -173,9 +181,7 @@ export function KnowledgeFilesPage({ organizationId }: KnowledgeFilesPageProps) 
 												</div>
 											)}
 											{upload.status === "success" && (
-												<Typography.T5 className="text-green-600">
-													Uploaded
-												</Typography.T5>
+												<Typography.T5 className="text-green-600">Uploaded</Typography.T5>
 											)}
 										</div>
 									</div>
@@ -230,14 +236,11 @@ export function KnowledgeFilesPage({ organizationId }: KnowledgeFilesPageProps) 
 							Delete this file?
 						</Typography.T2>
 						<Typography.T5 className="text-gray-500 mb-4">
-							The AI stops using it within 60 seconds. The original is
-							removed within 24 hours.
+							The AI stops using it within 60 seconds. The original is removed within
+							24 hours.
 						</Typography.T5>
 						<div className="flex gap-2 justify-end">
-							<Button
-								variant="secondary"
-								onClick={() => setDeleting(null)}
-							>
+							<Button variant="secondary" onClick={() => setDeleting(null)}>
 								Cancel
 							</Button>
 							<Button
