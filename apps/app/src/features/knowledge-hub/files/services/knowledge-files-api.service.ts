@@ -10,32 +10,23 @@ import type {
 
 class KnowledgeFilesApiService extends BaseAPIService {
 	async list(
-		organizationId: string,
 		params?: KnowledgeFilesFilters,
 		axiosConfiguration?: AxiosRequestConfig,
 	) {
-		return super.get<KnowledgeFilesResponse>(
-			CONFIG.ENDPOINTS.KNOWLEDGE.FILES(organizationId),
-			{
-				params,
-				...axiosConfiguration,
-			},
-		);
+		return super.get<KnowledgeFilesResponse>(CONFIG.ENDPOINTS.KNOWLEDGE.FILES, {
+			params,
+			...axiosConfiguration,
+		});
 	}
 
-	async getFile(
-		organizationId: string,
-		fileId: string,
-		axiosConfiguration?: AxiosRequestConfig,
-	) {
+	async getFile(fileId: string, axiosConfiguration?: AxiosRequestConfig) {
 		return super.get<KnowledgeFile>(
-			CONFIG.ENDPOINTS.KNOWLEDGE.FILE(organizationId, fileId),
+			CONFIG.ENDPOINTS.KNOWLEDGE.FILE(fileId),
 			axiosConfiguration,
 		);
 	}
 
 	async upload(
-		organizationId: string,
 		file: File,
 		onProgress?: (percent: number) => void,
 		axiosConfiguration?: AxiosRequestConfig,
@@ -44,7 +35,7 @@ class KnowledgeFilesApiService extends BaseAPIService {
 		formData.append("file", file);
 
 		return super.post<KnowledgeFile, never, FormData>(
-			CONFIG.ENDPOINTS.KNOWLEDGE.FILES(organizationId),
+			CONFIG.ENDPOINTS.KNOWLEDGE.FILES,
 			formData,
 			{
 				headers: {
@@ -66,24 +57,16 @@ class KnowledgeFilesApiService extends BaseAPIService {
 		);
 	}
 
-	async deleteFile(
-		organizationId: string,
-		fileId: string,
-		axiosConfiguration?: AxiosRequestConfig,
-	) {
+	async deleteFile(fileId: string, axiosConfiguration?: AxiosRequestConfig) {
 		return super.delete(
-			CONFIG.ENDPOINTS.KNOWLEDGE.FILE(organizationId, fileId),
+			CONFIG.ENDPOINTS.KNOWLEDGE.FILE(fileId),
 			axiosConfiguration,
 		);
 	}
 
-	async retry(
-		organizationId: string,
-		fileId: string,
-		axiosConfiguration?: AxiosRequestConfig,
-	) {
+	async retry(fileId: string, axiosConfiguration?: AxiosRequestConfig) {
 		return super.post<KnowledgeFile>(
-			CONFIG.ENDPOINTS.KNOWLEDGE.FILE_RETRY(organizationId, fileId),
+			CONFIG.ENDPOINTS.KNOWLEDGE.FILE_RETRY(fileId),
 			undefined,
 			axiosConfiguration,
 		);

@@ -13,7 +13,7 @@ export function useUploadKnowledgeFileMutation(organizationId: string) {
 		}: {
 			file: File;
 			onProgress?: (percent: number) => void;
-		}) => knowledgeFilesApiService.upload(organizationId, file, onProgress),
+		}) => knowledgeFilesApiService.upload(file, onProgress),
 		{
 			invalidateKeys: [CONFIG.QUERY_KEY.KNOWLEDGE.ALL(organizationId)],
 		},
@@ -25,8 +25,7 @@ export function useUploadKnowledgeFileMutation(organizationId: string) {
  */
 export function useDeleteKnowledgeFileMutation(organizationId: string) {
 	return useMutation(
-		(fileId: string) =>
-			knowledgeFilesApiService.deleteFile(organizationId, fileId),
+		(fileId: string) => knowledgeFilesApiService.deleteFile(fileId),
 		{
 			invalidateKeys: [CONFIG.QUERY_KEY.KNOWLEDGE.ALL(organizationId)],
 		},
@@ -38,7 +37,7 @@ export function useDeleteKnowledgeFileMutation(organizationId: string) {
  */
 export function useRetryKnowledgeFileMutation(organizationId: string) {
 	return useMutation(
-		(fileId: string) => knowledgeFilesApiService.retry(organizationId, fileId),
+		(fileId: string) => knowledgeFilesApiService.retry(fileId),
 		{
 			invalidateKeys: [CONFIG.QUERY_KEY.KNOWLEDGE.ALL(organizationId)],
 		},

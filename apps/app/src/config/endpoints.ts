@@ -20,12 +20,8 @@ export const ENDPOINTS = {
 		PLANS: "/organization/plans",
 	},
 	BILLING: {
-		// zyronode server endpoints (implemented)
 		PORTAL: (organizationId: string) =>
 			`/billing/organizations/${organizationId}/portal-session`,
-		// chatboq-parity paths for the billing-subscription feature. Routes in
-		// REAL_ROUTES (mock-billing-http) hit the server; the rest (access,
-		// usage, start-trial, storage, invoices) are still mocked there.
 		WORKSPACE_PLANS: "/billing/subscriptions/plans",
 		ACCESS: {
 			CONTACTS: "/billing/access/contacts",
@@ -69,9 +65,7 @@ export const ENDPOINTS = {
 		PAYMENT_METHOD: {
 			MAIN: "/billing/payment-methods/",
 			LIST: "/billing/payment-methods/list",
-			/** POST starts an in-app card setup (the form's client secret). */
 			SETUP_INTENT: "/billing/payment-methods/setup-intent",
-			/** POST saves the card of a finished in-app card setup. */
 			ADD: "/billing/payment-methods/",
 			SETUP: "/billing/payment-methods/setup",
 			CONFIRM: "/billing/payment-methods/confirm",
@@ -136,8 +130,6 @@ export const ENDPOINTS = {
 			`/inbox/conversations/${conversationId}/internal-notes`,
 	},
 	VISITOR: {
-		// every visitor route is tenant-scoped by path; the backend
-		// re-checks membership so the id here is never trusted on its own
 		LIST: (organizationId: string) => `/organizations/${organizationId}/visitors`,
 		INFO: (organizationId: string, visitorId: string) =>
 			`/organizations/${organizationId}/visitors/${visitorId}`,
@@ -172,12 +164,9 @@ export const ENDPOINTS = {
 		BEHAVIOR: "/ai-behavior",
 	},
 	KNOWLEDGE: {
-		FILES: (organizationId: string) =>
-			`/knowledge/files?organizationId=${organizationId}`,
+		FILES: "/knowledge/files",
 		FILE_LIMITS: "/knowledge/files/limits",
-		FILE: (organizationId: string, fileId: string) =>
-			`/knowledge/files/${fileId}?organizationId=${organizationId}`,
-		FILE_RETRY: (organizationId: string, fileId: string) =>
-			`/knowledge/files/${fileId}/retry?organizationId=${organizationId}`,
+		FILE: (fileId: string) => `/knowledge/files/${fileId}`,
+		FILE_RETRY: (fileId: string) => `/knowledge/files/${fileId}/retry`,
 	},
 };
