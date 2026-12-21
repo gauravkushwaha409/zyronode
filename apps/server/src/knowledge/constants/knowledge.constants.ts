@@ -2,14 +2,8 @@
  * Constants for the Knowledge Hub file upload and processing pipeline.
  */
 
-/** Accepted file extensions for knowledge base documents. */
-export const ACCEPTED_EXTENSIONS = [
-	".pdf",
-	".docx",
-	".txt",
-	".md",
-	".csv",
-] as const;
+/** Accepted file extensions for knowledge base documents (PDF only). */
+export const ACCEPTED_EXTENSIONS = [".pdf"] as const;
 
 /** Maximum file size in bytes (20 MB). */
 export const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024;

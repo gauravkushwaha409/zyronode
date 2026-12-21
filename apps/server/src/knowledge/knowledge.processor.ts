@@ -1,10 +1,13 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
-import type { Job } from "bullmq";
 import { Injectable, Logger } from "@nestjs/common";
+import type { Job } from "bullmq";
 import { S3Service } from "../storage/s3.service";
-import { LangChainService } from "./langchain.service";
+import {
+	INDEX_FILE_JOB,
+	KNOWLEDGE_QUEUE_NAME,
+} from "./constants/knowledge.constants";
 import { KnowledgeRepository } from "./knowledge.repository";
-import { INDEX_FILE_JOB, KNOWLEDGE_QUEUE_NAME } from "./constants/knowledge.constants";
+import { LangChainService } from "./langchain.service";
 
 interface IndexFileJobData {
 	fileId: string;
@@ -57,7 +60,11 @@ export class KnowledgeProcessor extends WorkerHost {
 			// Extract text based on file type.
 			const text = await this.extractText(file.fileType, buffer);
 			if (!text || text.trim().length === 0) {
-				await this.markFailed(fileId, "no_text", "No readable text found in the file.");
+				await this.markFailed(
+					fileId,
+					"no_text",
+					"No readable text found in the file.",
+				);
 				return;
 			}
 
@@ -79,7 +86,9 @@ export class KnowledgeProcessor extends WorkerHost {
 			// Mark as indexed.
 			await this.knowledgeRepository.update(fileId, { state: "INDEXED" });
 
-			this.logger.log(`File indexed: ${file.name} (${fileId}, ${chunks.length} chunks)`);
+			this.logger.log(
+				`File indexed: ${file.name} (${fileId}, ${chunks.length} chunks)`,
+			);
 		} catch (error) {
 			const message = error instanceof Error ? error.message : "Unknown error";
 			this.logger.error(`File processing failed: ${fileId} — ${message}`);
@@ -93,29 +102,25 @@ export class KnowledgeProcessor extends WorkerHost {
 	}
 
 	/**
-	 * Extract text from a file buffer based on its type.
-	 * Uses LangChain document loaders for PDF and DOCX.
+	 * Extract text from a PDF buffer using pdf-parse, which accepts
+	 * in-memory buffers directly. (The LangChain fs/ loaders expect file
+	 * paths, so they cannot read a downloaded S3 buffer.) Uploads are
+	 * restricted to PDF, but the default case guards against legacy rows.
 	 */
-	private async extractText(fileType: string, buffer: Uint8Array): Promise<string> {
+	private async extractText(
+		fileType: string,
+		buffer: Uint8Array,
+	): Promise<string> {
 		switch (fileType) {
 			case "pdf": {
-				const { PDFLoader } = await import("@langchain/community/document_loaders/fs/pdf");
-				const { Readable } = await import("node:stream");
-				const loader = new PDFLoader(Readable.from(buffer) as any);
-				const docs = await loader.load();
-				return docs.map((d) => d.pageContent).join("\n");
-			}
-			case "docx": {
-				const { DocxLoader } = await import("@langchain/community/document_loaders/fs/docx");
-				const { Readable } = await import("node:stream");
-				const loader = new DocxLoader(Readable.from(buffer) as any);
-				const docs = await loader.load();
-				return docs.map((d) => d.pageContent).join("\n");
-			}
-			case "txt":
-			case "md":
-			case "csv": {
-				return Buffer.from(buffer).toString("utf-8");
+				const { PDFParse } = await import("pdf-parse");
+				const parser = new PDFParse({ data: Buffer.from(buffer) });
+				try {
+					const { text } = await parser.getText();
+					return text;
+				} finally {
+					await parser.destroy();
+				}
 			}
 			default:
 				throw new Error(`Unsupported file type: ${fileType}`);
@@ -127,7 +132,10 @@ export class KnowledgeProcessor extends WorkerHost {
 	 */
 	private classifyError(error: unknown): string {
 		const message = error instanceof Error ? error.message : "";
-		if (message.includes("no selectable text") || message.includes("pdf_no_text")) {
+		if (
+			message.includes("no selectable text") ||
+			message.includes("pdf_no_text")
+		) {
 			return "pdf_no_text";
 		}
 		if (message.includes("security")) {

@@ -16,8 +16,10 @@ export function InputFile(props: InputFileProps) {
 		getRootProps,
 		...rest,
 	});
+	// react-dropzone types getRootProps() loosely; narrow it to div props here.
+	const rootProps = getRootProps() as React.ComponentProps<"div">;
 	return (
-		<div {...getRootProps()}>
+		<div {...rootProps}>
 			<input type="file" {...getInputProps()} className="text-black" />
 			{_custom_component || <p>Click to upload</p>}
 		</div>

@@ -1,4 +1,5 @@
 import {
+	BadRequestException,
 	Body,
 	Controller,
 	Delete,
@@ -11,7 +12,6 @@ import {
 	UploadedFile,
 	UseGuards,
 	UseInterceptors,
-	BadRequestException,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import {
@@ -22,14 +22,15 @@ import {
 	ApiResponse,
 	ApiTags,
 } from "@nestjs/swagger";
+import { ActiveOrganizationId } from "../common/decorator/active-organization.decorator";
 import { CurrentUser } from "../common/decorator/current-user.decorator";
 import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
 import { PrismaService } from "../prisma/prisma.service";
-import { KnowledgeRagService } from "./knowledge-rag.service";
-import { KnowledgeService } from "./knowledge.service";
+import { FILES_PAGE_SIZE } from "./constants/knowledge.constants";
 import { ListKnowledgeFilesDto } from "./dto/list-knowledge-files.dto";
 import { UpdateKnowledgeFileDto } from "./dto/update-knowledge-file.dto";
-import { FILES_PAGE_SIZE } from "./constants/knowledge.constants";
+import { KnowledgeService } from "./knowledge.service";
+import { KnowledgeRagService } from "./knowledge-rag.service";
 
 @ApiTags("Knowledge Hub")
 @Controller("knowledge")
@@ -44,7 +45,9 @@ export class KnowledgeController {
 
 	private async assertMembership(userId: string, organizationId: string) {
 		if (!organizationId) {
-			throw new BadRequestException("organizationId is required");
+			throw new BadRequestException(
+				"No active organization. Switch to an organization first.",
+			);
 		}
 		const membership = await this.prisma.organizationMember.findUnique({
 			where: { userId_organizationId: { userId, organizationId } },
@@ -58,9 +61,12 @@ export class KnowledgeController {
 	@UseInterceptors(FileInterceptor("file"))
 	@ApiConsumes("multipart/form-data")
 	@ApiOperation({ summary: "Upload a file to the knowledge base" })
-	@ApiResponse({ status: 201, description: "File uploaded and queued for processing" })
+	@ApiResponse({
+		status: 201,
+		description: "File uploaded and queued for processing",
+	})
 	async upload(
-		@Query("organizationId") organizationId: string,
+		@ActiveOrganizationId() organizationId: string,
 		@UploadedFile() file: Express.Multer.File,
 		@CurrentUser("id") userId: string,
 	) {
@@ -75,12 +81,13 @@ export class KnowledgeController {
 	@ApiOperation({ summary: "List knowledge files" })
 	@ApiResponse({ status: 200, description: "Paginated list of files" })
 	async list(
-		@Query() query: ListKnowledgeFilesDto & { organizationId: string },
+		@ActiveOrganizationId() organizationId: string,
+		@Query() query: ListKnowledgeFilesDto,
 		@CurrentUser("id") userId: string,
 	) {
-		await this.assertMembership(userId, query.organizationId);
+		await this.assertMembership(userId, organizationId);
 		return this.knowledgeService.list({
-			organizationId: query.organizationId,
+			organizationId,
 			q: query.q,
 			state: query.state,
 			page: query.page ?? 1,
@@ -101,7 +108,7 @@ export class KnowledgeController {
 	@ApiResponse({ status: 200, description: "File details" })
 	async getFile(
 		@Param("id") id: string,
-		@Query("organizationId") organizationId: string,
+		@ActiveOrganizationId() organizationId: string,
 		@CurrentUser("id") userId: string,
 	) {
 		await this.assertMembership(userId, organizationId);
@@ -115,11 +122,15 @@ export class KnowledgeController {
 	async updateVisibility(
 		@Param("id") id: string,
 		@Body() dto: UpdateKnowledgeFileDto,
-		@Query("organizationId") organizationId: string,
+		@ActiveOrganizationId() organizationId: string,
 		@CurrentUser("id") userId: string,
 	) {
 		await this.assertMembership(userId, organizationId);
-		return this.knowledgeService.updateVisibility(id, organizationId, dto.visibility);
+		return this.knowledgeService.updateVisibility(
+			id,
+			organizationId,
+			dto.visibility,
+		);
 	}
 
 	@Delete("files/:id")
@@ -128,7 +139,7 @@ export class KnowledgeController {
 	@ApiResponse({ status: 200, description: "File deleted" })
 	async delete(
 		@Param("id") id: string,
-		@Query("organizationId") organizationId: string,
+		@ActiveOrganizationId() organizationId: string,
 		@CurrentUser("id") userId: string,
 	) {
 		await this.assertMembership(userId, organizationId);
@@ -141,7 +152,7 @@ export class KnowledgeController {
 	@ApiResponse({ status: 200, description: "File re-queued" })
 	async retry(
 		@Param("id") id: string,
-		@Query("organizationId") organizationId: string,
+		@ActiveOrganizationId() organizationId: string,
 		@CurrentUser("id") userId: string,
 	) {
 		await this.assertMembership(userId, organizationId);
@@ -155,13 +166,11 @@ export class KnowledgeController {
 		description: "Answer generated from knowledge base",
 	})
 	async ask(
-		@Body() body: { question: string; organizationId: string },
+		@ActiveOrganizationId() organizationId: string,
+		@Body() body: { question: string },
 		@CurrentUser("id") userId: string,
 	) {
-		await this.assertMembership(userId, body.organizationId);
-		return this.knowledgeRagService.answerQuestion(
-			body.question,
-			body.organizationId,
-		);
+		await this.assertMembership(userId, organizationId);
+		return this.knowledgeRagService.answerQuestion(body.question, organizationId);
 	}
 }
