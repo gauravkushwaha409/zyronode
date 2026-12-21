@@ -54,9 +54,9 @@ export const CHUNK_OVERLAP = 200;
 export const RETRIEVAL_TOP_K = 5;
 
 /** Embedding model to use via OpenRouter. */
-export const EMBEDDING_MODEL = "nvidia/nemotron-3.5-embed-8b:free";
+export const EMBEDDING_MODEL = "openai/text-embedding-3-small";
 
-/** Embedding dimensions (must match the model). Nemotron supports 128-4096, using 1536 for pgvector compatibility. */
+/** Embedding dimensions (must match the model). text-embedding-3-small emits 1536, matching the pgvector schema. */
 export const EMBEDDING_DIMENSIONS = 1536;
 
 /** Vector store table name. */

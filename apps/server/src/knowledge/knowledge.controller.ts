@@ -43,6 +43,9 @@ export class KnowledgeController {
 		private readonly prisma: PrismaService,
 	) {}
 
+	/**
+	 * Asserts that a user is a member of an organization.
+	 */
 	private async assertMembership(userId: string, organizationId: string) {
 		if (!organizationId) {
 			throw new BadRequestException(
@@ -146,6 +149,9 @@ export class KnowledgeController {
 		return this.knowledgeService.delete(id, organizationId);
 	}
 
+	/**
+	 * Retries processing a failed knowledge file.
+	 */
 	@Post("files/:id/retry")
 	@ApiOperation({ summary: "Retry processing a failed file" })
 	@ApiParam({ name: "id", description: "File ID" })
@@ -159,6 +165,9 @@ export class KnowledgeController {
 		return this.knowledgeService.retry(id, organizationId);
 	}
 
+	/**
+	 * Asks a question using the knowledge base (RAG).
+	 */
 	@Post("ask")
 	@ApiOperation({ summary: "Ask a question using knowledge base (RAG)" })
 	@ApiResponse({
