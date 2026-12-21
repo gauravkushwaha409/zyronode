@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { InjectQueue } from "@nestjs/bullmq";
 import {
 	BadRequestException,
 	Inject,
@@ -5,9 +7,7 @@ import {
 	Logger,
 	NotFoundException,
 } from "@nestjs/common";
-import { InjectQueue } from "@nestjs/bullmq";
 import type { Queue } from "bullmq";
-import { randomUUID } from "node:crypto";
 import { S3Service } from "../storage/s3.service";
 import {
 	ACCEPTED_EXTENSIONS,
@@ -54,7 +54,9 @@ export class KnowledgeService {
 
 		// Validate file extension.
 		const ext = this.getFileExtension(file.originalname);
-		if (!ACCEPTED_EXTENSIONS.includes(ext as (typeof ACCEPTED_EXTENSIONS)[number])) {
+		if (
+			!ACCEPTED_EXTENSIONS.includes(ext as (typeof ACCEPTED_EXTENSIONS)[number])
+		) {
 			throw new BadRequestException(
 				`File type "${ext}" is not allowed. Accepted: ${ACCEPTED_EXTENSIONS.join(", ")}`,
 			);
@@ -109,9 +111,7 @@ export class KnowledgeService {
 			},
 		);
 
-		this.logger.log(
-			`File uploaded: ${knowledgeFile.name} (${knowledgeFile.id})`,
-		);
+		this.logger.log(`File uploaded: ${knowledgeFile.name} (${knowledgeFile.id})`);
 
 		return knowledgeFile;
 	}

@@ -1,7 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { LangChainService } from "./langchain.service";
-import { OpenRouterClient } from "../ai/openrouter.client";
 import type { OpenRouterMessage } from "../ai/ai.types";
+import { OpenRouterClient } from "../ai/openrouter.client";
+import { LangChainService } from "./langchain.service";
 
 /**
  * RAG (Retrieval-Augmented Generation) service.
@@ -29,16 +29,14 @@ export class KnowledgeRagService {
 		this.logger.log(`Answering question for org ${organizationId}: ${question}`);
 
 		// Step 1: Retrieve relevant chunks from vector store
-		const relevantChunks =
-			await this.langChainService.retrieveRelevantChunks(
-				question,
-				organizationId,
-			);
+		const relevantChunks = await this.langChainService.retrieveRelevantChunks(
+			question,
+			organizationId,
+		);
 
 		if (relevantChunks.length === 0) {
 			return {
-				answer:
-					"I don't have any information about that in the knowledge base.",
+				answer: "I don't have any information about that in the knowledge base.",
 				sources: [],
 			};
 		}
@@ -73,9 +71,7 @@ ${context}`,
 			content: chunk.pageContent.slice(0, 200), // First 200 chars as preview
 		}));
 
-		this.logger.log(
-			`Generated answer with ${relevantChunks.length} sources`,
-		);
+		this.logger.log(`Generated answer with ${relevantChunks.length} sources`);
 
 		return {
 			answer: result.text,

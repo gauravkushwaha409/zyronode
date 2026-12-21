@@ -25,7 +25,8 @@ export function useUploadKnowledgeFileMutation(organizationId: string) {
  */
 export function useDeleteKnowledgeFileMutation(organizationId: string) {
 	return useMutation(
-		(fileId: string) => knowledgeFilesApiService.deleteFile(organizationId, fileId),
+		(fileId: string) =>
+			knowledgeFilesApiService.deleteFile(organizationId, fileId),
 		{
 			invalidateKeys: [CONFIG.QUERY_KEY.KNOWLEDGE.ALL(organizationId)],
 		},

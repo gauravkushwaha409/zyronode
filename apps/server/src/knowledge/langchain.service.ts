@@ -1,9 +1,9 @@
-import { Inject, Injectable, Logger, OnModuleDestroy } from "@nestjs/common";
-import type { ConfigType } from "@nestjs/config";
+import type { Document } from "@langchain/core/documents";
 import { OpenAIEmbeddings } from "@langchain/openai";
 import { PGVectorStore } from "@langchain/pgvector";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
-import type { Document } from "@langchain/core/documents";
+import { Inject, Injectable, Logger, OnModuleDestroy } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import { aiConfig, databaseConfig } from "../config";
 import {
 	CHUNK_OVERLAP,
@@ -39,8 +39,7 @@ export class LangChainService implements OnModuleDestroy {
 			apiKey: this.ai.openRouter.apiKey,
 			dimensions: EMBEDDING_DIMENSIONS,
 			configuration: {
-				baseURL:
-					this.ai.openRouter.baseUrl ?? "https://openrouter.ai/api/v1",
+				baseURL: this.ai.openRouter.baseUrl ?? "https://openrouter.ai/api/v1",
 			},
 		});
 

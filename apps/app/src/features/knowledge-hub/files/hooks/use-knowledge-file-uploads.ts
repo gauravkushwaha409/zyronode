@@ -1,4 +1,5 @@
-import { useState, useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
+import { ACCEPTED_EXTENSIONS } from "../constants/knowledge-file.constants";
 import { useUploadKnowledgeFileMutation } from "./use-knowledge-mutations";
 
 export interface PendingUpload {
@@ -10,7 +11,6 @@ export interface PendingUpload {
 }
 
 const MAX_FILES_PER_DROP = 20;
-const ACCEPTED_EXTENSIONS = [".pdf", ".docx", ".txt", ".md", ".csv"];
 
 function getFileExtension(filename: string): string {
 	const lastDot = filename.lastIndexOf(".");
@@ -19,7 +19,7 @@ function getFileExtension(filename: string): string {
 }
 
 function isAcceptedExtension(filename: string): boolean {
-	return ACCEPTED_EXTENSIONS.includes(getFileExtension(filename));
+	return ACCEPTED_EXTENSIONS.some((ext) => ext === getFileExtension(filename));
 }
 
 export function useKnowledgeFileUploads(organizationId: string) {
@@ -51,8 +51,7 @@ export function useKnowledgeFileUploads(organizationId: string) {
 				// Remove after a short delay so user sees success
 				setTimeout(() => remove(item.id), 1000);
 			} catch (error) {
-				const message =
-					error instanceof Error ? error.message : "Upload failed";
+				const message = error instanceof Error ? error.message : "Upload failed";
 				patch(item.id, { status: "failed", error: message });
 			}
 		},
@@ -64,9 +63,7 @@ export function useKnowledgeFileUploads(organizationId: string) {
 			setDropError(null);
 
 			if (files.length > MAX_FILES_PER_DROP) {
-				setDropError(
-					`You can upload up to ${MAX_FILES_PER_DROP} files at a time.`,
-				);
+				setDropError(`You can upload up to ${MAX_FILES_PER_DROP} files at a time.`);
 				return;
 			}
 
@@ -90,7 +87,7 @@ export function useKnowledgeFileUploads(organizationId: string) {
 
 			if (rejected.length > 0) {
 				setDropError(
-					`Rejected files: ${rejected.join(", ")}. Only PDF, DOCX, TXT, MD, and CSV are allowed.`,
+					`Rejected files: ${rejected.join(", ")}. Only PDF files are allowed.`,
 				);
 			}
 

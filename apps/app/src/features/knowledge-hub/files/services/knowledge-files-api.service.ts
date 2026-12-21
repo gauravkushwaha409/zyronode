@@ -52,9 +52,7 @@ class KnowledgeFilesApiService extends BaseAPIService {
 				},
 				onUploadProgress: (event) => {
 					if (!onProgress || !event.total) return;
-					onProgress(
-						Math.min(100, Math.round((event.loaded / event.total) * 100)),
-					);
+					onProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)));
 				},
 				...axiosConfiguration,
 			},
