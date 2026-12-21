@@ -1,6 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import type { OpenRouterMessage } from "../ai/ai.types";
 import { OpenRouterClient } from "../ai/openrouter.client";
+import { AI_HANDOFF_COPY } from "../ai-reply/constants/ai-reply.constants";
 import { LangChainService } from "./langchain.service";
 
 /**
@@ -48,7 +49,10 @@ export class KnowledgeRagService {
 		const messages: OpenRouterMessage[] = [
 			{
 				role: "system",
-				content: `You are a helpful customer support agent. Answer the question using only the context below. If the context doesn't contain the answer, say you don't know.
+				// Handoff copy is shared with the AI auto-reply pipeline
+				// (ai-reply.constants) so visitors always get the same
+				// sentence when the knowledge base cannot answer.
+				content: `You are a helpful customer support agent. Answer the question using only the context below. If the context doesn't contain the answer, reply with exactly this sentence and nothing else: "${AI_HANDOFF_COPY}" Never mention the context, documents, or that you don't know.
 
 Context:
 ${context}`,

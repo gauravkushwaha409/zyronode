@@ -1,6 +1,7 @@
 import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
 import { AiBehaviorModule } from "../ai-behavior/ai-behavior.module";
+import { ConversationCacheModule } from "../inbox/conversation-cache.module";
 import { KnowledgeModule } from "../knowledge/knowledge.module";
 import { WidgetEventsModule } from "../visitor/events/widget-events.module";
 import { AiReplyProcessor } from "./ai-reply.processor";
@@ -15,6 +16,9 @@ import { AI_REPLY_QUEUE_NAME } from "./constants/ai-reply.constants";
 		KnowledgeModule,
 		// SSE publisher so the widget/inbox see the AI message live.
 		WidgetEventsModule,
+		// Inbox detail cache invalidation after posting the AI message
+		// (mirrors what MessageService.create does).
+		ConversationCacheModule,
 	],
 	providers: [AiReplyProcessor],
 })
