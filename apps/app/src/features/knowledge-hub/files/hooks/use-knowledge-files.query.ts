@@ -9,13 +9,11 @@ export function useKnowledgeFilesQuery(
 ) {
 	return useQuery(
 		CONFIG.QUERY_KEY.KNOWLEDGE.FILES(organizationId, filters),
-		() => knowledgeFilesApiService.list(organizationId, filters),
+		() => knowledgeFilesApiService.list(filters),
 		undefined,
 		{
 			refetchOnMount: true,
 			refetchInterval: (query) => {
-				// Poll only while non-terminal states exist
-				// ApiResponse<AxiosResponse<ServerResponse<T>>> → query.state.data.data.data
 				const filesData = query.state.data?.data?.data;
 				if (!filesData) return false;
 				const hasNonTerminal = filesData.items.some(

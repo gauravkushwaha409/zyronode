@@ -1,7 +1,8 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { LangChainService } from "./langchain.service";
-import { OpenRouterClient } from "../ai/openrouter.client";
 import type { OpenRouterMessage } from "../ai/ai.types";
+import { OpenRouterClient } from "../ai/openrouter.client";
+import { AI_HANDOFF_COPY } from "../ai-reply/constants/ai-reply.constants";
+import { LangChainService } from "./langchain.service";
 
 /**
  * RAG (Retrieval-Augmented Generation) service.
@@ -29,16 +30,14 @@ export class KnowledgeRagService {
 		this.logger.log(`Answering question for org ${organizationId}: ${question}`);
 
 		// Step 1: Retrieve relevant chunks from vector store
-		const relevantChunks =
-			await this.langChainService.retrieveRelevantChunks(
-				question,
-				organizationId,
-			);
+		const relevantChunks = await this.langChainService.retrieveRelevantChunks(
+			question,
+			organizationId,
+		);
 
 		if (relevantChunks.length === 0) {
 			return {
-				answer:
-					"I don't have any information about that in the knowledge base.",
+				answer: "I don't have any information about that in the knowledge base.",
 				sources: [],
 			};
 		}
@@ -50,7 +49,10 @@ export class KnowledgeRagService {
 		const messages: OpenRouterMessage[] = [
 			{
 				role: "system",
-				content: `You are a helpful customer support agent. Answer the question using only the context below. If the context doesn't contain the answer, say you don't know.
+				// Handoff copy is shared with the AI auto-reply pipeline
+				// (ai-reply.constants) so visitors always get the same
+				// sentence when the knowledge base cannot answer.
+				content: `You are a helpful customer support agent. Answer the question using only the context below. If the context doesn't contain the answer, reply with exactly this sentence and nothing else: "${AI_HANDOFF_COPY}" Never mention the context, documents, or that you don't know.
 
 Context:
 ${context}`,
@@ -73,9 +75,7 @@ ${context}`,
 			content: chunk.pageContent.slice(0, 200), // First 200 chars as preview
 		}));
 
-		this.logger.log(
-			`Generated answer with ${relevantChunks.length} sources`,
-		);
+		this.logger.log(`Generated answer with ${relevantChunks.length} sources`);
 
 		return {
 			answer: result.text,

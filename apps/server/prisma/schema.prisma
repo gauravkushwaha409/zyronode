@@ -367,6 +367,7 @@ enum MessageSenderType {
   VISITOR
   AGENT
   SYSTEM
+  AI
 }
 
 enum MessageType {
@@ -613,7 +614,7 @@ model KnowledgeFile {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   name      String
-  fileType  String // pdf, docx, txt, md, csv
+  fileType  String // pdf only
   sizeBytes Int                @map("size_bytes")
   state     KnowledgeFileState @default(WAITING_TO_INDEX)
 

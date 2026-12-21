@@ -2,14 +2,8 @@
  * Constants for the Knowledge Hub file upload and processing pipeline.
  */
 
-/** Accepted file extensions for knowledge base documents. */
-export const ACCEPTED_EXTENSIONS = [
-	".pdf",
-	".docx",
-	".txt",
-	".md",
-	".csv",
-] as const;
+/** Accepted file extensions for knowledge base documents (PDF only). */
+export const ACCEPTED_EXTENSIONS = [".pdf"] as const;
 
 /** Maximum file size in bytes (20 MB). */
 export const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024;
@@ -60,9 +54,9 @@ export const CHUNK_OVERLAP = 200;
 export const RETRIEVAL_TOP_K = 5;
 
 /** Embedding model to use via OpenRouter. */
-export const EMBEDDING_MODEL = "nvidia/nemotron-3.5-embed-8b:free";
+export const EMBEDDING_MODEL = "openai/text-embedding-3-small";
 
-/** Embedding dimensions (must match the model). Nemotron supports 128-4096, using 1536 for pgvector compatibility. */
+/** Embedding dimensions (must match the model). text-embedding-3-small emits 1536, matching the pgvector schema. */
 export const EMBEDDING_DIMENSIONS = 1536;
 
 /** Vector store table name. */

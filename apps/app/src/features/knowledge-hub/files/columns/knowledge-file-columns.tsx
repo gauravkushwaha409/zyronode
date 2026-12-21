@@ -1,5 +1,5 @@
-import { Button, Typography, type ColumnDef } from "@package/ui";
 import { formatBytes, formatDate } from "@package/hooks";
+import { Button, type ColumnDef, Icon, Typography } from "@package/ui";
 import { KnowledgeFileStateBadge } from "../components/knowledge-file-state-badge";
 import type { KnowledgeFile } from "../types/knowledge-file.types";
 
@@ -37,9 +37,7 @@ export function getKnowledgeFileColumns({
 			accessorKey: "textCharCount",
 			header: "Characters",
 			cell: ({ row }) => (
-				<Typography.T5>
-					{row.original.textCharCount.toLocaleString()}
-				</Typography.T5>
+				<Typography.T5>{row.original.textCharCount.toLocaleString()}</Typography.T5>
 			),
 		},
 		{
@@ -56,21 +54,26 @@ export function getKnowledgeFileColumns({
 			header: "Actions",
 			cell: ({ row }) => (
 				<div className="flex items-center gap-2">
-					{row.original.state === "COULDNT_INDEX" && (
+					{(row.original.state === "COULDNT_INDEX" ||
+						row.original.state === "COULDNT_READ") && (
 						<Button
 							variant="ghost"
-							size="sm"
+							size="icon"
 							onClick={() => handleRetry(row.original.id)}
+							aria-label="Try again"
+							title="Try again"
 						>
-							Try again
+							<Icon name="refresh" />
 						</Button>
 					)}
 					<Button
 						variant="ghost"
-						size="sm"
+						size="icon"
 						onClick={() => handleDelete(row.original)}
+						aria-label="Delete file"
+						title="Delete file"
 					>
-						Delete
+						<Icon name="delete" />
 					</Button>
 				</div>
 			),

@@ -270,12 +270,22 @@ export class AuthService {
 			maxAge: 7 * 24 * 60 * 60 * 1000,
 		});
 
+		if (user.lastOrgId) {
+			response.cookie("organization", user.lastOrgId, {
+				httpOnly: true,
+				secure: this.app.isProduction,
+				sameSite: "lax",
+				maxAge: 7 * 24 * 60 * 60 * 1000,
+			});
+		}
+
 		return user;
 	}
 
 	async logout(response: Response) {
 		response.clearCookie("access");
 		response.clearCookie("refresh");
+		response.clearCookie("organization");
 		return {
 			message: "User logged out successfully",
 			success: true,

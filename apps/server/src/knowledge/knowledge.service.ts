@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { InjectQueue } from "@nestjs/bullmq";
 import {
 	BadRequestException,
 	Inject,
@@ -5,9 +7,7 @@ import {
 	Logger,
 	NotFoundException,
 } from "@nestjs/common";
-import { InjectQueue } from "@nestjs/bullmq";
 import type { Queue } from "bullmq";
-import { randomUUID } from "node:crypto";
 import { S3Service } from "../storage/s3.service";
 import {
 	ACCEPTED_EXTENSIONS,
@@ -21,6 +21,7 @@ import {
 	S3_KNOWLEDGE_PREFIX,
 } from "./constants/knowledge.constants";
 import { KnowledgeRepository } from "./knowledge.repository";
+import { LangChainService } from "./langchain.service";
 
 export interface UploadKnowledgeFileInput {
 	organizationId: string;
@@ -42,6 +43,7 @@ export class KnowledgeService {
 	constructor(
 		private readonly repository: KnowledgeRepository,
 		private readonly s3: S3Service,
+		private readonly langchainService: LangChainService,
 		@InjectQueue(KNOWLEDGE_QUEUE_NAME)
 		private readonly queue: Queue,
 	) {}
@@ -54,7 +56,9 @@ export class KnowledgeService {
 
 		// Validate file extension.
 		const ext = this.getFileExtension(file.originalname);
-		if (!ACCEPTED_EXTENSIONS.includes(ext as (typeof ACCEPTED_EXTENSIONS)[number])) {
+		if (
+			!ACCEPTED_EXTENSIONS.includes(ext as (typeof ACCEPTED_EXTENSIONS)[number])
+		) {
 			throw new BadRequestException(
 				`File type "${ext}" is not allowed. Accepted: ${ACCEPTED_EXTENSIONS.join(", ")}`,
 			);
@@ -109,9 +113,7 @@ export class KnowledgeService {
 			},
 		);
 
-		this.logger.log(
-			`File uploaded: ${knowledgeFile.name} (${knowledgeFile.id})`,
-		);
+		this.logger.log(`File uploaded: ${knowledgeFile.name} (${knowledgeFile.id})`);
 
 		return knowledgeFile;
 	}
@@ -154,11 +156,8 @@ export class KnowledgeService {
 	async delete(fileId: string, organizationId: string) {
 		const file = await this.getFile(fileId, organizationId);
 
-		// Delete from S3.
-		// Note: We'd need a deleteObject method on S3Service for this.
-		// For now, we just delete the DB row and let the processor clean up chunks.
-
-		// Delete DB row (cascades to nothing since chunks are in a separate table).
+		await this.langchainService.deleteFileChunks(fileId);
+		await this.s3.deleteObject(file.s3Key);
 		await this.repository.delete(fileId);
 
 		this.logger.log(`File deleted: ${file.name} (${fileId})`);

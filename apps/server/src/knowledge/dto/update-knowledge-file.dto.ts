@@ -5,7 +5,8 @@ const VISIBILITIES = ["PUBLIC", "INTERNAL"] as const;
 
 export class UpdateKnowledgeFileDto {
 	@ApiProperty({
-		description: "File visibility (PUBLIC = customers can be answered from it, INTERNAL = agents only)",
+		description:
+			"File visibility (PUBLIC = customers can be answered from it, INTERNAL = agents only)",
 		enum: VISIBILITIES,
 	})
 	@IsEnum(VISIBILITIES)

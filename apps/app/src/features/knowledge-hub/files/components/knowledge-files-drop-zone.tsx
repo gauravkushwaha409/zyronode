@@ -40,7 +40,7 @@ export function KnowledgeFilesDropZone({
 				Choose files
 			</Button>
 			<Typography.T5 className="text-gray-500">
-				PDF, DOCX, TXT, MD or CSV · up to 20 files per drop · 20 MB each
+				PDF only · up to 20 files per drop · 20 MB each
 			</Typography.T5>
 		</section>
 	);

@@ -54,7 +54,7 @@ export function AiParticipantCards({
 	retrying: boolean;
 	mode: AiParticipantMode;
 	onModeChange: (mode: SelectableAiParticipantMode) => void;
-	wait: string;
+	wait: string | number;
 	onWaitChange: (wait: string) => void;
 	modeError?: string | undefined;
 	waitError?: string | undefined;

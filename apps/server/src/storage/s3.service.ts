@@ -1,4 +1,9 @@
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+	DeleteObjectCommand,
+	GetObjectCommand,
+	PutObjectCommand,
+	S3Client,
+} from "@aws-sdk/client-s3";
 import { Inject, Injectable } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import { awsConfig } from "../config";
@@ -48,6 +53,16 @@ export class S3Service {
 
 		const bytes = await response.Body.transformToByteArray();
 		return Buffer.from(bytes);
+	}
+
+	/** Idempotent: succeeds even when the object does not exist. */
+	async deleteObject(key: string): Promise<void> {
+		await this.client.send(
+			new DeleteObjectCommand({
+				Bucket: this.bucket,
+				Key: key,
+			}),
+		);
 	}
 
 	publicUrl(key: string): string {
