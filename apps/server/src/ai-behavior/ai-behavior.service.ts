@@ -37,7 +37,17 @@ export class AiBehaviorService {
 		userId: string,
 	): Promise<AiBehaviorResponse> {
 		await this.assertMembership(organizationId, userId);
+		return this.getEffectiveSettings(organizationId);
+	}
 
+	/**
+	 * Settings read for the AI runtime (queue workers, processors) where no
+	 * logged-in user exists to membership-check. Falls back to defaults when
+	 * the organization has never saved settings.
+	 */
+	async getEffectiveSettings(
+		organizationId: string,
+	): Promise<AiBehaviorResponse> {
 		const settings = await this.prisma.aiBehaviorSettings.findUnique({
 			where: { organizationId },
 		});
