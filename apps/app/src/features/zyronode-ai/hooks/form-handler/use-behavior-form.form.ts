@@ -9,7 +9,7 @@ export function useBehaviorForm() {
 		schema: behaviorFormSchema,
 		defaultValues: {
 			participation_mode: "AI_FIRST",
-			human_first_wait_seconds: "30",
+			human_first_wait_seconds: 30,
 			greeting_enabled: false,
 			greeting_text: "",
 		},
