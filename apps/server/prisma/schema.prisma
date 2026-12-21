@@ -367,6 +367,7 @@ enum MessageSenderType {
   VISITOR
   AGENT
   SYSTEM
+  AI
 }
 
 enum MessageType {

@@ -1,7 +1,7 @@
 export interface ConversationDetailMessageDto {
 	id: string;
 	conversationId: string;
-	senderType: "VISITOR" | "AGENT" | "SYSTEM";
+	senderType: "VISITOR" | "AGENT" | "SYSTEM" | "AI";
 	senderId: string | null;
 	messageType: "TEXT" | "FILE" | "INTERNAL_NOTE";
 	content: string;
@@ -15,7 +15,7 @@ export interface ConversationDetailMessageDto {
 	replyTo: {
 		id: string;
 		content: string;
-		senderType: "VISITOR" | "AGENT" | "SYSTEM";
+		senderType: "VISITOR" | "AGENT" | "SYSTEM" | "AI";
 		senderId: string | null;
 	} | null;
 }
