@@ -1,8 +1,9 @@
 import type { Document } from "@langchain/core/documents";
 import { OpenAIEmbeddings } from "@langchain/openai";
 import { PGVectorStore } from "@langchain/pgvector";
+import { Pool } from "pg";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
-import { Inject, Injectable, Logger, OnModuleDestroy } from "@nestjs/common";
+import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import { aiConfig, databaseConfig } from "../config";
 import {
@@ -23,7 +24,7 @@ import {
  * here and nothing else changes.
  */
 @Injectable()
-export class LangChainService implements OnModuleDestroy {
+export class LangChainService implements OnModuleDestroy, OnModuleInit {
 	private readonly logger = new Logger(LangChainService.name);
 	private vectorStore: PGVectorStore | null = null;
 
@@ -62,12 +63,18 @@ export class LangChainService implements OnModuleDestroy {
 	private async getVectorStore(): Promise<PGVectorStore> {
 		if (this.vectorStore) return this.vectorStore;
 
+		// Ensure the "langchain" schema exists before PGVectorStore tries to use it.
+		const pool = new Pool({ connectionString: this.databaseUrl });
+		await pool.query("CREATE SCHEMA IF NOT EXISTS langchain");
+		await pool.end();
+
 		this.logger.log("Initializing PGVectorStore...");
 		this.vectorStore = await PGVectorStore.initialize(this.embeddings, {
 			postgresConnectionOptions: {
 				connectionString: this.databaseUrl,
 			},
 			tableName: VECTOR_TABLE_NAME,
+			schemaName: "langchain",
 			columns: {
 				idColumnName: "id",
 				contentColumnName: "content",
@@ -152,6 +159,12 @@ export class LangChainService implements OnModuleDestroy {
 				return `[${fileName}]\n${chunk.pageContent}`;
 			})
 			.join("\n---\n");
+	}
+
+	async onModuleInit() {
+		// Eagerly initialize to create the langchain schema and table on startup.
+		await this.getVectorStore();
+		this.logger.log("PGVectorStore schema initialized");
 	}
 
 	async onModuleDestroy() {

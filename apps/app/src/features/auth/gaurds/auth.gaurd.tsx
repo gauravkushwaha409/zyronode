@@ -20,7 +20,7 @@ export function authenticationGuard(user: RouterContext["auth"]) {
 	if (
 		user.isError &&
 		(user.error_code === "UNAUTHENTICATED" ||
-			user.error_code === "SESSION_EXPIRED")
+			user.error_code === "SESSION_EXPIRED" || user.error_code === "USER_NOT_FOUND")
 	) {
 		window.location.href = `${ENV.APP_URL}/auth/login`;
 		return;

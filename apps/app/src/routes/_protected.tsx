@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_protected")({
 		if (
 			auth.isError &&
 			(auth.error_code === "UNAUTHENTICATED" ||
-				auth.error_code === "SESSION_EXPIRED")
+				auth.error_code === "SESSION_EXPIRED" || auth.error_code === "USER_NOT_FOUND")
 		) {
 			throw redirect({ to: "/auth/login" });
 		}
