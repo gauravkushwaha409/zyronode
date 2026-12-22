@@ -64,7 +64,11 @@ COPY packages ./packages
 # __PROXY_ENABLED__ + VITE_* into the bundle
 COPY env/.env.${APP_ENV} ./env/
 
-RUN pnpm --filter app build --mode ${APP_ENV}
+# vite build runs first so the TanStack plugin generates src/routeTree.gen.ts
+# (gitignored — absent in fresh clones) before tsc type-checks against it.
+# Steps are invoked explicitly because `pnpm run build --mode X` appends
+# --mode to the END of the script, which tsc would reject (TS5072).
+RUN pnpm --filter app exec vite build --mode ${APP_ENV} && pnpm --filter app exec tsc -b
 
 # ── app: runtime (vite preview) ───────────────────────────────────
 FROM base AS runtime
