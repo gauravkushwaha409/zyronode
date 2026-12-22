@@ -78,8 +78,8 @@ services:
       retries: 10
       start_period: 30s
     volumes:
-      - ../apps/server/src:/app/apps/server/src
-      - ../apps/server/prisma:/app/apps/server/prisma
+      - ../apps/server/src:/zyronode/apps/server/src
+      - ../apps/server/prisma:/zyronode/apps/server/prisma
     env_file:
       - ../env/.env.development
     environment:
@@ -112,19 +112,19 @@ services:
       server:
         condition: service_healthy
     volumes:
-      - ../apps/app/src:/app/apps/app/src
-      - ../env:/app/env:ro
-      - ../packages/api-client/src:/app/packages/api-client/src
-      - ../packages/call-signaling/src:/app/packages/call-signaling/src
-      - ../packages/form/src:/app/packages/form/src
-      - ../packages/hooks/src:/app/packages/hooks/src
-      - ../packages/icons/src:/app/packages/icons/src
-      - ../packages/query/src:/app/packages/query/src
-      - ../packages/sse/src:/app/packages/sse/src
-      - ../packages/text-editor/src:/app/packages/text-editor/src
-      - ../packages/ui/src:/app/packages/ui/src
-      - ../packages/websocket/src:/app/packages/websocket/src
-      - ../packages/typescript-config:/app/packages/typescript-config
+      - ../apps/app/src:/zyronode/apps/app/src
+      - ../env:/zyronode/env:ro
+      - ../packages/api-client/src:/zyronode/packages/api-client/src
+      - ../packages/call-signaling/src:/zyronode/packages/call-signaling/src
+      - ../packages/form/src:/zyronode/packages/form/src
+      - ../packages/hooks/src:/zyronode/packages/hooks/src
+      - ../packages/icons/src:/zyronode/packages/icons/src
+      - ../packages/query/src:/zyronode/packages/query/src
+      - ../packages/sse/src:/zyronode/packages/sse/src
+      - ../packages/text-editor/src:/zyronode/packages/text-editor/src
+      - ../packages/ui/src:/zyronode/packages/ui/src
+      - ../packages/websocket/src:/zyronode/packages/websocket/src
+      - ../packages/typescript-config:/zyronode/packages/typescript-config
 
   admin:
     build:
@@ -144,15 +144,15 @@ services:
       server:
         condition: service_healthy
     volumes:
-      - ../apps/admin/src:/app/apps/admin/src
-      - ../env:/app/env:ro
-      - ../packages/api-client/src:/app/packages/api-client/src
-      - ../packages/form/src:/app/packages/form/src
-      - ../packages/hooks/src:/app/packages/hooks/src
-      - ../packages/icons/src:/app/packages/icons/src
-      - ../packages/query/src:/app/packages/query/src
-      - ../packages/ui/src:/app/packages/ui/src
-      - ../packages/typescript-config:/app/packages/typescript-config
+      - ../apps/admin/src:/zyronode/apps/admin/src
+      - ../env:/zyronode/env:ro
+      - ../packages/api-client/src:/zyronode/packages/api-client/src
+      - ../packages/form/src:/zyronode/packages/form/src
+      - ../packages/hooks/src:/zyronode/packages/hooks/src
+      - ../packages/icons/src:/zyronode/packages/icons/src
+      - ../packages/query/src:/zyronode/packages/query/src
+      - ../packages/ui/src:/zyronode/packages/ui/src
+      - ../packages/typescript-config:/zyronode/packages/typescript-config
 
   chat-widget:
     build:
@@ -172,17 +172,17 @@ services:
       server:
         condition: service_healthy
     volumes:
-      - ../apps/chat-widget/src:/app/apps/chat-widget/src
-      - ../env:/app/env:ro
-      - ../packages/chat-widget/src:/app/packages/chat-widget/src
-      - ../packages/api-client/src:/app/packages/api-client/src
-      - ../packages/call-signaling/src:/app/packages/call-signaling/src
-      - ../packages/icons/src:/app/packages/icons/src
-      - ../packages/query/src:/app/packages/query/src
-      - ../packages/sse/src:/app/packages/sse/src
-      - ../packages/ui/src:/app/packages/ui/src
-      - ../packages/websocket/src:/app/packages/websocket/src
-      - ../packages/typescript-config:/app/packages/typescript-config
+      - ../apps/chat-widget/src:/zyronode/apps/chat-widget/src
+      - ../env:/zyronode/env:ro
+      - ../packages/chat-widget/src:/zyronode/packages/chat-widget/src
+      - ../packages/api-client/src:/zyronode/packages/api-client/src
+      - ../packages/call-signaling/src:/zyronode/packages/call-signaling/src
+      - ../packages/icons/src:/zyronode/packages/icons/src
+      - ../packages/query/src:/zyronode/packages/query/src
+      - ../packages/sse/src:/zyronode/packages/sse/src
+      - ../packages/ui/src:/zyronode/packages/ui/src
+      - ../packages/websocket/src:/zyronode/packages/websocket/src
+      - ../packages/typescript-config:/zyronode/packages/typescript-config
 
 volumes:
   postgres_data:

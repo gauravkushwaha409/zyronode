@@ -1,12 +1,7 @@
-# apps/server/docker/Dockerfile.development
-#
-# Development image for server. Build context is the repo root; source comes
-# from bind mounts in docker/docker-compose.development.yml.
-
 FROM node:22-alpine
 RUN npm install -g pnpm
 
-WORKDIR /app
+WORKDIR /zyronode
 
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/server/package.json ./apps/server/
@@ -17,5 +12,4 @@ RUN pnpm install
 
 COPY . .
 
-# Port is configurable via SERVER_PORT env (main.ts reads SERVER_PORT, docker-compose maps ${SERVER_PORT})
 EXPOSE 8000
