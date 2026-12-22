@@ -25,7 +25,7 @@ COPY packages ./packages
 
 COPY env/.env.${APP_ENV} ./env/
 
-RUN pnpm --filter admin exec vite build --mode ${APP_ENV} && pnpm --filter admin exec tsc --noEmit
+RUN pnpm --filter admin build:production
 
 FROM base AS runtime
 

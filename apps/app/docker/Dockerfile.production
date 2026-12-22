@@ -33,7 +33,7 @@ COPY packages ./packages
 
 COPY env/.env.${APP_ENV} ./env/
 
-RUN pnpm --filter app exec vite build --mode ${APP_ENV} && pnpm --filter app exec tsc -b
+RUN pnpm --filter app build:production
 
 FROM base AS runtime
 

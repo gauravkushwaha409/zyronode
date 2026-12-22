@@ -6,6 +6,8 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "vite build && tsc --noEmit",
+		"build:production": "vite build --mode production && tsc --noEmit",
+		"build:development": "vite build --mode development && tsc --noEmit",
 		"preview": "vite preview",
 		"check-types": "tsc --noEmit"
 	},

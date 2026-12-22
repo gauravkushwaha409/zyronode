@@ -33,7 +33,7 @@ COPY packages ./packages
 
 COPY env/.env.${APP_ENV} ./env/
 
-RUN pnpm --filter chat-widget build --mode ${APP_ENV}
+RUN pnpm --filter chat-widget build:production
 
 FROM base AS runtime
 
