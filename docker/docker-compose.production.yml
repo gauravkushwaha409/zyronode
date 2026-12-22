@@ -13,6 +13,8 @@ services:
       - PGPORT=${POSTGRES_PORT:?POSTGRES_PORT must be set in env/.env.production}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    sysctls:
+      - net.ipv4.ip_unprivileged_port_start=0
     healthcheck:
       test:
         [
@@ -30,6 +32,8 @@ services:
     restart: unless-stopped
     volumes:
       - redis_data:/data
+    sysctls:
+      - net.ipv4.ip_unprivileged_port_start=0
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
