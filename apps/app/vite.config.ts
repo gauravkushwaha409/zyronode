@@ -57,6 +57,15 @@ export default defineConfig(({ mode }) => {
 				},
 			}),
 		},
+		// `vite preview` (production image) reads port/host from here — the
+		// Dockerfile CMD passes them after `--`, which vite treats as an
+		// option terminator, so CLI args never reach preview. Mirrors the
+		// chat-widget config. No proxy: PROXY=false in prod, the browser
+		// calls the baked VITE_SERVER_URL directly.
+		preview: {
+			port: appPort,
+			host: true,
+		},
 		plugins: [
 			tanstackRouter({
 				target: "react",

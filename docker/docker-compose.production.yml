@@ -4,7 +4,7 @@ name: zyronode-production
 
 services:
   postgres:
-    image: postgres:17.4
+    image: pgvector/pgvector:pg17
     container_name: zyronode-production-postgres
     restart: unless-stopped
     env_file:

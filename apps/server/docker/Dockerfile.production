@@ -59,7 +59,8 @@ RUN pnpm install --frozen-lockfile
 # tooling + server source (no bind mounts in prod — everything is baked in)
 COPY turbo.json tsconfig.json ./
 COPY apps/server ./apps/server
-# workspace source for @package/* type imports (import type = erased at runtime)
+# workspace source for @package/call-signaling — the server has RUNTIME value
+# imports from it (calls gateway/service/config, push-notifier), not just types
 COPY packages/call-signaling ./packages/call-signaling
 
 # build-time env for prisma.config.ts dotenv (env/.env.$APP_ENV)
@@ -98,6 +99,7 @@ COPY --from=builder /app/apps/server/package.json ./apps/server/package.json
 # schema + migrations + datasource config for `prisma migrate deploy`
 COPY apps/server/prisma ./apps/server/prisma
 COPY apps/server/prisma.config.ts ./apps/server/
+COPY packages/call-signaling ./packages/call-signaling
 
 # Port must be provided via SERVER_PORT env (main.ts reads SERVER_PORT)
 EXPOSE 8000

@@ -92,6 +92,7 @@ RUN pnpm install --frozen-lockfile
 
 COPY --from=builder /app/apps/app/dist ./apps/app/dist
 COPY --from=builder /app/apps/app/vite.config.ts /app/apps/app/index.html /app/apps/app/tsconfig.json /app/apps/app/components.json ./apps/app/
+COPY --from=builder /app/apps/app/src ./apps/app/src
 COPY --from=builder /app/apps/app/public ./apps/app/public
 
 # NOTE: apps/app/vite.config.ts defines proxy only under `server` (dev),
