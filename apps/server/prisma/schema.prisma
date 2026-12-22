@@ -655,6 +655,7 @@ model AiBehaviorSettings {
   organizationId String       @unique
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
+  masterEnabled         Boolean             @default(true)
   participationMode     AiParticipationMode @default(AI_FIRST)
   humanFirstWaitSeconds Int                 @default(30)
   greetingEnabled       Boolean             @default(false)
