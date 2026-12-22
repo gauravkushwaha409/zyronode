@@ -13,8 +13,6 @@ services:
       - PGPORT=${POSTGRES_PORT:?POSTGRES_PORT must be set in env/.env.production}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    sysctls:
-      - net.ipv4.ip_unprivileged_port_start=0
     healthcheck:
       test:
         [
