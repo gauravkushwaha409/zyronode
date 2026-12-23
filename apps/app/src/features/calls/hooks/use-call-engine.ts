@@ -467,6 +467,7 @@ export function useCallEngine(): CallActions {
 				store.set({ localStream: null });
 				return;
 			}
+
 			store.set({
 				phase: "outgoing",
 				conversationId,
@@ -476,6 +477,7 @@ export function useCallEngine(): CallActions {
 				localVideo: type === "VIDEO",
 			});
 			ringtone.current.start();
+			
 			try {
 				console.log(
 					"[call] sending invite, socket connected:",

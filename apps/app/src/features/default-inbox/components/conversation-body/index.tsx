@@ -18,10 +18,17 @@ interface ConversationBodyProps {
 }
 
 function mapInboxMessage(msg: MessageTypes.InboxMessage) {
+	const senderType = msg.senderType.toLowerCase() as
+		| "visitor"
+		| "agent"
+		| "system"
+		| "ai";
+	const isAI = senderType === "ai";
+
 	return {
 		uuid: msg.id,
 		conversation_uuid: msg.conversationId,
-		sender_type: msg.senderType.toLowerCase() as "visitor" | "agent" | "system",
+		sender_type: senderType,
 		content: msg.content,
 		message_type: msg.messageType
 			.toLowerCase()
@@ -31,15 +38,17 @@ function mapInboxMessage(msg: MessageTypes.InboxMessage) {
 			| "internal_note",
 		sender: {
 			id: msg.senderId,
-			type: msg.senderType.toLowerCase() as "visitor" | "agent" | "system",
+			type: senderType,
 			full_name:
 				msg.senderType === "VISITOR"
 					? "Visitor"
 					: msg.senderType === "AGENT"
 						? "Agent"
-						: "System",
+						: msg.senderType === "AI"
+							? "AI Assistant"
+							: "System",
 			avatar: null,
-			bg_color: null,
+			bg_color: isAI ? "purple" : null,
 			email: null,
 		},
 		reply_to: msg.replyTo
@@ -51,7 +60,8 @@ function mapInboxMessage(msg: MessageTypes.InboxMessage) {
 						type: msg.replyTo.senderType.toLowerCase() as
 							| "visitor"
 							| "agent"
-							| "system",
+							| "system"
+							| "ai",
 						full_name: "",
 						avatar: null,
 						bg_color: null,

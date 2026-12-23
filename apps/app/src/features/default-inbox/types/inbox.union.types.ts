@@ -7,9 +7,9 @@ export type ConversationChannel =
 	| "whatsapp"
 	| "messenger";
 export type AIStatus = "waiting" | "processing" | "completed" | "failed";
-export type MessageSenderType = "visitor" | "agent" | "system";
+export type MessageSenderType = "visitor" | "agent" | "system" | "ai";
 export type MessageType = "text" | "file" | "audio" | "internal_note";
-export type SenderType = "visitor" | "agent" | "system" | "bot";
+export type SenderType = "visitor" | "agent" | "system" | "bot" | "ai";
 export type MessageDeliveryStatus = "sent" | "delivered" | "read" | "deleted";
 export type AttachmentMimeType =
 	| "image/jpeg"

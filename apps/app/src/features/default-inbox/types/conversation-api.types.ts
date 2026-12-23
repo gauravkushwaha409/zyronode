@@ -16,7 +16,7 @@ export namespace ConversationTypes {
 		createdAt: string;
 		lastMessage: {
 			content: string;
-			senderType: "VISITOR" | "AGENT" | "SYSTEM";
+			senderType: "VISITOR" | "AGENT" | "SYSTEM" | "AI";
 			messageType: "TEXT" | "FILE" | "INTERNAL_NOTE";
 			createdAt: string;
 		} | null;

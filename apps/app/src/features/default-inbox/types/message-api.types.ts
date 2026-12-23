@@ -2,7 +2,7 @@ export namespace MessageTypes {
 	export interface InboxMessage {
 		id: string;
 		conversationId: string;
-		senderType: "VISITOR" | "AGENT" | "SYSTEM";
+		senderType: "VISITOR" | "AGENT" | "SYSTEM" | "AI";
 		senderId: string | null;
 		messageType: "TEXT" | "FILE" | "INTERNAL_NOTE" | "AUDIO" | "VIDEO";
 		content: string;
