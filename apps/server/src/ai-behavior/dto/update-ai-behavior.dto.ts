@@ -22,6 +22,13 @@ export class UpdateAiBehaviorDto {
 	organizationId!: string;
 
 	@ApiProperty({
+		description: "Master switch for Zyronode AI",
+		example: true,
+	})
+	@IsBoolean()
+	masterEnabled!: boolean;
+
+	@ApiProperty({
 		description: "How Zyronode AI participates in conversations",
 		enum: Object.values(AiParticipationMode),
 		example: "HUMAN_FIRST",

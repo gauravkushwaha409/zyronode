@@ -9,6 +9,8 @@ import {
 	GREETING_TEXT_LABEL,
 	GREETING_TITLE,
 	INSERT_AI_NAME_COPY,
+	MASTER_AI_HINT,
+	MASTER_AI_LABEL,
 	SAVE_CHANGES_COPY,
 	SAVING_COPY,
 	UNSAVED_CHANGES_COPY,
@@ -23,6 +25,7 @@ import { AiParticipantCards } from "./ai-participant-cards";
 /** Server settings → form values. Mode values are already API-shaped. */
 function toBehaviorFormValues(behavior: AiBehavior): BehaviorFormSchema {
 	return {
+		master_enabled: behavior.masterEnabled,
 		participation_mode: behavior.participationMode,
 		human_first_wait_seconds: behavior.humanFirstWaitSeconds,
 		greeting_enabled: behavior.greetingEnabled,
@@ -53,6 +56,7 @@ export function BehaviorPage() {
 	const wait = watch("human_first_wait_seconds") ?? "";
 	const greetingEnabled = watch("greeting_enabled");
 	const greetingText = watch("greeting_text") ?? "";
+	const masterEnabled = watch("master_enabled");
 
 	// Load the saved settings into the form once they arrive.
 	useEffect(() => {
@@ -64,6 +68,7 @@ export function BehaviorPage() {
 	const handleSave = form.handleSubmit(async (data) => {
 		await updateBehavior.mutateAsync({
 			organizationId,
+			masterEnabled: data.master_enabled,
 			participationMode: data.participation_mode,
 			humanFirstWaitSeconds: data.human_first_wait_seconds ?? 30,
 			greetingEnabled: data.greeting_enabled,
@@ -106,6 +111,17 @@ export function BehaviorPage() {
 					</Button>
 				</div>
 
+				{/* Master AI Toggle */}
+				<section className="flex flex-col gap-5 rounded-[12px] border border-gray-100 bg-white-base p-5">
+					<div className="flex flex-col gap-1">
+						<Typography.T3 weight="medium" className="text-gray-950">
+							{MASTER_AI_LABEL}
+						</Typography.T3>
+						<Typography.T5 className="text-gray-500">{MASTER_AI_HINT}</Typography.T5>
+					</div>
+					<FormSwitch name="master_enabled" label="" />
+				</section>
+
 				<AiParticipantCards
 					loadState={
 						behaviorQuery.isLoading
@@ -131,7 +147,7 @@ export function BehaviorPage() {
 						);
 					}}
 					disabled={false}
-					masterOff={false}
+					masterOff={!masterEnabled}
 				/>
 
 				{/* Greeting Section */}

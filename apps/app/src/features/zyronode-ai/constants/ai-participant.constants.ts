@@ -40,3 +40,7 @@ export const GREETING_TEXT_LABEL = "Greeting text";
 export const GREETING_TEXT_HINT =
 	"Type {AI name} (or use Insert AI name) and it is replaced with the AI's name.";
 export const INSERT_AI_NAME_COPY = "Insert AI name";
+
+export const MASTER_AI_LABEL = "Zyronode AI";
+export const MASTER_AI_HINT =
+	"Turn Zyronode AI on or off for this organization.";

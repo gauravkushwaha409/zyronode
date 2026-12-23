@@ -7,6 +7,7 @@ const NOT_ORGANIZATION_MEMBER = "You are not a member of this organization";
 
 /** Public shape of an organization's AI behavior settings. */
 export interface AiBehaviorResponse {
+	masterEnabled: boolean;
 	participationMode: AiParticipationMode;
 	humanFirstWaitSeconds: number;
 	greetingEnabled: boolean;
@@ -18,6 +19,7 @@ export interface AiBehaviorResponse {
  * its AI behavior settings.
  */
 const DEFAULT_BEHAVIOR: AiBehaviorResponse = {
+	masterEnabled: true,
 	participationMode: AiParticipationMode.AI_FIRST,
 	humanFirstWaitSeconds: 30,
 	greetingEnabled: false,
@@ -68,12 +70,14 @@ export class AiBehaviorService {
 			where: { organizationId: dto.organizationId },
 			create: {
 				organizationId: dto.organizationId,
+				masterEnabled: dto.masterEnabled,
 				participationMode: dto.participationMode,
 				humanFirstWaitSeconds: dto.humanFirstWaitSeconds,
 				greetingEnabled: dto.greetingEnabled,
 				greetingText: dto.greetingText ?? null,
 			},
 			update: {
+				masterEnabled: dto.masterEnabled,
 				participationMode: dto.participationMode,
 				humanFirstWaitSeconds: dto.humanFirstWaitSeconds,
 				greetingEnabled: dto.greetingEnabled,
@@ -96,12 +100,14 @@ export class AiBehaviorService {
 	}
 
 	private toResponse(settings: {
+		masterEnabled: boolean;
 		participationMode: AiParticipationMode;
 		humanFirstWaitSeconds: number;
 		greetingEnabled: boolean;
 		greetingText: string | null;
 	}): AiBehaviorResponse {
 		return {
+			masterEnabled: settings.masterEnabled,
 			participationMode: settings.participationMode,
 			humanFirstWaitSeconds: settings.humanFirstWaitSeconds,
 			greetingEnabled: settings.greetingEnabled,

@@ -19,6 +19,7 @@ export type AiParticipationMode = (typeof AI_PARTICIPATION_MODES)[number];
 
 /** `GET` / `PUT /ai-behavior` response payload. */
 export interface AiBehavior {
+	masterEnabled: boolean;
 	participationMode: AiParticipationMode;
 	humanFirstWaitSeconds: number;
 	greetingEnabled: boolean;
@@ -29,6 +30,7 @@ export namespace AiBehaviorApi {
 	/** `PUT /ai-behavior` request body. */
 	export interface UpdatePayload {
 		organizationId: string;
+		masterEnabled: boolean;
 		participationMode: AiParticipationMode;
 		humanFirstWaitSeconds: number;
 		greetingEnabled: boolean;

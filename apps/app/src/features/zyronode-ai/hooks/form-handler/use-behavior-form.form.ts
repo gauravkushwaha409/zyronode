@@ -8,6 +8,7 @@ export function useBehaviorForm() {
 	return useForm<BehaviorFormSchema>({
 		schema: behaviorFormSchema,
 		defaultValues: {
+			master_enabled: true,
 			participation_mode: "AI_FIRST",
 			human_first_wait_seconds: 30,
 			greeting_enabled: false,
