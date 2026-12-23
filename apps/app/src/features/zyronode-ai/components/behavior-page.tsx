@@ -15,10 +15,10 @@ import {
 	SAVING_COPY,
 	UNSAVED_CHANGES_COPY,
 } from "../constants/ai-participant.constants";
-import { useBehaviorForm } from "../hooks/form-handler/use-behavior-form.form";
+import { useBehaviorForm } from "../hooks/form-handler/use-behavior.form";
 import { useUpdateBehaviorMutation } from "../hooks/mutation/use-update-behavior.mutation";
 import { useGetBehaviorQuery } from "../hooks/query/use-get-behavior.query";
-import type { BehaviorFormSchema } from "../schema/behavior-form.schema";
+import type { BehaviorFormSchema } from "../schema";
 import type { AiBehavior } from "../types";
 import { AiParticipantCards } from "./ai-participant-cards";
 

@@ -2,7 +2,7 @@ import { useForm } from "@package/form";
 import {
 	type BehaviorFormSchema,
 	behaviorFormSchema,
-} from "../../schema/behavior-form.schema";
+} from "../../schema";
 
 export function useBehaviorForm() {
 	return useForm<BehaviorFormSchema>({

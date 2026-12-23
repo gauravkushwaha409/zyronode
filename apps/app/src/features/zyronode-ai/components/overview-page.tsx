@@ -6,14 +6,7 @@ import { MASTER_AI_LABEL, MASTER_AI_HINT } from "../constants";
 import { useGetBehaviorQuery } from "../hooks/query/use-get-behavior.query";
 import { useUpdateBehaviorMutation } from "../hooks/mutation/use-update-behavior.mutation";
 import type { AiBehavior } from "../types";
-import { useForm } from "@package/form";
-import { z } from "zod";
-
-const masterToggleSchema = z.object({
-	master_enabled: z.boolean(),
-});
-
-type MasterToggleFormSchema = z.infer<typeof masterToggleSchema>;
+import { useOverviewForm } from "../hooks/form-handler/use-overview.form";
 
 const CARD_CLASS = "rounded-xl border border-gray-100 bg-white-base";
 
@@ -21,10 +14,7 @@ export function OverviewPage() {
 	const { organization: organizationId } = useParams({ strict: false }) as {
 		organization: string;
 	};
-	const form = useForm<MasterToggleFormSchema>({
-		schema: masterToggleSchema,
-		defaultValues: { master_enabled: true },
-	});
+	const form = useOverviewForm();
 
 	const behaviorQuery = useGetBehaviorQuery(organizationId);
 	const updateBehavior = useUpdateBehaviorMutation(organizationId);
