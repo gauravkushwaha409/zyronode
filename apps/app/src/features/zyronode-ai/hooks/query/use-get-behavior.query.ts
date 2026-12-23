@@ -7,7 +7,7 @@ import type { AiBehavior } from "../../types";
 export function useGetBehaviorQuery(organizationId: string) {
 	return useQuery<ApiResponse<AiBehavior>, APIError>(
 		CONFIG.QUERY_KEY.AI_BEHAVIOR.BEHAVIOR(organizationId),
-		() => aiBehaviorApiService.getBehavior(organizationId),
+		() => aiBehaviorApiService.getBehavior(),
 		undefined,
 		{
 			enabled: Boolean(organizationId),

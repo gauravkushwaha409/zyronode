@@ -34,7 +34,6 @@ export function OverviewPage() {
 		if (!savedBehavior) return;
 
 		await updateBehavior.mutateAsync({
-			organizationId,
 			masterEnabled: data.master_enabled,
 			participationMode: savedBehavior.participationMode,
 			humanFirstWaitSeconds: savedBehavior.humanFirstWaitSeconds,

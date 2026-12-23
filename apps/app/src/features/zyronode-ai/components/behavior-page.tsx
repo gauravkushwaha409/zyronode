@@ -67,7 +67,6 @@ export function BehaviorPage() {
 
 	const handleSave = form.handleSubmit(async (data) => {
 		await updateBehavior.mutateAsync({
-			organizationId,
 			masterEnabled: data.master_enabled,
 			participationMode: data.participation_mode,
 			humanFirstWaitSeconds: data.human_first_wait_seconds ?? 30,

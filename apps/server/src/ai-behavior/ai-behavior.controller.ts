@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Put, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Put, UseGuards } from "@nestjs/common";
 import {
 	ApiBearerAuth,
 	ApiOperation,
@@ -6,9 +6,9 @@ import {
 	ApiTags,
 } from "@nestjs/swagger";
 import { CurrentUser } from "../common/decorator/current-user.decorator";
+import { ActiveOrganizationId } from "../common/decorator/active-organization.decorator";
 import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
 import { AiBehaviorService } from "./ai-behavior.service";
-import { GetAiBehaviorQueryDto } from "./dto/get-ai-behavior-query.dto";
 import { UpdateAiBehaviorDto } from "./dto/update-ai-behavior.dto";
 
 @ApiTags("AI")
@@ -20,22 +20,22 @@ export class AiBehaviorController {
 
 	@Get()
 	@ApiOperation({
-		summary: "Get an organization's AI behavior settings",
+		summary: "Get the active organization's AI behavior settings",
 	})
 	@ApiResponse({
 		status: 200,
 		description: "AI behavior settings returned (defaults when never saved)",
 	})
 	async getBehavior(
-		@Query() query: GetAiBehaviorQueryDto,
+		@ActiveOrganizationId() organizationId: string,
 		@CurrentUser("id") userId: string,
 	) {
-		return this.aiBehaviorService.getBehavior(query.organizationId, userId);
+		return this.aiBehaviorService.getBehavior(organizationId, userId);
 	}
 
 	@Put()
 	@ApiOperation({
-		summary: "Create or update an organization's AI behavior settings",
+		summary: "Create or update the active organization's AI behavior settings",
 	})
 	@ApiResponse({
 		status: 200,
@@ -44,7 +44,11 @@ export class AiBehaviorController {
 	async updateBehavior(
 		@Body() dto: UpdateAiBehaviorDto,
 		@CurrentUser("id") userId: string,
+		@ActiveOrganizationId() organizationId: string,
 	) {
-		return this.aiBehaviorService.updateBehavior(dto, userId);
+		return this.aiBehaviorService.updateBehavior(
+			{ ...dto, organizationId },
+			userId,
+		);
 	}
 }

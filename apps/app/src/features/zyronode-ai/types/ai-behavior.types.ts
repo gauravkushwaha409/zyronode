@@ -29,7 +29,6 @@ export interface AiBehavior {
 export namespace AiBehaviorApi {
 	/** `PUT /ai-behavior` request body. */
 	export interface UpdatePayload {
-		organizationId: string;
 		masterEnabled: boolean;
 		participationMode: AiParticipationMode;
 		humanFirstWaitSeconds: number;

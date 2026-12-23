@@ -8,7 +8,7 @@ export function useUpdateBehaviorMutation(organizationId: string) {
 	return useMutation<
 		AiBehaviorApi.AxiosResponseType,
 		AiBehaviorApi.ErrorResponseType,
-		AiBehaviorApi.UpdatePayload
+		Omit<AiBehaviorApi.UpdatePayload, "organizationId">
 	>((payload) => aiBehaviorApiService.updateBehavior(payload), {
 		invalidateKeys: [CONFIG.QUERY_KEY.AI_BEHAVIOR.BEHAVIOR(organizationId)],
 		onSuccess: () => {

@@ -5,28 +5,24 @@ import type { AiBehaviorApi } from "../types";
 
 class AiBehaviorApiService extends BaseAPIService {
 	/**
-	 * Reads an organization's AI behavior settings; the server falls back to
+	 * Reads the active organization's AI behavior settings; the server falls back to
 	 * defaults when nothing has been saved yet.
 	 */
 	async getBehavior(
-		organizationId: string,
 		axiosConfiguration?: AxiosRequestConfig,
 	) {
 		return super.get<
 			AiBehaviorApi.ServerResponseType["data"],
 			AiBehaviorApi.AxiosResponseType
-		>(CONFIG.ENDPOINTS.AI.BEHAVIOR, {
-			params: { organizationId },
-			...axiosConfiguration,
-		});
+		>(CONFIG.ENDPOINTS.AI.BEHAVIOR, axiosConfiguration);
 	}
 
-	/** Creates or updates an organization's AI behavior settings. */
+	/** Creates or updates the active organization's AI behavior settings. */
 	async updateBehavior(
-		payload: AiBehaviorApi.UpdatePayload,
+		payload: Omit<AiBehaviorApi.UpdatePayload, "organizationId">,
 		axiosConfiguration?: AxiosRequestConfig,
 	) {
-		return super.put<AiBehaviorApi.UpdatePayload>(
+		return super.put<Omit<AiBehaviorApi.UpdatePayload, "organizationId">>(
 			CONFIG.ENDPOINTS.AI.BEHAVIOR,
 			payload,
 			axiosConfiguration,
