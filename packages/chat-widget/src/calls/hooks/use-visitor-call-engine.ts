@@ -432,6 +432,8 @@ export function useVisitorCallEngine(
 					phase: "active",
 					startedAt: Date.now(),
 				});
+				// Broadcast initial media state so remote peers know our audio/video status
+				sendMediaState(true, type === "VIDEO");
 				ringtone.current.stop();
 			} catch (err) {
 				ringtone.current.stop();
