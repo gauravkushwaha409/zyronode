@@ -760,7 +760,11 @@ export class BillingService {
 
 		let event: Stripe.Event;
 		try {
-			event = stripeClient.webhooks.constructEvent(rawBody, signature, webhookSecret);
+			event = stripeClient.webhooks.constructEvent(
+				rawBody,
+				signature,
+				webhookSecret,
+			);
 		} catch {
 			throw new ForbiddenException("Invalid Stripe webhook signature");
 		}

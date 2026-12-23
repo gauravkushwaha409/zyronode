@@ -1,4 +1,3 @@
-export { default as ZyronodeAi } from "./zyronode-ai";
 export { default as ChatboqLogo } from "./chatboq-logo";
 export { default as Chrome } from "./chrome";
 export { default as CustomerWaitingGradient } from "./customer-waiting-gradient";
@@ -19,3 +18,4 @@ export { default as StripeLogo } from "./stripe-logo";
 export { default as Telegram } from "./telegram";
 export { default as Vip } from "./vip";
 export { default as Whatsapp } from "./whatsapp";
+export { default as ZyronodeAi } from "./zyronode-ai";

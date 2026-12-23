@@ -1,5 +1,5 @@
-import { Global, Module } from "@nestjs/common";
 import { BullModule } from "@nestjs/bullmq";
+import { Global, Module } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import { redisConfig } from "../config";
 
