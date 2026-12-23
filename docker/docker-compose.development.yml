@@ -49,12 +49,8 @@ services:
       - /etc/coturn/turnserver.conf
       - --static-auth-secret=${TURN_SECRET:?TURN_SECRET must be set in env/.env.development}
     ports:
-      - "3478:3478"
       - "3478:3478/udp"
-      - "5349:5349"
-      - "5349:5349/udp"
       - "49160-49200:49160-49200/udp"
-      - "49160-49200:49160-49200/tcp"
     volumes:
       - ../infra/coturn/turnserver.conf:/etc/coturn/turnserver.conf:ro
 
