@@ -38,6 +38,21 @@ packages/
   typescript-config/ Shared tsconfig
 ```
 
+### Server Layers
+
+```
+apps/server/src/
+  modules/           Product features: auth, organization, inbox, visitor, billing, ...
+  shared/            Business code reused by features: otp, notifications, widget-events, ...
+  infrastructure/    Technical services: prisma, redis, queue, email, storage, sse, ...
+  common/            Guards, decorators, filters, interceptors
+  config/            Typed environment config
+```
+
+A layer imports only from the layers below it. `modules` may use `shared` and
+`infrastructure`; `shared` may use `infrastructure`; never the other way round.
+`src/layers.spec.ts` fails when an import breaks this rule.
+
 ## Prerequisites
 
 - Node.js >= 18
