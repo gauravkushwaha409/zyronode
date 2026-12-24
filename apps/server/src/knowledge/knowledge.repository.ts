@@ -50,6 +50,15 @@ export class KnowledgeRepository {
 		return this.prisma.knowledgeFile.count({ where: { organizationId } });
 	}
 
+	/** IDs of the organization's files that may be used to answer customers. */
+	async findPublicFileIds(organizationId: string): Promise<string[]> {
+		const files = await this.prisma.knowledgeFile.findMany({
+			where: { organizationId, visibility: "PUBLIC" },
+			select: { id: true },
+		});
+		return files.map((file) => file.id);
+	}
+
 	/**
 	 * Number of indexed chunks per file; files without chunks are absent.
 	 * Raw SQL because LangChainService creates and owns the chunk table, so
