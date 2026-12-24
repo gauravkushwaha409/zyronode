@@ -16,6 +16,7 @@ import {
 	ApiTags,
 } from "@nestjs/swagger";
 import { AiBehaviorService } from "../ai-behavior/ai-behavior.service";
+import { ActiveOrganizationId } from "../common/decorator/active-organization.decorator";
 import { CurrentUser } from "../common/decorator/current-user.decorator";
 import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
 import { PrismaService } from "../prisma/prisma.service";
@@ -51,9 +52,13 @@ export class AiController {
 	@ApiOperation({ summary: "Rewrite the agent's draft with an AI action" })
 	@ApiResponse({ status: 200, description: "Rewritten text returned" })
 	@ApiResponse({ status: 403, description: "AI is off or user is not a member" })
-	async rewrite(@Body() dto: RewriteDto, @CurrentUser("id") userId: string) {
-		await this.assertMembership(userId, dto.organizationId);
-		await this.aiBehaviorService.assertAiEnabled(dto.organizationId);
+	async rewrite(
+		@Body() dto: RewriteDto,
+		@ActiveOrganizationId() organizationId: string,
+		@CurrentUser("id") userId: string,
+	) {
+		await this.assertMembership(userId, organizationId);
+		await this.aiBehaviorService.assertAiEnabled(organizationId);
 		return this.aiService.rewrite(dto.text, dto.action);
 	}
 

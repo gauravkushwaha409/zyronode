@@ -32,10 +32,7 @@ describe("AiController master toggle", () => {
 	});
 
 	const callRewrite = () =>
-		controller.rewrite(
-			{ organizationId: "org-1", text: "hi", action: "friendly" },
-			"user-1",
-		);
+		controller.rewrite({ text: "hi", action: "friendly" }, "org-1", "user-1");
 	const callSuggestReply = () =>
 		controller.suggestReply("conv-1", { organizationId: "org-1" }, "user-1");
 

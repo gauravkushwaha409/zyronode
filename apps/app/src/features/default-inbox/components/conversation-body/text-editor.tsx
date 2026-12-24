@@ -130,7 +130,7 @@ export function TextEditor({
 			return;
 		}
 		rewriteDraft(
-			{ organizationId, text, action },
+			{ text, action },
 			{
 				onSuccess: (response) => {
 					const result = response.data?.data?.text;

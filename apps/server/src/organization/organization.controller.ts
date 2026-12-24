@@ -35,8 +35,12 @@ export class OrganizationController {
 	@ApiBearerAuth()
 	@ApiOperation({ summary: "Create a new organization" })
 	@ApiResponse({ status: 201, description: "Organization created" })
-	create(@Body() dto: CreateOrganizationDto, @CurrentUser("id") userId: string) {
-		return this.organizationService.create(dto, userId);
+	create(
+		@Body() dto: CreateOrganizationDto,
+		@CurrentUser("id") userId: string,
+		@Res({ passthrough: true }) response: Response,
+	) {
+		return this.organizationService.create(dto, userId, response);
 	}
 
 	@Get("my-organization")
