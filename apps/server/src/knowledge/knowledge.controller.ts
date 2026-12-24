@@ -184,6 +184,10 @@ export class KnowledgeController {
 	) {
 		await this.assertMembership(userId, organizationId);
 		await this.aiBehaviorService.assertAiEnabled(organizationId);
-		return this.knowledgeRagService.answerQuestion(body.question, organizationId);
+		return this.knowledgeRagService.answerQuestion(
+			body.question,
+			organizationId,
+			"AGENT",
+		);
 	}
 }

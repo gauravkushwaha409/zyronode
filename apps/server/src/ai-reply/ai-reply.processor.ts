@@ -107,6 +107,7 @@ export class AiReplyProcessor extends WorkerHost {
 		const { answer, sources } = await this.knowledgeRagService.answerQuestion(
 			trigger.content,
 			organizationId,
+			"VISITOR",
 		);
 		const fromKnowledgeBase = sources.length > 0;
 		const reply = fromKnowledgeBase ? answer : AI_HANDOFF_COPY;

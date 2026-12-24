@@ -48,6 +48,6 @@ describe("KnowledgeController.ask master toggle", () => {
 
 		await controller.ask("org-1", { question: "Hours?" }, "user-1");
 
-		expect(answerQuestion).toHaveBeenCalledWith("Hours?", "org-1");
+		expect(answerQuestion).toHaveBeenCalledWith("Hours?", "org-1", "AGENT");
 	});
 });

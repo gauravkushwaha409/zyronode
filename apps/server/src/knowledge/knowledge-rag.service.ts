@@ -2,7 +2,11 @@ import { Injectable, Logger } from "@nestjs/common";
 import type { OpenRouterMessage } from "../ai/ai.types";
 import { OpenRouterClient } from "../ai/openrouter.client";
 import { AI_HANDOFF_COPY } from "../ai-reply/constants/ai-reply.constants";
+import { KnowledgeRepository } from "./knowledge.repository";
 import { LangChainService } from "./langchain.service";
+
+/** Who will read the answer. Visitors must never see INTERNAL files. */
+export type KnowledgeAudience = "VISITOR" | "AGENT";
 
 /**
  * RAG (Retrieval-Augmented Generation) service.
@@ -14,15 +18,19 @@ export class KnowledgeRagService {
 
 	constructor(
 		private readonly langChainService: LangChainService,
+		private readonly knowledgeRepository: KnowledgeRepository,
 		private readonly openRouterClient: OpenRouterClient,
 	) {}
 
 	/**
-	 * Answer a question using knowledge base retrieval.
+	 * Answer a question using knowledge base retrieval. Visitors are answered
+	 * from PUBLIC files only. Visibility is read from the database on every
+	 * question, so changing it takes effect without re-indexing.
 	 */
 	async answerQuestion(
 		question: string,
 		organizationId: string,
+		audience: KnowledgeAudience,
 	): Promise<{
 		answer: string;
 		sources: Array<{ fileName: string; content: string }>;
@@ -30,9 +38,14 @@ export class KnowledgeRagService {
 		this.logger.log(`Answering question for org ${organizationId}: ${question}`);
 
 		// Step 1: Retrieve relevant chunks from vector store
+		const allowedFileIds =
+			audience === "VISITOR"
+				? await this.knowledgeRepository.findPublicFileIds(organizationId)
+				: undefined;
 		const relevantChunks = await this.langChainService.retrieveRelevantChunks(
 			question,
 			organizationId,
+			allowedFileIds,
 		);
 
 		if (relevantChunks.length === 0) {

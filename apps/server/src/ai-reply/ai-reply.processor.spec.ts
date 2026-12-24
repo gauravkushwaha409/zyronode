@@ -80,7 +80,11 @@ describe("AiReplyProcessor master toggle", () => {
 
 		await processor.process(job);
 
-		expect(answerQuestion).toHaveBeenCalledWith("What are your hours?", "org-1");
+		expect(answerQuestion).toHaveBeenCalledWith(
+			"What are your hours?",
+			"org-1",
+			"VISITOR",
+		);
 		expect(createMessage).toHaveBeenCalledOnce();
 		expect(messageCreated).toHaveBeenCalledOnce();
 	});

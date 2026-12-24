@@ -1,10 +1,16 @@
 import type { Document } from "@langchain/core/documents";
 import { OpenAIEmbeddings } from "@langchain/openai";
 import { PGVectorStore } from "@langchain/pgvector";
-import { Pool } from "pg";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
-import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import {
+	Inject,
+	Injectable,
+	Logger,
+	OnModuleDestroy,
+	OnModuleInit,
+} from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
+import { Pool } from "pg";
 import { aiConfig, databaseConfig } from "../config";
 import {
 	CHUNK_OVERLAP,
@@ -133,17 +139,24 @@ export class LangChainService implements OnModuleDestroy, OnModuleInit {
 
 	/**
 	 * Retrieve the top-K most relevant chunks for a question,
-	 * filtered by organization.
+	 * filtered by organization and, when given, limited to `fileIds`.
 	 */
 	async retrieveRelevantChunks(
 		question: string,
 		organizationId: string,
+		fileIds?: string[],
 	): Promise<Document[]> {
+		// PGVectorStore turns an empty `in` list into invalid SQL.
+		if (fileIds?.length === 0) return [];
+
 		const store = await this.getVectorStore();
 
 		const retriever = store.asRetriever({
 			k: RETRIEVAL_TOP_K,
-			filter: { organizationId },
+			filter: {
+				organizationId,
+				...(fileIds ? { fileId: { in: fileIds } } : {}),
+			},
 		});
 
 		return retriever.invoke(question);
