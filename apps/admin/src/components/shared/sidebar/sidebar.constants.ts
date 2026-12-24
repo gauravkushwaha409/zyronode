@@ -21,6 +21,11 @@ export const ADMIN_SIDEBAR_DATA: SidebarItems = {
 			icon: "accounts",
 			path: ADMIN_ROUTES.USERS,
 		},
+		{
+			label: "Knowledge",
+			icon: "knowledge-hub",
+			path: ADMIN_ROUTES.KNOWLEDGE,
+		},
 	],
 	LOWER: [
 		{
