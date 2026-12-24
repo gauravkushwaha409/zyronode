@@ -22,6 +22,7 @@ import {
 	ApiResponse,
 	ApiTags,
 } from "@nestjs/swagger";
+import { AiBehaviorService } from "../ai-behavior/ai-behavior.service";
 import { ActiveOrganizationId } from "../common/decorator/active-organization.decorator";
 import { CurrentUser } from "../common/decorator/current-user.decorator";
 import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
@@ -40,6 +41,7 @@ export class KnowledgeController {
 	constructor(
 		private readonly knowledgeService: KnowledgeService,
 		private readonly knowledgeRagService: KnowledgeRagService,
+		private readonly aiBehaviorService: AiBehaviorService,
 		private readonly prisma: PrismaService,
 	) {}
 
@@ -174,12 +176,14 @@ export class KnowledgeController {
 		status: 200,
 		description: "Answer generated from knowledge base",
 	})
+	@ApiResponse({ status: 403, description: "AI is off or user is not a member" })
 	async ask(
 		@ActiveOrganizationId() organizationId: string,
 		@Body() body: { question: string },
 		@CurrentUser("id") userId: string,
 	) {
 		await this.assertMembership(userId, organizationId);
+		await this.aiBehaviorService.assertAiEnabled(organizationId);
 		return this.knowledgeRagService.answerQuestion(body.question, organizationId);
 	}
 }

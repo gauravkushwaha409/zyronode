@@ -7,6 +7,7 @@ export namespace AiTypes {
 		| "formal";
 
 	export interface RewritePayload {
+		organizationId: string;
 		text: string;
 		action: AiAction;
 	}

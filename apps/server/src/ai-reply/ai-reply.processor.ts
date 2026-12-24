@@ -59,9 +59,16 @@ export class AiReplyProcessor extends WorkerHost {
 	private async autoReply(job: Job<AiReplyJobData>) {
 		const { conversationId, messageId, organizationId } = job.data;
 
-		// 1. Participation mode decides whether AI answers at all.
+		// 1. The master toggle overrides everything; participation mode then
+		// decides whether AI answers at all.
 		const settings =
 			await this.aiBehaviorService.getEffectiveSettings(organizationId);
+		if (!settings.masterEnabled) {
+			this.logger.log(
+				`AI reply skipped: master AI toggle is off for org ${organizationId}`,
+			);
+			return;
+		}
 		if (settings.participationMode === "OFF") {
 			this.logger.log(`AI reply skipped: AI is off for org ${organizationId}`);
 			return;
