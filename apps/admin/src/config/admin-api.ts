@@ -11,6 +11,9 @@ export const ADMIN_ENDPOINTS = {
 		SUBSCRIPTION: (organizationId: string) =>
 			`/admin/organizations/${organizationId}/subscription`,
 	},
+	KNOWLEDGE: {
+		FILES: "/admin/knowledge/files",
+	},
 	PLANS: {
 		LIST: "/admin/all-plan",
 		CREATE: "/admin/plans",
@@ -49,6 +52,9 @@ export const ADMIN_QUERY_KEY = {
 		LIST: ["admin", "organizations", "list"] as const,
 		SUBSCRIPTION: (organizationId: string) =>
 			["admin", "organizations", organizationId, "subscription"] as const,
+	},
+	KNOWLEDGE: {
+		FILES: ["admin", "knowledge", "files"] as const,
 	},
 	PLANS: {
 		LIST: ["admin", "plans", "list"] as const,

@@ -26,6 +26,11 @@ import { LangChainService } from "./langchain.service";
 		KnowledgeRagService,
 		LangChainService,
 	],
-	exports: [KnowledgeService, LangChainService, KnowledgeRagService],
+	exports: [
+		KnowledgeService,
+		KnowledgeRepository,
+		LangChainService,
+		KnowledgeRagService,
+	],
 })
 export class KnowledgeModule {}

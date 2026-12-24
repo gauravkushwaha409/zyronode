@@ -50,6 +50,23 @@ export class KnowledgeRepository {
 		return this.prisma.knowledgeFile.count({ where: { organizationId } });
 	}
 
+	/**
+	 * Number of indexed chunks per file; files without chunks are absent.
+	 * Raw SQL because LangChainService creates and owns the chunk table, so
+	 * Prisma has no model for it.
+	 */
+	async countChunksByFile(fileIds: string[]): Promise<Map<string, number>> {
+		if (fileIds.length === 0) return new Map();
+
+		const rows = await this.prisma.$queryRaw<{ fileId: string; count: number }[]>`
+			SELECT metadata->>'fileId' AS "fileId", COUNT(*)::int AS "count"
+			FROM langchain.knowledge_chunks
+			WHERE metadata->>'fileId' = ANY(${fileIds})
+			GROUP BY 1
+		`;
+		return new Map(rows.map((row) => [row.fileId, row.count]));
+	}
+
 	async list(params: ListKnowledgeFilesParams) {
 		const { organizationId, q, state, page, limit } = params;
 
