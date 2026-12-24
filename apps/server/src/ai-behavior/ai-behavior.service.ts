@@ -4,6 +4,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { UpdateAiBehaviorDto } from "./dto/update-ai-behavior.dto";
 
 const NOT_ORGANIZATION_MEMBER = "You are not a member of this organization";
+const AI_DISABLED = "Zyronode AI is turned off for this organization";
 
 /** Public shape of an organization's AI behavior settings. */
 export interface AiBehaviorResponse {
@@ -57,6 +58,20 @@ export class AiBehaviorService {
 			return { ...DEFAULT_BEHAVIOR };
 		}
 		return this.toResponse(settings);
+	}
+
+	/**
+	 * Refuses an agent-facing AI request while the organization's master AI
+	 * toggle is off. Callers must check membership first.
+	 */
+	async assertAiEnabled(organizationId: string): Promise<void> {
+		const { masterEnabled } = await this.getEffectiveSettings(organizationId);
+		if (!masterEnabled) {
+			throw new ForbiddenException({
+				message: AI_DISABLED,
+				error_code: "AI_DISABLED",
+			});
+		}
 	}
 
 	/** Creates or updates the organization's AI behavior settings. */

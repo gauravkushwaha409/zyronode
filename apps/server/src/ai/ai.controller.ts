@@ -15,6 +15,8 @@ import {
 	ApiResponse,
 	ApiTags,
 } from "@nestjs/swagger";
+import { AiBehaviorService } from "../ai-behavior/ai-behavior.service";
+import { ActiveOrganizationId } from "../common/decorator/active-organization.decorator";
 import { CurrentUser } from "../common/decorator/current-user.decorator";
 import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
 import { PrismaService } from "../prisma/prisma.service";
@@ -29,6 +31,7 @@ import { SuggestReplyDto } from "./dto/suggest-reply.dto";
 export class AiController {
 	constructor(
 		private readonly aiService: AiService,
+		private readonly aiBehaviorService: AiBehaviorService,
 		private readonly prisma: PrismaService,
 	) {}
 
@@ -48,7 +51,14 @@ export class AiController {
 	@HttpCode(200)
 	@ApiOperation({ summary: "Rewrite the agent's draft with an AI action" })
 	@ApiResponse({ status: 200, description: "Rewritten text returned" })
-	async rewrite(@Body() dto: RewriteDto) {
+	@ApiResponse({ status: 403, description: "AI is off or user is not a member" })
+	async rewrite(
+		@Body() dto: RewriteDto,
+		@ActiveOrganizationId() organizationId: string,
+		@CurrentUser("id") userId: string,
+	) {
+		await this.assertMembership(userId, organizationId);
+		await this.aiBehaviorService.assertAiEnabled(organizationId);
 		return this.aiService.rewrite(dto.text, dto.action);
 	}
 
@@ -59,12 +69,14 @@ export class AiController {
 	})
 	@ApiParam({ name: "conversationId", description: "Conversation ID" })
 	@ApiResponse({ status: 200, description: "Suggested reply returned" })
+	@ApiResponse({ status: 403, description: "AI is off or user is not a member" })
 	async suggestReply(
 		@Param("conversationId") conversationId: string,
 		@Body() dto: SuggestReplyDto,
 		@CurrentUser("id") userId: string,
 	) {
 		await this.assertMembership(userId, dto.organizationId);
+		await this.aiBehaviorService.assertAiEnabled(dto.organizationId);
 		return this.aiService.suggestReply(conversationId, dto.organizationId);
 	}
 }

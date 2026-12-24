@@ -1,3 +1,4 @@
+import { getErrorCode } from "@package/api-client";
 import {
 	$createParagraphNode,
 	$createTextNode,
@@ -26,6 +27,10 @@ import { InternalNotesBanner } from "./internal-notes-banner";
 const FILE_ACCEPT_STRING =
 	"image/*,video/*,audio/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip";
 const MAX_FILES_PER_UPLOAD = 5;
+
+/** `error_code` of an AI request refused because the org's AI toggle is off. */
+const AI_DISABLED = "AI_DISABLED";
+const AI_DISABLED_COPY = "Zyronode AI is turned off for this organization.";
 
 function readEditorText(editor: LexicalEditor): string {
 	let text = "";
@@ -132,8 +137,12 @@ export function TextEditor({
 					if (!result) return;
 					writeEditorText(editor, result, false);
 				},
-				onError: () => {
-					toast.error("AI could not process that. Please try again.");
+				onError: (error) => {
+					toast.error(
+						getErrorCode(error) === AI_DISABLED
+							? AI_DISABLED_COPY
+							: "AI could not process that. Please try again.",
+					);
 				},
 			},
 		);
@@ -154,8 +163,12 @@ export function TextEditor({
 					if (!result) return;
 					writeEditorText(editor, result, true);
 				},
-				onError: () => {
-					toast.error("Could not generate a reply. Please try again.");
+				onError: (error) => {
+					toast.error(
+						getErrorCode(error) === AI_DISABLED
+							? AI_DISABLED_COPY
+							: "Could not generate a reply. Please try again.",
+					);
 				},
 			},
 		);

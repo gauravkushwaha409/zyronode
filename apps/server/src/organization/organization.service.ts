@@ -27,7 +27,15 @@ export class OrganizationService {
 		@Inject(appConfig.KEY) private readonly app: ConfigType<typeof appConfig>,
 	) {}
 
-	async create(createOrganizationDto: CreateOrganizationDto, userId: string) {
+	/**
+	 * Creates an organization owned by the user and makes it their current one
+	 * (lastOrgId marker and httpOnly cookie, same as switchOrganization).
+	 */
+	async create(
+		createOrganizationDto: CreateOrganizationDto,
+		userId: string,
+		response: Response,
+	) {
 		const organization = await this.prisma.$transaction(async (tx) => {
 			const { name, website, phone, industry, planId } = createOrganizationDto;
 
@@ -70,12 +78,26 @@ export class OrganizationService {
 
 		await this.redis.del(RedisKey.userOrganizations(userId));
 
+		this.setCurrentOrganizationCookie(response, organization.id);
+
 		return {
 			message: "Organization created successfully",
 			success: true,
 			statusCode: 201,
 			data: organization,
 		};
+	}
+
+	private setCurrentOrganizationCookie(
+		response: Response,
+		organizationId: string,
+	) {
+		response.cookie(CURRENT_ORG_COOKIE, organizationId, {
+			httpOnly: true,
+			secure: this.app.isProduction,
+			sameSite: "lax",
+			maxAge: COOKIE_MAX_AGE_MS,
+		});
 	}
 
 	/**
@@ -106,12 +128,7 @@ export class OrganizationService {
 
 		await this.redis.del(RedisKey.userProfile(userId));
 
-		response.cookie(CURRENT_ORG_COOKIE, organizationId, {
-			httpOnly: true,
-			secure: this.app.isProduction,
-			sameSite: "lax",
-			maxAge: COOKIE_MAX_AGE_MS,
-		});
+		this.setCurrentOrganizationCookie(response, organizationId);
 
 		const organization = await this.prisma.organization.findUnique({
 			where: { id: organizationId },
