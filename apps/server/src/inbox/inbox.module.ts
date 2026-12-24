@@ -1,9 +1,7 @@
 import { Module } from "@nestjs/common";
-import type { ConfigType } from "@nestjs/config";
-import { JwtModule } from "@nestjs/jwt";
-import { authConfig } from "../config";
+import { AppJwtModule } from "../infrastructure/jwt/app-jwt.module";
+import { SseModule } from "../infrastructure/sse/sse.module";
 import { MessageModule } from "../message/message.module";
-import { SseModule } from "../sse/sse.module";
 import { WidgetEventsModule } from "../visitor/events/widget-events.module";
 import { AgentVisitorsGateway } from "./agent-visitors.gateway";
 import { ConversationRepository } from "./conversation.repository";
@@ -19,12 +17,7 @@ import { InternalNotesService } from "./internal-notes.service";
 
 @Module({
 	imports: [
-		JwtModule.registerAsync({
-			inject: [authConfig.KEY],
-			useFactory: (auth: ConfigType<typeof authConfig>) => ({
-				secret: auth.jwtSecret,
-			}),
-		}),
+		AppJwtModule,
 		MessageModule,
 		WidgetEventsModule,
 		SseModule,

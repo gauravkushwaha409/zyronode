@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
+import { SseModule } from "../../infrastructure/sse/sse.module";
+import { WebsocketModule } from "../../infrastructure/websocket/websocket.module";
 import { NotificationsModule } from "../../notifications/notifications.module";
-import { SseModule } from "../../sse/sse.module";
-import { WebsocketModule } from "../../websocket/websocket.module";
 import { WidgetEventsPublisher } from "./widget-events.publisher";
 
 /**

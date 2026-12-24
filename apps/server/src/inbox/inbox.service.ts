@@ -4,9 +4,9 @@ import {
 	Injectable,
 	NotFoundException,
 } from "@nestjs/common";
-import { PrismaService } from "../prisma/prisma.service";
-import { RedisKey } from "../redis/redis.keys";
-import { RedisService } from "../redis/redis.service";
+import { PrismaService } from "../infrastructure/prisma/prisma.service";
+import { RedisKey } from "../infrastructure/redis/redis.keys";
+import { RedisService } from "../infrastructure/redis/redis.service";
 import { ConversationCacheService } from "./conversation-cache.service";
 import {
 	conversationListInclude,

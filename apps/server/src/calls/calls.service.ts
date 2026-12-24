@@ -20,10 +20,10 @@ import {
 } from "@package/call-signaling";
 import { callsConfig } from "../config";
 import type { Call, Conversation } from "../generated/prisma/client";
+import { PrismaService } from "../infrastructure/prisma/prisma.service";
+import { RedisService } from "../infrastructure/redis/redis.service";
 import { MessageService } from "../message/message.service";
 import { PushNotifierService } from "../notifications/push-notifier.service";
-import { PrismaService } from "../prisma/prisma.service";
-import { RedisService } from "../redis/redis.service";
 import { WidgetEventsPublisher } from "../visitor/events/widget-events.publisher";
 import {
 	CALL_PRESENCE_TTL_SECONDS,

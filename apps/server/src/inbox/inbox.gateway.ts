@@ -13,10 +13,10 @@ import {
 import { Server, Socket } from "socket.io";
 import { resolveSocketUser } from "../common/auth/socket-user";
 import { getCorsOrigins } from "../common/cors";
+import { SseKey } from "../infrastructure/sse/keys";
+import { WebsocketService } from "../infrastructure/websocket/websocket.service";
 import { MessageService } from "../message/message.service";
-import { SseKey } from "../sse/keys";
 import { WidgetEventsPublisher } from "../visitor/events/widget-events.publisher";
-import { WebsocketService } from "../websocket/websocket.service";
 import { ConversationService } from "./conversation.service";
 
 interface SendMessagePayload {

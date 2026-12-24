@@ -6,7 +6,7 @@ import {
 } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import { aiConfig } from "../config";
-import { PrismaService } from "../prisma/prisma.service";
+import { PrismaService } from "../infrastructure/prisma/prisma.service";
 import { buildRewriteMessages, buildSuggestReplyMessages } from "./ai.prompts";
 import type { AiAction } from "./ai.types";
 import { OpenRouterClient } from "./openrouter.client";

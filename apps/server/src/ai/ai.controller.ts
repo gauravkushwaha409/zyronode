@@ -19,7 +19,7 @@ import { AiBehaviorService } from "../ai-behavior/ai-behavior.service";
 import { ActiveOrganizationId } from "../common/decorator/active-organization.decorator";
 import { CurrentUser } from "../common/decorator/current-user.decorator";
 import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
-import { PrismaService } from "../prisma/prisma.service";
+import { PrismaService } from "../infrastructure/prisma/prisma.service";
 import { AiService } from "./ai.service";
 import { RewriteDto } from "./dto/rewrite.dto";
 import { SuggestReplyDto } from "./dto/suggest-reply.dto";

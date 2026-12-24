@@ -1,7 +1,7 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Injectable, Logger } from "@nestjs/common";
 import type { Job } from "bullmq";
-import { S3Service } from "../storage/s3.service";
+import { S3Service } from "../infrastructure/storage/s3.service";
 import {
 	INDEX_FILE_JOB,
 	KNOWLEDGE_QUEUE_NAME,

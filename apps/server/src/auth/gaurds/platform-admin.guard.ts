@@ -5,7 +5,7 @@ import {
 	Injectable,
 	UnauthorizedException,
 } from "@nestjs/common";
-import { PrismaService } from "../../prisma/prisma.service";
+import { PrismaService } from "../../infrastructure/prisma/prisma.service";
 
 /**
  * Checks the live platform role from the database on every request, so

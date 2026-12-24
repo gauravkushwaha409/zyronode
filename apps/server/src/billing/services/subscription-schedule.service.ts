@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import type Stripe from "stripe";
 import { Plan } from "../../generated/prisma/client";
-import { StripeService } from "../../stripe/stripe.service";
+import { StripeService } from "../../infrastructure/stripe/stripe.service";
 import {
 	intervalForPrice,
 	type PlanInterval,

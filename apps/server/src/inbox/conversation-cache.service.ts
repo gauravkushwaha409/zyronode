@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { RedisKey } from "../redis/redis.keys";
-import { RedisService } from "../redis/redis.service";
+import { RedisKey } from "../infrastructure/redis/redis.keys";
+import { RedisService } from "../infrastructure/redis/redis.service";
 import type { ConversationDetailDto } from "./conversation-detail.types";
 
 const CONVERSATION_DETAIL_TTL_SECONDS = 60;

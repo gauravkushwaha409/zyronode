@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { OrganizationService } from "./organization.service";
 
-vi.mock("../prisma/prisma.service", () => ({ PrismaService: class {} }));
+vi.mock("../infrastructure/prisma/prisma.service", () => ({
+	PrismaService: class {},
+}));
 
 describe("OrganizationService.create", () => {
 	it("points the current-organization cookie at the new organization", async () => {

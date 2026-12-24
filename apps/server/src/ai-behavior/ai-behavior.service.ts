@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable } from "@nestjs/common";
 import { AiParticipationMode } from "../generated/prisma/client";
-import { PrismaService } from "../prisma/prisma.service";
+import { PrismaService } from "../infrastructure/prisma/prisma.service";
 import { UpdateAiBehaviorDto } from "./dto/update-ai-behavior.dto";
 
 const NOT_ORGANIZATION_MEMBER = "You are not a member of this organization";

@@ -4,7 +4,7 @@ import {
 	Injectable,
 } from "@nestjs/common";
 import { Plan } from "../../generated/prisma/client";
-import { PrismaService } from "../../prisma/prisma.service";
+import { PrismaService } from "../../infrastructure/prisma/prisma.service";
 import { SYSTEM_ROLE_IDS } from "../../role/role.constants";
 import {
 	PlanInterval,

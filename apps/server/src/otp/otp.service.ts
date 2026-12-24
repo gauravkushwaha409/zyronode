@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
-import { EmailService } from "../email/email.service";
-import { PrismaService } from "../prisma/prisma.service";
-import { RedisKey } from "../redis/redis.keys";
-import { RedisService } from "../redis/redis.service";
+import { EmailService } from "../infrastructure/email/email.service";
+import { PrismaService } from "../infrastructure/prisma/prisma.service";
+import { RedisKey } from "../infrastructure/redis/redis.keys";
+import { RedisService } from "../infrastructure/redis/redis.service";
 import { OtpPurpose } from "./types/otp-purpose.type";
 
 const OTP_TTL_SECONDS = 5 * 60; // 5 minutes

@@ -17,12 +17,12 @@ import {
 	ApiTags,
 } from "@nestjs/swagger";
 import type { Response } from "express";
-import { CurrentUser } from "../common/decorator/current-user.decorator";
-import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
-import { PrismaService } from "../prisma/prisma.service";
-import { WIDGET_SSE_EVENTS } from "../visitor/events/widget-event.types";
-import { SseKey } from "./keys";
-import { SseService } from "./sse.service";
+import { CurrentUser } from "../../common/decorator/current-user.decorator";
+import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
+import { PrismaService } from "../../infrastructure/prisma/prisma.service";
+import { SseKey } from "../../infrastructure/sse/keys";
+import { SseService } from "../../infrastructure/sse/sse.service";
+import { WIDGET_SSE_EVENTS } from "../../visitor/events/widget-event.types";
 
 // Role-first, module-second scoping: each route only delivers its module's events.
 // Inbox needs conversation presence to show visitor online in conversation list.

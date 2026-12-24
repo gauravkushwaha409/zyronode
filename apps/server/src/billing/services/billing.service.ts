@@ -11,7 +11,7 @@ import type { ConfigType } from "@nestjs/config";
 import Stripe from "stripe";
 import { appConfig } from "../../config";
 import { Plan } from "../../generated/prisma/client";
-import { StripeService } from "../../stripe/stripe.service";
+import { StripeService } from "../../infrastructure/stripe/stripe.service";
 import {
 	classifyPlanChange,
 	intervalForPrice,

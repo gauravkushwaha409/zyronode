@@ -3,13 +3,13 @@ import {
 	conversationListInclude,
 	toConversationListItem,
 } from "../../inbox/conversation-list-item.mapper";
+import { PrismaService } from "../../infrastructure/prisma/prisma.service";
+import { RedisKey } from "../../infrastructure/redis/redis.keys";
+import { RedisService } from "../../infrastructure/redis/redis.service";
+import { SseKey } from "../../infrastructure/sse/keys";
+import { SseService } from "../../infrastructure/sse/sse.service";
+import { WebsocketService } from "../../infrastructure/websocket/websocket.service";
 import { PushNotifierService } from "../../notifications/push-notifier.service";
-import { PrismaService } from "../../prisma/prisma.service";
-import { RedisKey } from "../../redis/redis.keys";
-import { RedisService } from "../../redis/redis.service";
-import { SseKey } from "../../sse/keys";
-import { SseService } from "../../sse/sse.service";
-import { WebsocketService } from "../../websocket/websocket.service";
 import {
 	SSE_TO_WS_EVENT_MAP,
 	WIDGET_SSE_EVENTS,

@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { StripeModule } from "../stripe/stripe.module";
+import { StripeModule } from "../infrastructure/stripe/stripe.module";
 import { BillingController } from "./controllers/billing.controller";
 import { SubscriptionController } from "./controllers/subscription.controller";
 import { BillingOrganizationRepository } from "./repositories/billing-organization.repository";

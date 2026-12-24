@@ -6,7 +6,7 @@ import {
 } from "@aws-sdk/client-s3";
 import { Inject, Injectable } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
-import { awsConfig } from "../config";
+import { awsConfig } from "../../config";
 
 @Injectable()
 export class S3Service {

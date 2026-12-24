@@ -7,7 +7,7 @@ import {
 	NotFoundException,
 } from "@nestjs/common";
 import type { Queue } from "bullmq";
-import { S3Service } from "../../storage/s3.service";
+import { S3Service } from "../../infrastructure/storage/s3.service";
 import {
 	ACCEPTED_EXTENSIONS,
 	INDEX_FILE_JOB,

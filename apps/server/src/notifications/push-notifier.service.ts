@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { parsePeerId } from "@package/call-signaling";
-import { PrismaService } from "../prisma/prisma.service";
+import { PrismaService } from "../infrastructure/prisma/prisma.service";
 import type { BrowserPushMessage } from "./notifications.types";
 import { PushService } from "./push.service";
 import { PushTokensService } from "./push-tokens.service";

@@ -5,7 +5,7 @@ import {
 } from "@nestjs/common";
 import Stripe from "stripe";
 import { Plan } from "../../generated/prisma/client";
-import { StripeService } from "../../stripe/stripe.service";
+import { StripeService } from "../../infrastructure/stripe/stripe.service";
 import type { CancelSubscriptionDto } from "../dto/cancel-subscription.dto";
 import type { ListHistoryQueryDto } from "../dto/list-history-query.dto";
 import { PlanTargetDto } from "../dto/plan-target.dto";

@@ -13,7 +13,7 @@ import {
 	AI_REPLY_QUEUE_NAME,
 } from "../ai-reply/constants/ai-reply.constants";
 import { ConversationCacheService } from "../inbox/conversation-cache.service";
-import { PrismaService } from "../prisma/prisma.service";
+import { PrismaService } from "../infrastructure/prisma/prisma.service";
 import { SendMessageDto } from "./dto/send-message.dto";
 
 function encodeMessageCursor(message: { createdAt: Date; id: string }): string {

@@ -1,10 +1,10 @@
 import { Injectable, Logger } from "@nestjs/common";
 import type Stripe from "stripe";
 import { Plan } from "../../generated/prisma/client";
-import { PrismaService } from "../../prisma/prisma.service";
-import { RedisKey } from "../../redis/redis.keys";
-import { RedisService } from "../../redis/redis.service";
-import { StripeService } from "../../stripe/stripe.service";
+import { PrismaService } from "../../infrastructure/prisma/prisma.service";
+import { RedisKey } from "../../infrastructure/redis/redis.keys";
+import { RedisService } from "../../infrastructure/redis/redis.service";
+import { StripeService } from "../../infrastructure/stripe/stripe.service";
 import {
 	classifyPlanChange,
 	planRef,

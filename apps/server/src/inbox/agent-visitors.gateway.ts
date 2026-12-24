@@ -12,7 +12,7 @@ import {
 import { Server, Socket } from "socket.io";
 import { resolveSocketUser } from "../common/auth/socket-user";
 import { getCorsOrigins } from "../common/cors";
-import { SseKey } from "../sse/keys";
+import { SseKey } from "../infrastructure/sse/keys";
 
 /**
  * Agents operating on visitors (`/agent-visitors`): join, online/offline

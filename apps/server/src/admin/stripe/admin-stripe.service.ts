@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import Stripe from "stripe";
-import { StripePriceService } from "../../stripe/stripe-price.service";
-import { StripeProductService } from "../../stripe/stripe-product.service";
+import { StripePriceService } from "../../infrastructure/stripe/stripe-price.service";
+import { StripeProductService } from "../../infrastructure/stripe/stripe-product.service";
 
 @Injectable()
 export class AdminStripeService {

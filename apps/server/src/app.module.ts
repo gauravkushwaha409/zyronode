@@ -13,21 +13,21 @@ import { CallsModule } from "./calls/calls.module";
 import { configNamespaces, validateEnv } from "./config";
 import { normalizeSecret } from "./config/env.util";
 import { InboxModule } from "./inbox/inbox.module";
+import { PrismaModule } from "./infrastructure/prisma/prisma.module";
+import { QueueModule } from "./infrastructure/queue/queue.module";
+import { RedisModule } from "./infrastructure/redis/redis.module";
+import { WebsocketModule } from "./infrastructure/websocket/websocket.module";
 import { KnowledgeModule } from "./knowledge/knowledge.module";
 import { MessageModule } from "./message/message.module";
+import { RealtimeModule } from "./modules/realtime/realtime.module";
+import { UploadsModule } from "./modules/uploads/uploads.module";
 import { NotificationsModule } from "./notifications/notifications.module";
 import { OrganizationModule } from "./organization/organization.module";
 import { OtpModule } from "./otp/otp.module";
-import { PrismaModule } from "./prisma/prisma.module";
-import { QueueModule } from "./queue/queue.module";
-import { RedisModule } from "./redis/redis.module";
 import { RoleModule } from "./role/role.module";
-import { SseModule } from "./sse/sse.module";
-import { StorageModule } from "./storage/storage.module";
 import { TeamModule } from "./team/team.module";
 import { TeamInvitationModule } from "./team-invitation/team-invitation.module";
 import { VisitorModule } from "./visitor/visitor.module";
-import { WebsocketModule } from "./websocket/websocket.module";
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -62,8 +62,8 @@ const hasObserveCreds = !!observeAppKey && !!observeAppSecret;
 		InboxModule,
 		KnowledgeModule,
 		RoleModule,
-		SseModule,
-		StorageModule,
+		RealtimeModule,
+		UploadsModule,
 		TeamModule,
 		TeamInvitationModule,
 		VisitorModule,

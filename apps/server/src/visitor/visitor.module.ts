@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
 import { CallsModule } from "../calls/calls.module";
 import { InboxModule } from "../inbox/inbox.module";
+import { SseModule } from "../infrastructure/sse/sse.module";
 import { MessageModule } from "../message/message.module";
 import { NotificationsModule } from "../notifications/notifications.module";
-import { SseModule } from "../sse/sse.module";
 import { WidgetEventsModule } from "./events/widget-events.module";
 import { VisitorController } from "./visitor.controller";
 import { VisitorGateway } from "./visitor.gateway";

@@ -3,8 +3,8 @@ import { Injectable, Logger } from "@nestjs/common";
 import type { Job } from "bullmq";
 import { AiBehaviorService } from "../ai-behavior/ai-behavior.service";
 import { ConversationCacheService } from "../inbox/conversation-cache.service";
+import { PrismaService } from "../infrastructure/prisma/prisma.service";
 import { KnowledgeRagService } from "../knowledge/knowledge-rag.service";
-import { PrismaService } from "../prisma/prisma.service";
 import { WidgetEventsPublisher } from "../visitor/events/widget-events.publisher";
 import {
 	AI_HANDOFF_COPY,

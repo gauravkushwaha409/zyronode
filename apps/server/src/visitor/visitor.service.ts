@@ -5,9 +5,9 @@ import {
 	NotFoundException,
 } from "@nestjs/common";
 import type { Prisma } from "../generated/prisma/client";
-import { PrismaService } from "../prisma/prisma.service";
-import { RedisKey } from "../redis/redis.keys";
-import { RedisService } from "../redis/redis.service";
+import { PrismaService } from "../infrastructure/prisma/prisma.service";
+import { RedisKey } from "../infrastructure/redis/redis.keys";
+import { RedisService } from "../infrastructure/redis/redis.service";
 import type { ListVisitorsDto } from "./dto/list-visitors.dto";
 import type { StartVisitorSessionDto } from "./dto/start-visitor-session.dto";
 import type { CreateVisitorNoteDto } from "./dto/update-visitor.dto";

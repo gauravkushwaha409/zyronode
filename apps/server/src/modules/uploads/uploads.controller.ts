@@ -20,11 +20,11 @@ import {
 	ApiResponse,
 	ApiTags,
 } from "@nestjs/swagger";
-import { CurrentUser } from "../common/decorator/current-user.decorator";
-import { JwtAuthGuard } from "../common/gaurds/jwt-auth.guard";
-import { PrismaService } from "../prisma/prisma.service";
+import { CurrentUser } from "../../common/decorator/current-user.decorator";
+import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
+import { PrismaService } from "../../infrastructure/prisma/prisma.service";
+import { S3Service } from "../../infrastructure/storage/s3.service";
 import { UploadFileDto } from "./dto/upload-file.dto";
-import { S3Service } from "./s3.service";
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
 

@@ -12,7 +12,7 @@ import {
 	setAdminAuthCookies,
 } from "../common/auth/auth-cookies";
 import { appConfig } from "../config";
-import { PrismaService } from "../prisma/prisma.service";
+import { PrismaService } from "../infrastructure/prisma/prisma.service";
 import { AdminLoginDto } from "./dto/admin-login.dto";
 import { AuthJwtService } from "./jwt.service";
 
