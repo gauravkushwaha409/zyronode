@@ -2,8 +2,8 @@ import { Injectable, Logger } from "@nestjs/common";
 import type { OpenRouterMessage } from "../ai/ai.types";
 import { OpenRouterClient } from "../ai/openrouter.client";
 import { AI_HANDOFF_COPY } from "../ai-reply/constants/ai-reply.constants";
-import { KnowledgeRepository } from "./knowledge.repository";
 import { LangChainService } from "./langchain.service";
+import { KnowledgeRepository } from "./repository";
 
 /** Who will read the answer. Visitors must never see INTERNAL files. */
 export type KnowledgeAudience = "VISITOR" | "AGENT";

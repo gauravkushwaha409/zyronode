@@ -2,13 +2,12 @@ import { randomUUID } from "node:crypto";
 import { InjectQueue } from "@nestjs/bullmq";
 import {
 	BadRequestException,
-	Inject,
 	Injectable,
 	Logger,
 	NotFoundException,
 } from "@nestjs/common";
 import type { Queue } from "bullmq";
-import { S3Service } from "../storage/s3.service";
+import { S3Service } from "../../storage/s3.service";
 import {
 	ACCEPTED_EXTENSIONS,
 	INDEX_FILE_JOB,
@@ -19,9 +18,9 @@ import {
 	MAX_FILES_PER_ORG,
 	MAX_NAME_LENGTH,
 	S3_KNOWLEDGE_PREFIX,
-} from "./constants/knowledge.constants";
-import { KnowledgeRepository } from "./knowledge.repository";
-import { LangChainService } from "./langchain.service";
+} from "../constants/knowledge.constants";
+import { LangChainService } from "../langchain.service";
+import { KnowledgeRepository } from "../repository";
 
 export interface UploadKnowledgeFileInput {
 	organizationId: string;

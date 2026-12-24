@@ -102,6 +102,54 @@ export class AiReplyProcessor extends WorkerHost {
 			return;
 		}
 
+		// 3. Greeting first: if this is the visitor's first message in the
+		// conversation and the org has a greeting configured, send it instead
+		// of going to the knowledge base.
+		const otherMessages = await this.prisma.message.count({
+			where: { conversationId, id: { not: messageId } },
+		});
+		if (otherMessages === 0 && settings.greetingEnabled && settings.greetingText) {
+			const reply = settings.greetingText;
+
+			// 4. Save the AI message, then mirror MessageService.create's inbox
+			// freshness handling (bump updatedAt + drop the cached detail).
+			const message = await this.prisma.message.create({
+				data: {
+					conversationId,
+					senderType: "AI",
+					messageType: "TEXT",
+					content: reply,
+				},
+				include: {
+					replyTo: {
+						select: {
+							id: true,
+							content: true,
+							senderType: true,
+							senderId: true,
+						},
+					},
+				},
+			});
+			await this.prisma.conversation.update({
+				where: { id: conversationId },
+				data: { updatedAt: new Date() },
+			});
+			await this.conversationCache.deleteDetail(organizationId, conversationId);
+
+			// 5. Broadcast so widget + inbox update live.
+			await this.widgetEvents.messageCreated({
+				conversationId,
+				message,
+				organizationId,
+			});
+
+			this.logger.log(
+				`Greeting posted: message ${message.id} in conversation ${conversationId}`,
+			);
+			return;
+		}
+
 		// 3. Answer from the knowledge base; hand off politely when the KB
 		// has nothing relevant. RAG errors propagate so BullMQ retries.
 		const { answer, sources } = await this.knowledgeRagService.answerQuestion(

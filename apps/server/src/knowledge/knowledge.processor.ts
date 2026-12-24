@@ -6,8 +6,8 @@ import {
 	INDEX_FILE_JOB,
 	KNOWLEDGE_QUEUE_NAME,
 } from "./constants/knowledge.constants";
-import { KnowledgeRepository } from "./knowledge.repository";
 import { LangChainService } from "./langchain.service";
+import { KnowledgeRepository } from "./repository";
 
 interface IndexFileJobData {
 	fileId: string;
