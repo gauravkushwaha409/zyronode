@@ -5,8 +5,8 @@ import {
 	NotFoundException,
 	UnprocessableEntityException,
 } from "@nestjs/common";
-import { Prisma } from "../../generated/prisma/client";
-import { PrismaService } from "../../infrastructure/prisma/prisma.service";
+import { Prisma } from "../../../generated/prisma/client";
+import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
 import { CreateTeamDto } from "./dto/create-team.dto";
 import { UpdateTeamDto } from "./dto/update-team.dto";
 

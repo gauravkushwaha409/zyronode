@@ -17,9 +17,6 @@ import { CallsModule } from "./modules/calls/calls.module";
 import { ConversationModule } from "./modules/conversation/conversation.module";
 import { OrganizationModule } from "./modules/organization/organization.module";
 import { RealtimeModule } from "./modules/realtime/realtime.module";
-import { RoleModule } from "./modules/role/role.module";
-import { TeamModule } from "./modules/team/team.module";
-import { TeamInvitationModule } from "./modules/team-invitation/team-invitation.module";
 import { UploadsModule } from "./modules/uploads/uploads.module";
 import { VisitorModule } from "./modules/visitor/visitor.module";
 import { NotificationsModule } from "./shared/notifications/notifications.module";
@@ -53,11 +50,8 @@ const hasObserveCreds = !!observeAppKey && !!observeAppSecret;
 		NotificationsModule,
 		OtpModule,
 		ConversationModule,
-		RoleModule,
 		RealtimeModule,
 		UploadsModule,
-		TeamModule,
-		TeamInvitationModule,
 		VisitorModule,
 		...(hasObserveCreds
 			? [

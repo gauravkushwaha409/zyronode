@@ -4,8 +4,8 @@ import {
 	NotFoundException,
 } from "@nestjs/common";
 import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { CreateRoleDto } from "../../role/dto/create-role.dto";
-import { UpdateRoleDto } from "../../role/dto/update-role.dto";
+import { CreateRoleDto } from "../../organization/role/dto/create-role.dto";
+import { UpdateRoleDto } from "../../organization/role/dto/update-role.dto";
 import { AdminAccessService } from "../common/admin-access.service";
 import { ListRolesQueryDto } from "./dto/list-roles-query.dto";
 

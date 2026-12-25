@@ -15,8 +15,8 @@ import {
 	ApiResponse,
 	ApiTags,
 } from "@nestjs/swagger";
-import { CurrentUser } from "../../common/decorator/current-user.decorator";
-import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
+import { CurrentUser } from "../../../common/decorator/current-user.decorator";
+import { JwtAuthGuard } from "../../../common/gaurds/jwt-auth.guard";
 import { CreateTeamInvitationDto } from "./dto/create-team-invitation.dto";
 import { TeamInvitationEntity } from "./entities/team-invitation.entity";
 import { TeamInvitationService } from "./team-invitation.service";

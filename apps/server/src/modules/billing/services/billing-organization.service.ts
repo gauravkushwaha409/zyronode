@@ -5,7 +5,7 @@ import {
 } from "@nestjs/common";
 import { Plan } from "../../../generated/prisma/client";
 import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { SYSTEM_ROLE_IDS } from "../../role/role.constants";
+import { SYSTEM_ROLE_IDS } from "../../organization/role/role.constants";
 import {
 	PlanInterval,
 	PricedPlan,
