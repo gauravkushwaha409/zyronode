@@ -10,10 +10,10 @@ import { appConfig } from "../../config";
 import { PrismaService } from "../../infrastructure/prisma/prisma.service";
 import { RedisKey } from "../../infrastructure/redis/redis.keys";
 import { RedisService } from "../../infrastructure/redis/redis.service";
-import { SYSTEM_ROLE_IDS } from "../role/role.constants";
 import { CreateOrganizationDto } from "./dto/create-organization.dto";
 import { UpdateOrganizationDto } from "./dto/update-organization.dto";
 import { UpdateSubscriptionDto } from "./dto/update-subscription.dto";
+import { SYSTEM_ROLE_IDS } from "./role/role.constants";
 
 const CURRENT_ORG_COOKIE = "organization";
 const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
