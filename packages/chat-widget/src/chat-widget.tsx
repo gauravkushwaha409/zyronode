@@ -7,7 +7,6 @@ import { useVisitorPresence } from "./hooks/events/ws";
 import {
 	useVisitorSession,
 	VisitorSessionContextProvider,
-	WidgetConversationSseProvider,
 	WidgetQueryProvider,
 	WidgetVisitorSseProvider,
 	WidgetWebSocketProvider,
@@ -38,9 +37,8 @@ export default function ChatWidget() {
 		<VisitorSessionContextProvider organizationId={organizationId}>
 			<WidgetQueryProvider>
 				<VisitorCallContextProvider>
-					<WidgetVisitorSseProvider />
+					<WidgetVisitorSseProvider isWidgetOpen={isWidgetOpen} />
 					<WidgetWebSocketProvider namespace={SOCKET_NAMESPACES.VISITOR}>
-						<WidgetConversationSseProvider isWidgetOpen={isWidgetOpen} />
 						<WidgetPresenceEmitter />
 
 						<WidgetWebSocketProvider namespace={SOCKET_NAMESPACES.AGENT_INBOX}>

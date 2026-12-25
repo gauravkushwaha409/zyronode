@@ -24,7 +24,7 @@ interface VisitorPresenceSseEvent {
  * Ephemeral presence ticks arrive over WebSocket instead - see
  * use-visitor-presence-events.ts.
  *
- * Must be rendered inside <SseProvider>.
+ * Must be rendered inside <SseProvider> (via AgentSseProvider).
  */
 export function useVisitorSseEvents(organizationId: string) {
 	const queryClient = useQueryClient();

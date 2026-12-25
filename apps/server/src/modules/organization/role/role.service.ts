@@ -6,6 +6,8 @@ import {
 	NotFoundException,
 } from "@nestjs/common";
 import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
+import { SseKey } from "../../../infrastructure/sse/keys";
+import { SseService } from "../../../infrastructure/sse/sse.service";
 import { CreateRoleDto } from "./dto/create-role.dto";
 import { UpdateRoleDto } from "./dto/update-role.dto";
 
@@ -30,7 +32,10 @@ const SYSTEM_ROLE_IMMUTABLE = "System roles cannot be modified";
 
 @Injectable()
 export class RoleService {
-	constructor(private readonly prisma: PrismaService) {}
+	constructor(
+		private readonly prisma: PrismaService,
+		private readonly sse: SseService,
+	) {}
 
 	async listRoles(organizationId: string, userId: string) {
 		await this.assertMembership(organizationId, userId);
@@ -120,6 +125,11 @@ export class RoleService {
 			},
 			include: ROLE_INCLUDE,
 		});
+
+		// Live updates follow the permissions read at connect time, so agents
+		// with this role must reconnect.
+		if (dto.permissionIds)
+			this.sse.disconnect([SseKey.role(organizationId, role.id)]);
 
 		return this.flatten(role);
 	}
