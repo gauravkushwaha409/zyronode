@@ -1,6 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { SseKey } from "../../../infrastructure/sse/keys";
 import { SseService } from "../../../infrastructure/sse/sse.service";
+import { agentRoomKey } from "../../../shared/widget-events/agent-rooms";
 import {
 	WIDGET_SSE_EVENTS,
 	type WidgetSseEvent,
@@ -9,7 +10,7 @@ import {
 /**
  * SSE-only publisher for inbox-scoped realtime events.
  *
- * Owned by `inbox/` — keeps all `org:<id>` / `conversation:<id>` SSE
+ * Owned by `inbox/` — keeps all inbox room / `conversation:<id>` SSE
  * fanout for conversation lifecycle inside the inbox bounded context
  * instead of leaking through `visitor/events`.
  *
@@ -23,13 +24,9 @@ export class InboxSsePublisher {
 
 	constructor(private readonly sse: SseService) {}
 
-	/**
-	 * Returns the SSE keys for a given organization ID.
-	 * @param organizationId The ID of the organization.
-	 * @returns An array of SSE keys.
-	 */
-	private orgKeys(organizationId: string): string[] {
-		return [SseKey.org(organizationId)];
+	/** Agents of the organization who can read the inbox. */
+	private inboxKeys(organizationId: string): string[] {
+		return [agentRoomKey(organizationId, "inbox")];
 	}
 
 	private conversationKeys(conversationId: string): string[] {
@@ -61,7 +58,7 @@ export class InboxSsePublisher {
 		scope: { organizationId?: string | null; conversationId?: string },
 	): Promise<void> {
 		const keys: string[] = [];
-		if (scope.organizationId) keys.push(...this.orgKeys(scope.organizationId));
+		if (scope.organizationId) keys.push(...this.inboxKeys(scope.organizationId));
 		if (scope.conversationId)
 			keys.push(...this.conversationKeys(scope.conversationId));
 
@@ -76,7 +73,7 @@ export class InboxSsePublisher {
 		conversation: unknown;
 	}): Promise<void> {
 		await this.emitSse(
-			this.orgKeys(params.organizationId),
+			this.inboxKeys(params.organizationId),
 			WIDGET_SSE_EVENTS.CONVERSATION_CREATED,
 			params.conversation,
 		);
@@ -91,7 +88,7 @@ export class InboxSsePublisher {
 		conversation: unknown;
 	}): Promise<void> {
 		await this.emitSse(
-			this.orgKeys(params.organizationId),
+			this.inboxKeys(params.organizationId),
 			WIDGET_SSE_EVENTS.CONVERSATION_UPDATED,
 			params.conversation,
 		);
@@ -106,7 +103,7 @@ export class InboxSsePublisher {
 		organizationId: string;
 	}): Promise<void> {
 		await this.emitSse(
-			this.orgKeys(params.organizationId),
+			this.inboxKeys(params.organizationId),
 			WIDGET_SSE_EVENTS.CONVERSATION_DELETED,
 			params.conversationId,
 		);

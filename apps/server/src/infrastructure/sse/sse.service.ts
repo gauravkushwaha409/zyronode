@@ -11,6 +11,8 @@ export interface SseClient {
 	/** When set, only deliver events whose name is in this set (module scoping). */
 	events?: Set<string>;
 	write: (chunk: string) => void;
+	/** Ends the connection. The browser then reconnects on its own. */
+	close: () => void;
 }
 
 const HEARTBEAT_MS = 15_000;
@@ -58,6 +60,16 @@ export class SseService implements OnModuleInit, OnModuleDestroy {
 			const match = keys.some((key) => client.keys.has(key));
 			if (match && (!client.events || client.events.has(event))) {
 				this.sendTo(client, event, data);
+			}
+		}
+	}
+
+	/** Close every connection that holds one of the keys. */
+	disconnect(keys: string[]): void {
+		for (const client of [...this.clients.values()]) {
+			if (keys.some((key) => client.keys.has(key))) {
+				this.unregister(client.id);
+				client.close();
 			}
 		}
 	}

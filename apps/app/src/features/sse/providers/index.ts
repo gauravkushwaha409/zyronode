@@ -1,1 +1,1 @@
-export * from "./inbox-sse-provider";
+export * from "./agent-sse-provider";
