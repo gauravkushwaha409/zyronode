@@ -16,9 +16,9 @@ import {
 	ApiResponse,
 	ApiTags,
 } from "@nestjs/swagger";
-import { CurrentUser } from "../../common/decorator/current-user.decorator";
-import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
-import { WidgetEventsPublisher } from "../../shared/widget-events/widget-events.publisher";
+import { CurrentUser } from "../../../common/decorator/current-user.decorator";
+import { JwtAuthGuard } from "../../../common/gaurds/jwt-auth.guard";
+import { WidgetEventsPublisher } from "../../../shared/widget-events/widget-events.publisher";
 import { EditMessageDto } from "./dto/edit-message.dto";
 import { ListMessagesDto } from "./dto/list-messages.dto";
 import { SendMessageDto } from "./dto/send-message.dto";

@@ -24,7 +24,7 @@ import { PrismaService } from "../../infrastructure/prisma/prisma.service";
 import { RedisService } from "../../infrastructure/redis/redis.service";
 import { PushNotifierService } from "../../shared/notifications/push-notifier.service";
 import { WidgetEventsPublisher } from "../../shared/widget-events/widget-events.publisher";
-import { MessageService } from "../message/message.service";
+import { MessageService } from "../conversation/message/message.service";
 import {
 	CALL_PRESENCE_TTL_SECONDS,
 	callKey,

@@ -2,7 +2,7 @@
  * Reusable cursor pagination types — backend-agnostic, used across all
  * cursor-paginated lists (inbox, visitors, messages, etc.).
  *
- * Backend contract (see apps/server/src/modules/inbox/inbox.service.ts):
+ * Backend contract (see apps/server/src/modules/conversation/inbox/inbox.service.ts):
  *   GET /inbox/conversations?cursor=<base64>&direction=next&limit=20
  *   → { data: { conversations: T[], pagination: CursorPaginationMeta } }
  *

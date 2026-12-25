@@ -23,11 +23,11 @@ import { WidgetEventsPublisher } from "../../shared/widget-events/widget-events.
 import { CallsService } from "../calls/calls.service";
 import { VisitorCallTokenDto } from "../calls/dto/call.dto";
 import { TurnService } from "../calls/turn.service";
-import { ConversationService } from "../inbox/conversation.service";
-import { CreateConversationDto } from "../inbox/dto/create-conversation.dto";
-import { ListMessagesDto } from "../message/dto/list-messages.dto";
-import { SendMessageDto } from "../message/dto/send-message.dto";
-import { MessageService } from "../message/message.service";
+import { ConversationService } from "../conversation/inbox/conversation.service";
+import { CreateConversationDto } from "../conversation/inbox/dto/create-conversation.dto";
+import { ListMessagesDto } from "../conversation/message/dto/list-messages.dto";
+import { SendMessageDto } from "../conversation/message/dto/send-message.dto";
+import { MessageService } from "../conversation/message/message.service";
 import { StartVisitorSessionDto } from "./dto/start-visitor-session.dto";
 import { VISITOR_SESSION_COOKIE } from "./visitor.controller";
 import { VisitorService } from "./visitor.service";

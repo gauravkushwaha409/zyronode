@@ -18,9 +18,9 @@ import {
 	ApiResponse,
 	ApiTags,
 } from "@nestjs/swagger";
-import { CurrentUser } from "../../common/decorator/current-user.decorator";
-import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
-import { PrismaService } from "../../infrastructure/prisma/prisma.service";
+import { CurrentUser } from "../../../common/decorator/current-user.decorator";
+import { JwtAuthGuard } from "../../../common/gaurds/jwt-auth.guard";
+import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
 import { ConversationService } from "./conversation.service";
 import { CreateConversationDto } from "./dto/create-conversation.dto";
 import { ListInboxConversationsDto } from "./dto/list-inbox-conversations.dto";
