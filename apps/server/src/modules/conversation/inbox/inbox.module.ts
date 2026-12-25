@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
-import { AppJwtModule } from "../../infrastructure/jwt/app-jwt.module";
-import { SseModule } from "../../infrastructure/sse/sse.module";
-import { ConversationCacheModule } from "../../shared/conversation-cache/conversation-cache.module";
-import { WidgetEventsModule } from "../../shared/widget-events/widget-events.module";
+import { AppJwtModule } from "../../../infrastructure/jwt/app-jwt.module";
+import { SseModule } from "../../../infrastructure/sse/sse.module";
+import { ConversationCacheModule } from "../../../shared/conversation-cache/conversation-cache.module";
+import { WidgetEventsModule } from "../../../shared/widget-events/widget-events.module";
 import { MessageModule } from "../message/message.module";
 import { AgentVisitorsGateway } from "./agent-visitors.gateway";
 import { ConversationRepository } from "./conversation.repository";

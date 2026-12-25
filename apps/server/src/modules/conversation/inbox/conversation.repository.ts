@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import type { Prisma } from "../../generated/prisma/client";
-import { PrismaService } from "../../infrastructure/prisma/prisma.service";
+import type { Prisma } from "../../../generated/prisma/client";
+import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
 
 export const conversationDetailInclude = {
 	messages: {

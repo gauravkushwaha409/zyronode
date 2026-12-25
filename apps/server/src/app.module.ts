@@ -14,8 +14,7 @@ import { AiModule } from "./modules/ai/ai.module";
 import { AuthModule } from "./modules/auth/auth.module";
 import { BillingModule } from "./modules/billing/billing.module";
 import { CallsModule } from "./modules/calls/calls.module";
-import { InboxModule } from "./modules/inbox/inbox.module";
-import { MessageModule } from "./modules/message/message.module";
+import { ConversationModule } from "./modules/conversation/conversation.module";
 import { OrganizationModule } from "./modules/organization/organization.module";
 import { RealtimeModule } from "./modules/realtime/realtime.module";
 import { RoleModule } from "./modules/role/role.module";
@@ -53,8 +52,7 @@ const hasObserveCreds = !!observeAppKey && !!observeAppSecret;
 		OrganizationModule,
 		NotificationsModule,
 		OtpModule,
-		MessageModule,
-		InboxModule,
+		ConversationModule,
 		RoleModule,
 		RealtimeModule,
 		UploadsModule,

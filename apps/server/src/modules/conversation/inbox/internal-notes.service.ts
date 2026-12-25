@@ -3,9 +3,9 @@ import {
 	Injectable,
 	NotFoundException,
 } from "@nestjs/common";
-import { PrismaService } from "../../infrastructure/prisma/prisma.service";
-import { ConversationCacheService } from "../../shared/conversation-cache/conversation-cache.service";
-import { WIDGET_SSE_EVENTS } from "../../shared/widget-events/widget-event.types";
+import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
+import { ConversationCacheService } from "../../../shared/conversation-cache/conversation-cache.service";
+import { WIDGET_SSE_EVENTS } from "../../../shared/widget-events/widget-event.types";
 import { InboxSsePublisher } from "./inbox-sse.publisher";
 
 function encodeNoteCursor(note: { createdAt: Date; id: string }): string {

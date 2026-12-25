@@ -4,14 +4,14 @@ import {
 	Injectable,
 	NotFoundException,
 } from "@nestjs/common";
-import { PrismaService } from "../../infrastructure/prisma/prisma.service";
-import { RedisKey } from "../../infrastructure/redis/redis.keys";
-import { RedisService } from "../../infrastructure/redis/redis.service";
-import { ConversationCacheService } from "../../shared/conversation-cache/conversation-cache.service";
+import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
+import { RedisKey } from "../../../infrastructure/redis/redis.keys";
+import { RedisService } from "../../../infrastructure/redis/redis.service";
+import { ConversationCacheService } from "../../../shared/conversation-cache/conversation-cache.service";
 import {
 	conversationListInclude,
 	toConversationListItem,
-} from "../../shared/widget-events/conversation-list-item.mapper";
+} from "../../../shared/widget-events/conversation-list-item.mapper";
 import { ConversationReadService } from "./conversation-read.service";
 import { InboxSsePublisher } from "./inbox-sse.publisher";
 

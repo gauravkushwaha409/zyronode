@@ -11,11 +11,11 @@ import {
 	WebSocketServer,
 } from "@nestjs/websockets";
 import { Server, Socket } from "socket.io";
-import { resolveSocketUser } from "../../common/auth/socket-user";
-import { getCorsOrigins } from "../../common/cors";
-import { SseKey } from "../../infrastructure/sse/keys";
-import { WebsocketService } from "../../infrastructure/websocket/websocket.service";
-import { WidgetEventsPublisher } from "../../shared/widget-events/widget-events.publisher";
+import { resolveSocketUser } from "../../../common/auth/socket-user";
+import { getCorsOrigins } from "../../../common/cors";
+import { SseKey } from "../../../infrastructure/sse/keys";
+import { WebsocketService } from "../../../infrastructure/websocket/websocket.service";
+import { WidgetEventsPublisher } from "../../../shared/widget-events/widget-events.publisher";
 import { MessageService } from "../message/message.service";
 import { ConversationService } from "./conversation.service";
 

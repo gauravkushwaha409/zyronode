@@ -1,10 +1,10 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { SseKey } from "../../infrastructure/sse/keys";
-import { SseService } from "../../infrastructure/sse/sse.service";
+import { SseKey } from "../../../infrastructure/sse/keys";
+import { SseService } from "../../../infrastructure/sse/sse.service";
 import {
 	WIDGET_SSE_EVENTS,
 	type WidgetSseEvent,
-} from "../../shared/widget-events/widget-event.types";
+} from "../../../shared/widget-events/widget-event.types";
 
 /**
  * SSE-only publisher for inbox-scoped realtime events.
