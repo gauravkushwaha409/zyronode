@@ -26,7 +26,8 @@ import { agentRoomKeys } from "../../shared/widget-events/agent-rooms";
 import { WIDGET_SSE_EVENTS } from "../../shared/widget-events/widget-event.types";
 import { SYSTEM_ROLE_IDS } from "../organization/role/role.constants";
 
-const VISITOR_CONVERSATION_EVENTS = new Set([
+/** The only events a visitor may receive; all others are for agents. */
+const VISITOR_EVENTS = new Set([
 	WIDGET_SSE_EVENTS.MESSAGE_CREATED,
 	WIDGET_SSE_EVENTS.CONVERSATION_UPDATED,
 ]);
@@ -102,75 +103,56 @@ export class SseController {
 	}
 
 	/**
-	 * Visitor SSE stream - scoped to a single conversation
-	 * Send conversation event to visitor in particular conversation
-	 * @param conversationId
-	 * @param res
-	 */
-	@Get("visitor/conversation/:conversationId")
-	@ApiOperation({
-		summary: "Visitor SSE stream - scoped to a single conversation",
-	})
-	@ApiParam({ name: "conversationId", description: "Conversation ID" })
-	@ApiQuery({
-		name: "visitorId",
-		description: "Visitor ID owning the conversation (enables visitor-only key)",
-		required: false,
-	})
-	@ApiResponse({ status: 200, description: "SSE stream opened" })
-	@ApiResponse({ status: 404, description: "Conversation not found" })
-	async visitorStream(
-		@Param("conversationId") conversationId: string,
-		@Query("visitorId") visitorId: string | undefined,
-		@Res() res: Response,
-	) {
-		const conversation = await this.prisma.conversation.findFirst({
-			where: { id: conversationId, deletedAt: null },
-			select: { id: true, visitorId: true },
-		});
-		if (!conversation) {
-			throw new NotFoundException("Conversation not found");
-		}
-		if (visitorId && visitorId !== conversation.visitorId) {
-			throw new ForbiddenException("visitorId does not match conversation");
-		}
-
-		const keys: string[] = [SseKey.conversation(conversationId)];
-		if (visitorId) keys.push(SseKey.visitor(visitorId));
-
-		this.openStream(res, keys, VISITOR_CONVERSATION_EVENTS);
-	}
-
-	/**
-	 * Visitor SSE stream - scoped to a single visitor (public, pre-conversation)
-	 * Send visitor event to visitor before conversation is created
+	 * Visitor SSE stream - live updates of one visitor (public).
+	 * Opens before a conversation exists and covers every conversation the
+	 * visitor starts later.
 	 * @param visitorId
+	 * @param conversationId Conversation the browser restored. It can belong to
+	 * an earlier visitor, because the browser may have lost the session cookie.
 	 * @param res
 	 */
 	@Get("visitor/:visitorId")
 	@ApiOperation({
-		summary:
-			"Visitor SSE stream - scoped to a single visitor (public, pre-conversation)",
+		summary: "Visitor SSE stream - live updates of one visitor (public)",
 	})
 	@ApiParam({
 		name: "visitorId",
 		description: "Visitor ID (from session start)",
 	})
+	@ApiQuery({
+		name: "conversationId",
+		description: "Conversation restored by the browser, if any",
+		required: false,
+	})
 	@ApiResponse({ status: 200, description: "SSE stream opened" })
 	@ApiResponse({ status: 404, description: "Visitor not found" })
-	async visitorStreamByVisitor(
+	async visitorStream(
 		@Param("visitorId") visitorId: string,
+		@Query("conversationId") conversationId: string | undefined,
 		@Res() res: Response,
 	) {
-		const visitor = await this.prisma.visitor.findFirst({
+		const visitor = await this.prisma.visitor.findUnique({
 			where: { id: visitorId },
-			select: { id: true },
+			select: { organizationId: true },
 		});
 		if (!visitor) {
 			throw new NotFoundException("Visitor not found");
 		}
 
-		this.openStream(res, [SseKey.visitor(visitorId)]);
+		const keys: string[] = [SseKey.visitor(visitorId)];
+		if (conversationId) {
+			const conversation = await this.prisma.conversation.findFirst({
+				where: {
+					id: conversationId,
+					organizationId: visitor.organizationId,
+					deletedAt: null,
+				},
+				select: { id: true },
+			});
+			if (conversation) keys.push(SseKey.conversation(conversation.id));
+		}
+
+		this.openStream(res, keys, VISITOR_EVENTS);
 	}
 
 	/**

@@ -2,7 +2,6 @@ import { CONFIG } from ".";
 
 export const SSE_ENDPOINTS = {
 	AGENT_STREAM: "/sse/agent",
-	CONVERSATION_STREAM: "/sse/visitor/conversation",
 } as const;
 
 /**

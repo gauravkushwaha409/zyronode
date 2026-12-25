@@ -58,13 +58,16 @@ export class WidgetEventsPublisher {
 		return [SseKey.visitor(visitorId)];
 	}
 
+	/** Everyone who follows a message: agents, and the visitor's one stream. */
 	private widgetKeys(
-		organizationId: string | null,
+		scope: { organizationId: string | null; visitorId: string | null },
 		conversationId: string,
 	): string[] {
-		return organizationId
-			? [...this.inboxKeys(organizationId), SseKey.conversation(conversationId)]
-			: [SseKey.conversation(conversationId)];
+		return [
+			...(scope.organizationId ? this.inboxKeys(scope.organizationId) : []),
+			...(scope.visitorId ? this.visitorKeys(scope.visitorId) : []),
+			...this.conversationKeys(conversationId),
+		];
 	}
 
 	/** Agents of the organization who can see visitors. */
@@ -153,16 +156,18 @@ export class WidgetEventsPublisher {
 		await this.emitSse(keys.length ? keys : ["__no_key__"], sseEvent, data);
 	}
 
-	/** Resolve organizationId from conversation when caller doesn't have it. Centralizes the Prisma lookup that was duplicated in 3 controllers. */
-	private async resolveOrgId(conversationId: string): Promise<string | null> {
+	/** Organization and visitor of a conversation. Centralizes the Prisma lookup that was duplicated in 3 controllers. */
+	private async resolveScope(
+		conversationId: string,
+	): Promise<{ organizationId: string | null; visitorId: string | null }> {
 		try {
 			const conversation = await this.prisma.conversation.findFirst({
 				where: { id: conversationId, deletedAt: null },
-				select: { organizationId: true },
+				select: { organizationId: true, visitorId: true },
 			});
-			return conversation?.organizationId ?? null;
+			return conversation ?? { organizationId: null, visitorId: null };
 		} catch {
-			return null;
+			return { organizationId: null, visitorId: null };
 		}
 	}
 
@@ -174,15 +179,19 @@ export class WidgetEventsPublisher {
 		message: unknown;
 		organizationId?: string | null;
 	}): Promise<void> {
+		const scope = await this.resolveScope(params.conversationId);
 		const orgId =
 			params.organizationId !== undefined
 				? params.organizationId
-				: await this.resolveOrgId(params.conversationId);
+				: scope.organizationId;
 		const data = {
 			conversation: { id: params.conversationId },
 			message: params.message,
 		};
-		const keys = this.widgetKeys(orgId, params.conversationId);
+		const keys = this.widgetKeys(
+			{ organizationId: orgId, visitorId: scope.visitorId },
+			params.conversationId,
+		);
 		this.emitWs({
 			conversationId: params.conversationId,
 			organizationId: orgId,
@@ -236,15 +245,19 @@ export class WidgetEventsPublisher {
 		message: unknown;
 		organizationId?: string | null;
 	}): Promise<void> {
+		const scope = await this.resolveScope(params.conversationId);
 		const orgId =
 			params.organizationId !== undefined
 				? params.organizationId
-				: await this.resolveOrgId(params.conversationId);
+				: scope.organizationId;
 		const data = {
 			conversation: { id: params.conversationId },
 			message: params.message,
 		};
-		const keys = this.widgetKeys(orgId, params.conversationId);
+		const keys = this.widgetKeys(
+			{ organizationId: orgId, visitorId: scope.visitorId },
+			params.conversationId,
+		);
 		this.emitWs({
 			conversationId: params.conversationId,
 			organizationId: orgId,
@@ -260,15 +273,19 @@ export class WidgetEventsPublisher {
 		messageId: string;
 		organizationId?: string | null;
 	}): Promise<void> {
+		const scope = await this.resolveScope(params.conversationId);
 		const orgId =
 			params.organizationId !== undefined
 				? params.organizationId
-				: await this.resolveOrgId(params.conversationId);
+				: scope.organizationId;
 		const data = {
 			conversation: { id: params.conversationId },
 			messageId: params.messageId,
 		};
-		const keys = this.widgetKeys(orgId, params.conversationId);
+		const keys = this.widgetKeys(
+			{ organizationId: orgId, visitorId: scope.visitorId },
+			params.conversationId,
+		);
 		this.emitWs({
 			conversationId: params.conversationId,
 			organizationId: orgId,
@@ -421,7 +438,7 @@ export class WidgetEventsPublisher {
 		const orgId =
 			params.organizationId !== undefined
 				? params.organizationId
-				: await this.resolveOrgId(params.conversationId);
+				: (await this.resolveScope(params.conversationId)).organizationId;
 		const keys = orgId
 			? this.inboxKeys(orgId)
 			: this.conversationKeys(params.conversationId);
@@ -446,7 +463,7 @@ export class WidgetEventsPublisher {
 		const orgId =
 			params.organizationId !== undefined
 				? params.organizationId
-				: await this.resolveOrgId(params.conversationId);
+				: (await this.resolveScope(params.conversationId)).organizationId;
 		const data = params.conversation;
 		const keys = orgId
 			? this.inboxKeys(orgId)
@@ -485,9 +502,9 @@ export class WidgetEventsPublisher {
 	/**
 	 * Pre-conversation push to a specific visitor.
 	 * Widget opens `GET /sse/visitor/:visitorId` immediately after session-start,
-	 * so this can deliver welcome prompts, assignment notices, or any info before
-	 * a conversation exists. Publishes to `visitor:${visitorId}` (and the visitors
-	 * room of the organization if given).
+	 * so this can deliver welcome prompts before a conversation exists. Publishes
+	 * to `visitor:${visitorId}` (and the visitors room of the organization if
+	 * given). The visitor receives only events in VISITOR_EVENTS (SseController).
 	 */
 	async publishToVisitor(params: {
 		visitorId: string;

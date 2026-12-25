@@ -1,4 +1,4 @@
-import { ForbiddenException } from "@nestjs/common";
+import { ForbiddenException, NotFoundException } from "@nestjs/common";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SseKey } from "../../infrastructure/sse/keys";
 import { SseService } from "../../infrastructure/sse/sse.service";
@@ -16,6 +16,27 @@ function role(id: string, ...keys: string[]) {
 	return { id, permissions: keys.map((key) => ({ permission: { key } })) };
 }
 
+/** A response that records what the browser receives. */
+function fakeResponse() {
+	const onClose: (() => void)[] = [];
+	const received: string[] = [];
+	const res = {
+		setHeader: vi.fn(),
+		write: (chunk: string) => received.push(chunk),
+		on: (_event: string, handler: () => void) => onClose.push(handler),
+		end: vi.fn(() => {
+			for (const handler of onClose) handler();
+		}),
+	};
+	return {
+		res,
+		events: () =>
+			received
+				.map((chunk) => /^event: (.*)$/m.exec(chunk)?.[1])
+				.filter((event) => event !== "connected"),
+	};
+}
+
 describe("SseController.agentStream", () => {
 	let sse: SseService;
 	const findUnique = vi.fn();
@@ -23,27 +44,12 @@ describe("SseController.agentStream", () => {
 	/** Opens the stream for a member and returns what the browser receives. */
 	async function connect(membership: unknown, organizationId = ORG) {
 		findUnique.mockResolvedValueOnce(membership);
-		const onClose: (() => void)[] = [];
-		const received: string[] = [];
-		const res = {
-			setHeader: vi.fn(),
-			write: (chunk: string) => received.push(chunk),
-			on: (_event: string, handler: () => void) => onClose.push(handler),
-			end: vi.fn(() => {
-				for (const handler of onClose) handler();
-			}),
-		};
+		const response = fakeResponse();
 		const controller = new SseController(sse, {
 			organizationMember: { findUnique },
 		} as never);
-		await controller.agentStream(organizationId, "user-1", res as never);
-		return {
-			res,
-			events: () =>
-				received
-					.map((chunk) => /^event: (.*)$/m.exec(chunk)?.[1])
-					.filter((event) => event !== "connected"),
-		};
+		await controller.agentStream(organizationId, "user-1", response.res as never);
+		return response;
 	}
 
 	async function publishToEveryRoom() {
@@ -112,5 +118,88 @@ describe("SseController.agentStream", () => {
 
 		expect(here.res.end).toHaveBeenCalledOnce();
 		expect(elsewhere.res.end).not.toHaveBeenCalled();
+	});
+});
+
+describe("SseController.visitorStream", () => {
+	let sse: SseService;
+	const visitor = { findUnique: vi.fn() };
+	const conversation = { findFirst: vi.fn() };
+
+	async function connect(conversationId?: string) {
+		const response = fakeResponse();
+		const controller = new SseController(sse, {
+			visitor,
+			conversation,
+		} as never);
+		await controller.visitorStream(
+			"visitor-1",
+			conversationId,
+			response.res as never,
+		);
+		return response;
+	}
+
+	beforeEach(() => {
+		sse = new SseService();
+		visitor.findUnique.mockReset().mockResolvedValue({ organizationId: ORG });
+		conversation.findFirst.mockReset().mockResolvedValue(null);
+	});
+
+	it("delivers messages of this visitor only", async () => {
+		const stream = await connect();
+		await sse.publish([SseKey.visitor("visitor-1")], "message.created", {});
+		await sse.publish([SseKey.visitor("visitor-2")], "message.created", {});
+		expect(stream.events()).toEqual(["message.created"]);
+	});
+
+	it("keeps agent-only events from the visitor", async () => {
+		const stream = await connect();
+		await sse.publish([SseKey.visitor("visitor-1")], "visitor.updated", {});
+		await sse.publish([SseKey.visitor("visitor-1")], "visitor.assigned", {});
+		expect(stream.events()).toEqual([]);
+	});
+
+	it("follows a restored conversation that an earlier session started", async () => {
+		conversation.findFirst.mockResolvedValue({ id: "conversation-1" });
+		const stream = await connect("conversation-1");
+		await sse.publish(
+			[SseKey.visitor("visitor-old"), SseKey.conversation("conversation-1")],
+			"message.created",
+			{},
+		);
+		expect(stream.events()).toEqual(["message.created"]);
+		expect(conversation.findFirst).toHaveBeenCalledWith(
+			expect.objectContaining({
+				where: {
+					id: "conversation-1",
+					organizationId: ORG,
+					deletedAt: null,
+				},
+			}),
+		);
+	});
+
+	it("sends an event once when both keys match", async () => {
+		conversation.findFirst.mockResolvedValue({ id: "conversation-1" });
+		const stream = await connect("conversation-1");
+		await sse.publish(
+			[SseKey.visitor("visitor-1"), SseKey.conversation("conversation-1")],
+			"message.created",
+			{},
+		);
+		expect(stream.events()).toEqual(["message.created"]);
+	});
+
+	it("stays open without a conversation that no longer exists", async () => {
+		const stream = await connect("deleted");
+		await sse.publish([SseKey.conversation("deleted")], "message.created", {});
+		await sse.publish([SseKey.visitor("visitor-1")], "message.created", {});
+		expect(stream.events()).toEqual(["message.created"]);
+	});
+
+	it("rejects an unknown visitor", async () => {
+		visitor.findUnique.mockResolvedValue(null);
+		await expect(connect()).rejects.toBeInstanceOf(NotFoundException);
 	});
 });
