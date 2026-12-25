@@ -11,12 +11,10 @@ import { RedisModule } from "./infrastructure/redis/redis.module";
 import { WebsocketModule } from "./infrastructure/websocket/websocket.module";
 import { AdminModule } from "./modules/admin/admin.module";
 import { AiModule } from "./modules/ai/ai.module";
-import { AiReplyModule } from "./modules/ai-reply/ai-reply.module";
 import { AuthModule } from "./modules/auth/auth.module";
 import { BillingModule } from "./modules/billing/billing.module";
 import { CallsModule } from "./modules/calls/calls.module";
 import { InboxModule } from "./modules/inbox/inbox.module";
-import { KnowledgeModule } from "./modules/knowledge/knowledge.module";
 import { MessageModule } from "./modules/message/message.module";
 import { OrganizationModule } from "./modules/organization/organization.module";
 import { RealtimeModule } from "./modules/realtime/realtime.module";
@@ -25,7 +23,6 @@ import { TeamModule } from "./modules/team/team.module";
 import { TeamInvitationModule } from "./modules/team-invitation/team-invitation.module";
 import { UploadsModule } from "./modules/uploads/uploads.module";
 import { VisitorModule } from "./modules/visitor/visitor.module";
-import { AiBehaviorModule } from "./shared/ai-behavior/ai-behavior.module";
 import { NotificationsModule } from "./shared/notifications/notifications.module";
 import { OtpModule } from "./shared/otp/otp.module";
 
@@ -51,8 +48,6 @@ const hasObserveCreds = !!observeAppKey && !!observeAppSecret;
 		AuthModule,
 		AdminModule,
 		AiModule,
-		AiBehaviorModule,
-		AiReplyModule,
 		CallsModule,
 		BillingModule,
 		OrganizationModule,
@@ -60,7 +55,6 @@ const hasObserveCreds = !!observeAppKey && !!observeAppSecret;
 		OtpModule,
 		MessageModule,
 		InboxModule,
-		KnowledgeModule,
 		RoleModule,
 		RealtimeModule,
 		UploadsModule,

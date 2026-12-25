@@ -13,7 +13,7 @@ import {
 	AI_REPLY_JOB_ATTEMPTS,
 	AI_REPLY_JOB_RETRY_DELAY_MS,
 	AI_REPLY_QUEUE_NAME,
-} from "../ai-reply/constants/ai-reply.constants";
+} from "../ai/reply/constants/ai-reply.constants";
 import { SendMessageDto } from "./dto/send-message.dto";
 
 function encodeMessageCursor(message: { createdAt: Date; id: string }): string {

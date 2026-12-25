@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
+import { KnowledgeModule } from "../../ai/knowledge/knowledge.module";
 import { AuthModule } from "../../auth/auth.module";
-import { KnowledgeModule } from "../../knowledge/knowledge.module";
 import { AdminKnowledgeController } from "./admin-knowledge.controller";
 import { AdminKnowledgeService } from "./admin-knowledge.service";
 
