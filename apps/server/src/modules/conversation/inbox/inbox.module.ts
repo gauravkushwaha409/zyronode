@@ -6,7 +6,6 @@ import { WidgetEventsModule } from "../../../shared/widget-events/widget-events.
 import { MessageModule } from "../message/message.module";
 import { InboxController } from "./controllers/inbox.controller";
 import { InternalNotesController } from "./controllers/internal-notes.controller";
-import { AgentVisitorsGateway } from "./gateways/agent-visitors.gateway";
 import { InboxGateway } from "./gateways/inbox.gateway";
 import { InboxSsePublisher } from "./publishers/inbox-sse.publisher";
 import { ConversationRepository } from "./repositories/conversation.repository";
@@ -30,7 +29,6 @@ import { InternalNotesService } from "./services/internal-notes.service";
 		ConversationRepository,
 		ConversationReadService,
 		InboxGateway,
-		AgentVisitorsGateway,
 		InboxSsePublisher,
 		InternalNotesService,
 	],
