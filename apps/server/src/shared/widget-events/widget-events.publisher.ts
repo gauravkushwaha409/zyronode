@@ -6,6 +6,7 @@ import { SseKey } from "../../infrastructure/sse/keys";
 import { SseService } from "../../infrastructure/sse/sse.service";
 import { WebsocketService } from "../../infrastructure/websocket/websocket.service";
 import { PushNotifierService } from "../notifications/push-notifier.service";
+import { type AgentRoom, agentRoomKey } from "./agent-rooms";
 import {
 	conversationListInclude,
 	toConversationListItem,
@@ -44,8 +45,9 @@ export class WidgetEventsPublisher {
 
 	/* ───────────────────────── key helpers — centralized in infrastructure/sse/keys.ts ───────────────────────── */
 
-	private orgKeys(organizationId: string): string[] {
-		return [SseKey.org(organizationId)];
+	/** Agents of the organization who can read the inbox. */
+	private inboxKeys(organizationId: string): string[] {
+		return [agentRoomKey(organizationId, "inbox")];
 	}
 
 	private conversationKeys(conversationId: string): string[] {
@@ -56,17 +58,25 @@ export class WidgetEventsPublisher {
 		return [SseKey.visitor(visitorId)];
 	}
 
+	/** Everyone who follows a message: agents, and the visitor's one stream. */
 	private widgetKeys(
-		organizationId: string | null,
+		scope: { organizationId: string | null; visitorId: string | null },
 		conversationId: string,
 	): string[] {
-		return organizationId
-			? [SseKey.org(organizationId), SseKey.conversation(conversationId)]
-			: [SseKey.conversation(conversationId)];
+		return [
+			...(scope.organizationId ? this.inboxKeys(scope.organizationId) : []),
+			...(scope.visitorId ? this.visitorKeys(scope.visitorId) : []),
+			...this.conversationKeys(conversationId),
+		];
+	}
+
+	/** Agents of the organization who can see visitors. */
+	private visitorsKeys(organizationId: string): string[] {
+		return [agentRoomKey(organizationId, "visitors")];
 	}
 
 	private visitorScopeKeys(organizationId: string, visitorId: string): string[] {
-		return [SseKey.org(organizationId), SseKey.visitor(visitorId)];
+		return [...this.visitorsKeys(organizationId), SseKey.visitor(visitorId)];
 	}
 
 	/* ──────────────────────── transport core ──────────────────────── */
@@ -117,17 +127,23 @@ export class WidgetEventsPublisher {
 
 	/**
 	 * Generic dual emit: resolves WS name via SSE_TO_WS_EVENT_MAP, emits to WS
-	 * (org + conversation) and SSE (union keys). Prefer typed methods below
+	 * (org + conversation) and SSE (agent room + conversation). Prefer typed methods below
 	 * for discoverability; this is the escape hatch for new events.
 	 */
 	async emit(
 		sseEvent: WidgetSseEvent,
 		data: unknown,
-		scope: { organizationId?: string | null; conversationId?: string },
+		scope: {
+			organizationId?: string | null;
+			/** Which agents of the organization receive the SSE event. */
+			room: AgentRoom;
+			conversationId?: string;
+		},
 	): Promise<void> {
 		const wsEvent = SSE_TO_WS_EVENT_MAP[sseEvent] ?? sseEvent;
 		const keys: string[] = [];
-		if (scope.organizationId) keys.push(...this.orgKeys(scope.organizationId));
+		if (scope.organizationId)
+			keys.push(agentRoomKey(scope.organizationId, scope.room));
 		if (scope.conversationId)
 			keys.push(...this.conversationKeys(scope.conversationId));
 
@@ -140,16 +156,18 @@ export class WidgetEventsPublisher {
 		await this.emitSse(keys.length ? keys : ["__no_key__"], sseEvent, data);
 	}
 
-	/** Resolve organizationId from conversation when caller doesn't have it. Centralizes the Prisma lookup that was duplicated in 3 controllers. */
-	private async resolveOrgId(conversationId: string): Promise<string | null> {
+	/** Organization and visitor of a conversation. Centralizes the Prisma lookup that was duplicated in 3 controllers. */
+	private async resolveScope(
+		conversationId: string,
+	): Promise<{ organizationId: string | null; visitorId: string | null }> {
 		try {
 			const conversation = await this.prisma.conversation.findFirst({
 				where: { id: conversationId, deletedAt: null },
-				select: { organizationId: true },
+				select: { organizationId: true, visitorId: true },
 			});
-			return conversation?.organizationId ?? null;
+			return conversation ?? { organizationId: null, visitorId: null };
 		} catch {
-			return null;
+			return { organizationId: null, visitorId: null };
 		}
 	}
 
@@ -161,15 +179,19 @@ export class WidgetEventsPublisher {
 		message: unknown;
 		organizationId?: string | null;
 	}): Promise<void> {
+		const scope = await this.resolveScope(params.conversationId);
 		const orgId =
 			params.organizationId !== undefined
 				? params.organizationId
-				: await this.resolveOrgId(params.conversationId);
+				: scope.organizationId;
 		const data = {
 			conversation: { id: params.conversationId },
 			message: params.message,
 		};
-		const keys = this.widgetKeys(orgId, params.conversationId);
+		const keys = this.widgetKeys(
+			{ organizationId: orgId, visitorId: scope.visitorId },
+			params.conversationId,
+		);
 		this.emitWs({
 			conversationId: params.conversationId,
 			organizationId: orgId,
@@ -223,15 +245,19 @@ export class WidgetEventsPublisher {
 		message: unknown;
 		organizationId?: string | null;
 	}): Promise<void> {
+		const scope = await this.resolveScope(params.conversationId);
 		const orgId =
 			params.organizationId !== undefined
 				? params.organizationId
-				: await this.resolveOrgId(params.conversationId);
+				: scope.organizationId;
 		const data = {
 			conversation: { id: params.conversationId },
 			message: params.message,
 		};
-		const keys = this.widgetKeys(orgId, params.conversationId);
+		const keys = this.widgetKeys(
+			{ organizationId: orgId, visitorId: scope.visitorId },
+			params.conversationId,
+		);
 		this.emitWs({
 			conversationId: params.conversationId,
 			organizationId: orgId,
@@ -247,15 +273,19 @@ export class WidgetEventsPublisher {
 		messageId: string;
 		organizationId?: string | null;
 	}): Promise<void> {
+		const scope = await this.resolveScope(params.conversationId);
 		const orgId =
 			params.organizationId !== undefined
 				? params.organizationId
-				: await this.resolveOrgId(params.conversationId);
+				: scope.organizationId;
 		const data = {
 			conversation: { id: params.conversationId },
 			messageId: params.messageId,
 		};
-		const keys = this.widgetKeys(orgId, params.conversationId);
+		const keys = this.widgetKeys(
+			{ organizationId: orgId, visitorId: scope.visitorId },
+			params.conversationId,
+		);
 		this.emitWs({
 			conversationId: params.conversationId,
 			organizationId: orgId,
@@ -278,7 +308,7 @@ export class WidgetEventsPublisher {
 			data: data as unknown as Record<string, unknown>,
 		});
 		await this.emitSse(keys, WIDGET_SSE_EVENTS.VISITOR_CONNECTED, data);
-		// If visitor has conversation(s), notify inbox (agent/inbox SSE + WS org room)
+		// If visitor has conversation(s), notify the inbox room
 		// so conversation list can flip `visitor.isOnline` without refetch.
 		await this.emitConversationPresenceForVisitor(
 			organizationId,
@@ -307,7 +337,7 @@ export class WidgetEventsPublisher {
 	}
 
 	/**
-	 * Check if visitor has any active conversation and emit to agent/inbox
+	 * Check if visitor has any active conversation and emit to the inbox room
 	 * so conversation list can flip `visitor.isOnline` without refetch.
 	 */
 	private async emitConversationPresenceForVisitor(
@@ -329,7 +359,7 @@ export class WidgetEventsPublisher {
 					isOnline,
 				};
 				await this.emitSse(
-					[SseKey.agent(organizationId)],
+					this.inboxKeys(organizationId),
 					WIDGET_SSE_EVENTS.CONVERSATION_PRESENCE,
 					data,
 				);
@@ -346,7 +376,7 @@ export class WidgetEventsPublisher {
 		const visitorId = (visitor as { id?: string })?.id;
 		const keys = visitorId
 			? this.visitorScopeKeys(organizationId, visitorId)
-			: this.orgKeys(organizationId);
+			: this.visitorsKeys(organizationId);
 		this.emitWs({
 			organizationId,
 			wsEvent: SSE_TO_WS_EVENT_MAP[WIDGET_SSE_EVENTS.VISITOR_CREATED],
@@ -360,7 +390,7 @@ export class WidgetEventsPublisher {
 		const visitorId = (visitor as { id?: string })?.id;
 		const keys = visitorId
 			? this.visitorScopeKeys(organizationId, visitorId)
-			: this.orgKeys(organizationId);
+			: this.visitorsKeys(organizationId);
 		this.emitWs({
 			organizationId,
 			wsEvent: SSE_TO_WS_EVENT_MAP[WIDGET_SSE_EVENTS.VISITOR_UPDATED],
@@ -377,7 +407,7 @@ export class WidgetEventsPublisher {
 		const visitorId = (visitor as { id?: string })?.id;
 		const keys = visitorId
 			? this.visitorScopeKeys(organizationId, visitorId)
-			: this.orgKeys(organizationId);
+			: this.visitorsKeys(organizationId);
 		this.emitWs({
 			organizationId,
 			wsEvent: SSE_TO_WS_EVENT_MAP[WIDGET_SSE_EVENTS.VISITOR_ASSIGNED],
@@ -390,7 +420,8 @@ export class WidgetEventsPublisher {
 		organizationId: string,
 		data: { visitorId: string; note: unknown },
 	): Promise<void> {
-		const keys = this.visitorScopeKeys(organizationId, data.visitorId);
+		// Never the visitor key: notes are private to agents.
+		const keys = this.visitorsKeys(organizationId);
 		this.emitWs({
 			organizationId,
 			wsEvent: SSE_TO_WS_EVENT_MAP[WIDGET_SSE_EVENTS.VISITOR_NOTE_CREATED],
@@ -407,9 +438,9 @@ export class WidgetEventsPublisher {
 		const orgId =
 			params.organizationId !== undefined
 				? params.organizationId
-				: await this.resolveOrgId(params.conversationId);
+				: (await this.resolveScope(params.conversationId)).organizationId;
 		const keys = orgId
-			? this.orgKeys(orgId)
+			? this.inboxKeys(orgId)
 			: this.conversationKeys(params.conversationId);
 		this.emitWs({
 			conversationId: params.conversationId,
@@ -432,10 +463,10 @@ export class WidgetEventsPublisher {
 		const orgId =
 			params.organizationId !== undefined
 				? params.organizationId
-				: await this.resolveOrgId(params.conversationId);
+				: (await this.resolveScope(params.conversationId)).organizationId;
 		const data = params.conversation;
 		const keys = orgId
-			? this.orgKeys(orgId)
+			? this.inboxKeys(orgId)
 			: this.conversationKeys(params.conversationId);
 		this.emitWs({
 			conversationId: params.conversationId,
@@ -471,9 +502,9 @@ export class WidgetEventsPublisher {
 	/**
 	 * Pre-conversation push to a specific visitor.
 	 * Widget opens `GET /sse/visitor/:visitorId` immediately after session-start,
-	 * so this can deliver welcome prompts, assignment notices, or any info before
-	 * a conversation exists. Publishes to `visitor:${visitorId}` (and `org:${orgId}` if given)
-	 * so it works with both the new visitor SSE and the existing org SSE.
+	 * so this can deliver welcome prompts before a conversation exists. Publishes
+	 * to `visitor:${visitorId}` (and the visitors room of the organization if
+	 * given). The visitor receives only events in VISITOR_EVENTS (SseController).
 	 */
 	async publishToVisitor(params: {
 		visitorId: string;

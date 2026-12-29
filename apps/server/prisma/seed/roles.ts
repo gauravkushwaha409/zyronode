@@ -1,5 +1,5 @@
 import type { PrismaClient } from "../../src/generated/prisma/client";
-import { SYSTEM_ROLE_IDS } from "../../src/role/role.constants";
+import { SYSTEM_ROLE_IDS } from "../../src/modules/organization/role/role.constants";
 
 const PERMISSIONS = [
 	{

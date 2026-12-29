@@ -13,15 +13,17 @@ const queryClient = createQueryClient(); // @package/query
 ```
 Single shared client for widget (not app's client). Must wrap `ConversationProvider`.
 
-## `sse-provider.tsx`
-- Reads `conversationId` + `getConfig().serverUrl`
-- If `!conversationId` → renders children without SSE (no connection)
+## `visitor-sse-provider.tsx`
+- The visitor's only SSE stream. Reads `visitorId`, `conversationId` and `config.serverUrl`
+- If `!visitorId` → renders nothing (no connection)
 - Else mounts `@package/sse` `SseProvider` with:
   ```
-  url: ${serverUrl}/api/v1/sse/visitor/conversation/${conversationId}
+  url: ${serverUrl}/api/v1/sse/visitor/${visitorId}
+       (+ ?conversationId=... when one was restored from localStorage)
   withCredentials:false, retry 2000, max 10
   ```
-- Used for `message.created` and other SSE events.
+- Opens before a conversation exists; conversations created later need no reconnect.
+- Always mounted, also while the widget is closed. Used for `message.created`.
 
 ## `websocket-provider.tsx`
 - Same guard `!conversationId`

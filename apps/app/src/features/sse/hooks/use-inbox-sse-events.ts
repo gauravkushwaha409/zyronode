@@ -27,7 +27,7 @@ interface UseInboxSseEventsOptions {
 
 /**
  * Subscribes to tenant-wide SSE events and keeps inbox queries fresh.
- * Must be rendered inside <SseProvider> (via InboxSseProvider).
+ * Must be rendered inside <SseProvider> (via AgentSseProvider).
  */
 export function useInboxSseEvents({
 	organizationId,

@@ -1,4 +1,3 @@
-export { WidgetConversationSseProvider } from "./conversation-sse-provider";
 export {
 	OrganizationProvider,
 	useOrganizationId,

@@ -14,7 +14,7 @@ export class SseClient {
 	private url: string;
 	private withCredentials: boolean;
 	private shouldReconnect = true;
-	private pendingListeners: ListenerEntry[] = [];
+	private listeners: ListenerEntry[] = [];
 	private cleanupFns: Map<string, Set<() => void>> = new Map();
 
 	constructor(options: SseClientOptions) {
@@ -53,7 +53,7 @@ export class SseClient {
 			}
 		};
 
-		for (const entry of this.pendingListeners) {
+		for (const entry of this.listeners) {
 			this.eventSource.addEventListener(entry.event, entry.listener);
 		}
 	}
@@ -69,20 +69,16 @@ export class SseClient {
 			}
 		};
 
-		if (this.eventSource) {
-			this.eventSource.addEventListener(event, listener);
-		} else {
-			this.pendingListeners.push({ event, listener });
-		}
+		// Kept while subscribed: connect() adds them to every new EventSource.
+		this.listeners.push({ event, listener });
+		this.eventSource?.addEventListener(event, listener);
 
 		if (!this.cleanupFns.has(event)) {
 			this.cleanupFns.set(event, new Set());
 		}
 		const cleanup = () => {
 			this.cleanupFns.get(event)?.delete(cleanup);
-			this.pendingListeners = this.pendingListeners.filter(
-				(l) => l.listener !== listener,
-			);
+			this.listeners = this.listeners.filter((l) => l.listener !== listener);
 			this.eventSource?.removeEventListener(event, listener);
 		};
 		this.cleanupFns.get(event)?.add(cleanup);
@@ -94,7 +90,7 @@ export class SseClient {
 		this.shouldReconnect = false;
 		this.eventSource?.close();
 		this.eventSource = null;
-		this.pendingListeners = [];
+		this.listeners = [];
 		this.cleanupFns.clear();
 		this.notify("disconnected");
 	}

@@ -59,20 +59,25 @@ export function VisitorSessionContextProvider({
 	const orgId = organizationId ?? config.organizationId ?? null;
 	const pageUrl = window.location.href;
 	const [visitorId, setVisitorId] = useState<string | null>(null);
+	const sessionRef = useRef<Promise<string | null> | null>(null);
+
+	const startSession = useCallback(async (id: string) => {
+		const res = await getWidgetApi().startSession(id, {
+			sourceUrl: window.location.href,
+		});
+		const startedVisitorId = res?.data?.data?.id ?? null;
+		if (startedVisitorId) setVisitorId(startedVisitorId);
+		return startedVisitorId;
+	}, []);
 
 	useEffect(() => {
 		if (!orgId)
 			throw new Error("Organization ID is required for visitor session");
-		void getWidgetApi()
-			.startSession(orgId, { sourceUrl: window.location.href })
-			.then((res) => {
-				const id = res?.data?.data?.id;
-				if (id) setVisitorId(id);
-			})
-			.catch(() => {
-				throw new Error("Failed to start visitor session");
-			});
-	}, [orgId]);
+		sessionRef.current = startSession(orgId).catch((err: unknown) => {
+			console.error("[chat-widget] Failed to start visitor session:", err);
+			return null;
+		});
+	}, [orgId, startSession]);
 
 	const [conversationId, setConversationIdState] = useState<string | null>(() =>
 		getConversationId(orgId),
@@ -106,15 +111,13 @@ export function VisitorSessionContextProvider({
 			);
 		}
 
-		// Ensure visitor exists before linking — avoids race where first message
-		// is sent before this provider's async startSession resolves.
-		let resolvedVisitorId = visitorId;
+		// Ensure visitor exists before linking. Wait for the session that is
+		// already starting: a second one could create another visitor, and the
+		// SSE stream of the first would not receive this conversation.
+		let resolvedVisitorId = visitorId ?? (await sessionRef.current);
 		if (!resolvedVisitorId) {
 			try {
-				const sessionRes = await getWidgetApi().startSession(orgId, {
-					sourceUrl: pageUrl,
-				});
-				resolvedVisitorId = sessionRes?.data?.data?.id ?? null;
+				resolvedVisitorId = await startSession(orgId);
 			} catch {
 				// best-effort — conversation will be created without visitor link
 			}
@@ -149,7 +152,7 @@ export function VisitorSessionContextProvider({
 
 		pendingRef.current = promise;
 		return promise;
-	}, [conversationId, orgId, pageUrl, visitorId]);
+	}, [conversationId, orgId, pageUrl, startSession, visitorId]);
 
 	const conversation = useMemo<ConversationState>(
 		() => ({ id: conversationId, isCreating, ensure }),

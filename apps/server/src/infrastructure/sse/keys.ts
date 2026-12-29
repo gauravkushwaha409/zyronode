@@ -10,7 +10,11 @@
 // ── SSE / WS room keys (pub/sub + socket.io rooms) ──
 export const SseKey = {
 	org: (organizationId: string) => `org:${organizationId}` as const,
-	agent: (organizationId: string) => `agent:${organizationId}` as const,
+	agentRoom: (organizationId: string, room: string) =>
+		`agent:${organizationId}:${room}` as const,
+	/** Held by every agent stream, so a role change can close them. */
+	role: (organizationId: string, roleId: string) =>
+		`role:${organizationId}:${roleId}` as const,
 	conversation: (conversationId: string) =>
 		`conversation:${conversationId}` as const,
 	visitor: (visitorId: string) => `visitor:${visitorId}` as const,
