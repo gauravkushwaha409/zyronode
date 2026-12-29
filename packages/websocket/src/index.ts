@@ -18,7 +18,6 @@ export { WebSocketError } from "./websocket-error.js";
  */
 export const SOCKET_NAMESPACES = {
 	AGENT_INBOX: "/agent-inbox",
-	AGENT_VISITORS: "/agent-visitors",
 	VISITOR: "/visitor",
 	CALLS: "/calls",
 } as const;
