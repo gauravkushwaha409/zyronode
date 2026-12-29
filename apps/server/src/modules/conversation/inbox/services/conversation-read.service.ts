@@ -1,13 +1,13 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
-import { ConversationCacheService } from "../../../shared/conversation-cache/conversation-cache.service";
+import { ConversationCacheService } from "../../../../shared/conversation-cache/conversation-cache.service";
 import type {
 	ConversationDetailDto,
 	ConversationDetailMessageDto,
-} from "../../../shared/conversation-cache/conversation-detail.types";
+} from "../../../../shared/conversation-cache/conversation-detail.types";
 import {
 	type ConversationDetailRecord,
 	ConversationRepository,
-} from "./conversation.repository";
+} from "../repositories/conversation.repository";
 
 const DETAIL_FETCHED_MESSAGE = "Conversation details fetched successfully";
 
