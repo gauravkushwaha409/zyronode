@@ -23,8 +23,8 @@ import { WidgetEventsPublisher } from "../../shared/widget-events/widget-events.
 import { CallsService } from "../calls/calls.service";
 import { VisitorCallTokenDto } from "../calls/dto/call.dto";
 import { TurnService } from "../calls/turn.service";
-import { ConversationService } from "../conversation/inbox/conversation.service";
 import { CreateConversationDto } from "../conversation/inbox/dto/create-conversation.dto";
+import { ConversationService } from "../conversation/inbox/services/conversation.service";
 import { ListMessagesDto } from "../conversation/message/dto/list-messages.dto";
 import { SendMessageDto } from "../conversation/message/dto/send-message.dto";
 import { MessageService } from "../conversation/message/message.service";

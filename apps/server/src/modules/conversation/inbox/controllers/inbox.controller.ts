@@ -18,13 +18,13 @@ import {
 	ApiResponse,
 	ApiTags,
 } from "@nestjs/swagger";
-import { CurrentUser } from "../../../common/decorator/current-user.decorator";
-import { JwtAuthGuard } from "../../../common/gaurds/jwt-auth.guard";
-import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { ConversationService } from "./conversation.service";
-import { CreateConversationDto } from "./dto/create-conversation.dto";
-import { ListInboxConversationsDto } from "./dto/list-inbox-conversations.dto";
-import { InboxService } from "./inbox.service";
+import { CurrentUser } from "../../../../common/decorator/current-user.decorator";
+import { JwtAuthGuard } from "../../../../common/gaurds/jwt-auth.guard";
+import { PrismaService } from "../../../../infrastructure/prisma/prisma.service";
+import { CreateConversationDto } from "../dto/create-conversation.dto";
+import { ListInboxConversationsDto } from "../dto/list-inbox-conversations.dto";
+import { ConversationService } from "../services/conversation.service";
+import { InboxService } from "../services/inbox.service";
 
 /**
  * Merged controller — single entry point for all conversation/inbox
