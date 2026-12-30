@@ -19,10 +19,12 @@ import {
 	ApiTags,
 } from "@nestjs/swagger";
 import type { Request, Response } from "express";
+import { CurrentDbUser } from "../../common/decorator/param/current-db-user.decorator";
 import { CurrentUser } from "../../common/decorator/param/current-user.decorator";
 import { EmailVerifiedGuard } from "../../common/gaurds/email-verified.guard";
 import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
 import { OnboardingGuard } from "../../common/gaurds/onboarding.guard";
+import type { CurrentDbUserRecord } from "../../common/pipes/load-user.pipe";
 import { appConfig } from "../../config";
 import { AuthService } from "./auth.service";
 import { ForgotPasswordDto } from "./dto/forgot-password.dto";
@@ -102,8 +104,8 @@ export class AuthController {
 	@ApiBearerAuth()
 	@ApiOperation({ summary: "Resend email verification code" })
 	@ApiResponse({ status: 200, description: "Verification email sent" })
-	resendVerification(@CurrentUser() user: { id: string }) {
-		return this.authService.resendVerification(user.id);
+	resendVerification(@CurrentDbUser() user: CurrentDbUserRecord) {
+		return this.authService.resendVerification(user);
 	}
 
 	@Post("verify-email")
@@ -113,8 +115,11 @@ export class AuthController {
 	@ApiOperation({ summary: "Verify email address with 6-digit code" })
 	@ApiResponse({ status: 200, description: "Email verified successfully" })
 	@ApiResponse({ status: 400, description: "Invalid verification code" })
-	verifyEmail(@CurrentUser() user: { id: string }, @Body() dto: VerifyEmailDto) {
-		return this.authService.verifyEmail(user.id, dto.code);
+	verifyEmail(
+		@CurrentDbUser() user: CurrentDbUserRecord,
+		@Body() dto: VerifyEmailDto,
+	) {
+		return this.authService.verifyEmail(user.email, dto.code);
 	}
 
 	@Post("user-onboarding")
