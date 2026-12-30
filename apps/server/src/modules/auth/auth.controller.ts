@@ -75,11 +75,7 @@ export class AuthController {
 	@ApiBearerAuth()
 	@ApiOperation({ summary: "Logout current user" })
 	@ApiResponse({ status: 200, description: "Logged out successfully" })
-	logout(
-		@Res({ passthrough: true }) response: Response,
-		@Req() request: Request,
-	) {
-		console.log("Logout request received from user:", request);
+	logout(@Res({ passthrough: true }) response: Response) {
 		return this.authService.logout(response);
 	}
 
@@ -107,7 +103,6 @@ export class AuthController {
 	@ApiOperation({ summary: "Resend email verification code" })
 	@ApiResponse({ status: 200, description: "Verification email sent" })
 	resendVerification(@CurrentUser() user: { id: string }) {
-		console.log("Resend verification request received from user:", user);
 		return this.authService.resendVerification(user.id);
 	}
 
