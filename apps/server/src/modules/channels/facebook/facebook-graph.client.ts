@@ -27,15 +27,19 @@ export class FacebookGraphClient {
 
 	/** The page where the user logs in and chooses their Facebook Pages. */
 	loginUrl(state: string, scope: readonly string[]): string {
-		const { appId, callbackUrl } = this.channels.facebook;
+		const { appId, callbackUrl, loginConfigId } = this.channels.facebook;
 		const query = new URLSearchParams({
 			client_id: appId ?? "",
 			redirect_uri: callbackUrl,
 			state,
 			response_type: "code",
-			scope: scope.join(","),
-			// Ask again for permissions that the user refused before.
-			auth_type: "rerequest",
+			...(loginConfigId
+				? { config_id: loginConfigId }
+				: {
+						scope: scope.join(","),
+						// Ask again for permissions that the user refused before.
+						auth_type: "rerequest",
+					}),
 		});
 		return `https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth?${query}`;
 	}
