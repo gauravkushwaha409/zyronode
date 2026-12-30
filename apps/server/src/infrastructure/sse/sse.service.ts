@@ -4,8 +4,9 @@ import {
 	OnModuleDestroy,
 	OnModuleInit,
 } from "@nestjs/common";
+import type { Response } from "express";
 
-export interface SseClient {
+interface SseClient {
 	id: string;
 	keys: Set<string>;
 	/** When set, only deliver events whose name is in this set (module scoping). */
@@ -36,7 +37,30 @@ export class SseService implements OnModuleInit, OnModuleDestroy {
 		}, HEARTBEAT_MS);
 	}
 
-	register(client: SseClient): void {
+	/**
+	 * Turns an HTTP response into an SSE stream that receives what is published
+	 * to any of the keys, until the client leaves.
+	 * @param events When set, only these events are delivered.
+	 */
+	openStream(res: Response, keys: string[], events?: Set<string>): void {
+		res.setHeader("Content-Type", "text/event-stream");
+		res.setHeader("Cache-Control", "no-cache, no-transform");
+		res.setHeader("Connection", "keep-alive");
+		res.setHeader("X-Accel-Buffering", "no");
+		res.flushHeaders?.();
+
+		const id = this.nextClientId();
+		this.register({
+			id,
+			keys: new Set(keys),
+			events,
+			write: (chunk) => res.write(chunk),
+			close: () => res.end(),
+		});
+		res.on("close", () => this.unregister(id));
+	}
+
+	private register(client: SseClient): void {
 		this.clients.set(client.id, client);
 		this.logger.log(
 			`SSE client connected: ${client.id} (keys: ${[...client.keys].join(", ")})`,
@@ -44,7 +68,7 @@ export class SseService implements OnModuleInit, OnModuleDestroy {
 		this.sendTo(client, "connected", { clientId: client.id });
 	}
 
-	unregister(clientId: string): void {
+	private unregister(clientId: string): void {
 		if (this.clients.delete(clientId)) {
 			this.logger.log(`SSE client disconnected: ${clientId}`);
 		}
@@ -74,7 +98,7 @@ export class SseService implements OnModuleInit, OnModuleDestroy {
 		}
 	}
 
-	nextClientId(): string {
+	private nextClientId(): string {
 		return `sse_${Date.now()}_${++this.sequence}`;
 	}
 

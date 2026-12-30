@@ -1,6 +1,6 @@
 import * as bcryptjs from "bcryptjs";
+import { SYSTEM_ROLE_IDS } from "../../src/common/organization-access/system-roles";
 import type { PrismaClient } from "../../src/generated/prisma/client";
-import { SYSTEM_ROLE_IDS } from "../../src/modules/organization/role/role.constants";
 import { getSuperadminConfig } from "./config";
 
 export async function seedSuperadmin(prisma: PrismaClient) {

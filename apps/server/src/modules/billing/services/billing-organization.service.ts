@@ -3,9 +3,9 @@ import {
 	ForbiddenException,
 	Injectable,
 } from "@nestjs/common";
+import { SYSTEM_ROLE_IDS } from "../../../common/organization-access/system-roles";
 import { Plan } from "../../../generated/prisma/client";
 import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { SYSTEM_ROLE_IDS } from "../../organization/role/role.constants";
 import {
 	PlanInterval,
 	PricedPlan,

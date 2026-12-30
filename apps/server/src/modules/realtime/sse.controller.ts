@@ -1,6 +1,5 @@
 import {
 	Controller,
-	ForbiddenException,
 	Get,
 	NotFoundException,
 	Param,
@@ -17,14 +16,16 @@ import {
 	ApiTags,
 } from "@nestjs/swagger";
 import type { Response } from "express";
-import { CurrentUser } from "../../common/decorator/current-user.decorator";
+import { CurrentMembership } from "../../common/decorator/current-membership.decorator";
+import { OrganizationIdFrom } from "../../common/decorator/organization-id-from.decorator";
 import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
+import { OrganizationMemberGuard } from "../../common/gaurds/organization-member.guard";
+import type { Membership } from "../../common/organization-access/organization-access.service";
 import { PrismaService } from "../../infrastructure/prisma/prisma.service";
 import { SseKey } from "../../infrastructure/sse/keys";
 import { SseService } from "../../infrastructure/sse/sse.service";
 import { agentRoomKeys } from "../../shared/widget-events/agent-rooms";
 import { WIDGET_SSE_EVENTS } from "../../shared/widget-events/widget-event.types";
-import { SYSTEM_ROLE_IDS } from "../organization/role/role.constants";
 
 /** The only events a visitor may receive; all others are for agents. */
 const VISITOR_EVENTS = new Set([
@@ -43,12 +44,12 @@ export class SseController {
 	/**
 	 * Agent SSE stream - every live update of one organization.
 	 * The role's permissions decide which rooms the agent joins (AGENT_ROOMS).
-	 * @param organizationId
-	 * @param userId
+	 * @param membership
 	 * @param res
 	 */
 	@Get("agent")
-	@UseGuards(JwtAuthGuard)
+	@UseGuards(JwtAuthGuard, OrganizationMemberGuard)
+	@OrganizationIdFrom("query")
 	@ApiBearerAuth()
 	@ApiOperation({
 		summary:
@@ -60,46 +61,20 @@ export class SseController {
 		required: true,
 	})
 	@ApiResponse({ status: 200, description: "SSE stream opened" })
+	@ApiResponse({ status: 400, description: "organizationId is missing" })
 	@ApiResponse({
 		status: 403,
 		description: "Not a member of this organization",
 	})
 	async agentStream(
-		@Query("organizationId") organizationId: string,
-		@CurrentUser("id") userId: string,
+		@CurrentMembership() membership: Membership,
 		@Res() res: Response,
 	) {
-		if (!organizationId) {
-			throw new ForbiddenException("organizationId query param is required");
-		}
+		const { organizationId, roleId, hasPermission } = membership;
+		const keys = agentRoomKeys(organizationId, hasPermission);
+		if (roleId) keys.push(SseKey.role(organizationId, roleId));
 
-		const membership = await this.prisma.organizationMember.findUnique({
-			where: {
-				userId_organizationId: { userId, organizationId },
-			},
-			select: {
-				role: {
-					select: {
-						id: true,
-						permissions: { select: { permission: { select: { key: true } } } },
-					},
-				},
-			},
-		});
-		if (!membership) {
-			throw new ForbiddenException("You are not a member of this organization");
-		}
-
-		const { role } = membership;
-		const permissions = new Set(role?.permissions.map((p) => p.permission.key));
-		const isOwner = role?.id === SYSTEM_ROLE_IDS.OWNER;
-		const keys = agentRoomKeys(
-			organizationId,
-			(permission) => isOwner || permissions.has(permission),
-		);
-		if (role) keys.push(SseKey.role(organizationId, role.id));
-
-		this.openStream(res, keys);
+		this.sse.openStream(res, keys);
 	}
 
 	/**
@@ -152,34 +127,6 @@ export class SseController {
 			if (conversation) keys.push(SseKey.conversation(conversation.id));
 		}
 
-		this.openStream(res, keys, VISITOR_EVENTS);
-	}
-
-	/**
-	 * Opens an SSE stream for the given response, keys, and optional events.
-	 * @param res
-	 * @param keys
-	 * @param events
-	 */
-	private openStream(res: Response, keys: string[], events?: Set<string>): void {
-		res.setHeader("Content-Type", "text/event-stream");
-		res.setHeader("Cache-Control", "no-cache, no-transform");
-		res.setHeader("Connection", "keep-alive");
-		res.setHeader("X-Accel-Buffering", "no");
-		res.flushHeaders?.();
-
-		const clientId = this.sse.nextClientId();
-
-		this.sse.register({
-			id: clientId,
-			keys: new Set(keys),
-			events,
-			write: (chunk) => res.write(chunk),
-			close: () => res.end(),
-		});
-
-		res.on("close", () => {
-			this.sse.unregister(clientId);
-		});
+		this.sse.openStream(res, keys, VISITOR_EVENTS);
 	}
 }
