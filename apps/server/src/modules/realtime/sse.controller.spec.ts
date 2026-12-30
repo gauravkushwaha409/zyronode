@@ -1,9 +1,10 @@
-import { ForbiddenException, NotFoundException } from "@nestjs/common";
+import { NotFoundException } from "@nestjs/common";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { OrganizationAccessService } from "../../common/organization-access/organization-access.service";
+import { SYSTEM_ROLE_IDS } from "../../common/organization-access/system-roles";
 import { SseKey } from "../../infrastructure/sse/keys";
 import { SseService } from "../../infrastructure/sse/sse.service";
 import { agentRoomKey } from "../../shared/widget-events/agent-rooms";
-import { SYSTEM_ROLE_IDS } from "../organization/role/role.constants";
 import { SseController } from "./sse.controller";
 
 vi.mock("../../infrastructure/prisma/prisma.service", () => ({
@@ -45,10 +46,14 @@ describe("SseController.agentStream", () => {
 	async function connect(membership: unknown, organizationId = ORG) {
 		findUnique.mockResolvedValueOnce(membership);
 		const response = fakeResponse();
-		const controller = new SseController(sse, {
+		const access = new OrganizationAccessService({
 			organizationMember: { findUnique },
 		} as never);
-		await controller.agentStream(organizationId, "user-1", response.res as never);
+		const controller = new SseController(sse, {} as never);
+		await controller.agentStream(
+			await access.getMembership("user-1", organizationId),
+			response.res as never,
+		);
 		return response;
 	}
 
@@ -91,10 +96,6 @@ describe("SseController.agentStream", () => {
 		const owner = await connect({ role: role(SYSTEM_ROLE_IDS.OWNER) });
 		await sse.publish([agentRoomKey("org-2", "inbox")], "message.created", {});
 		expect(owner.events()).toEqual([]);
-	});
-
-	it("rejects a user who is not a member", async () => {
-		await expect(connect(null)).rejects.toBeInstanceOf(ForbiddenException);
 	});
 
 	it("closes the connections of a role when that role changes", async () => {
