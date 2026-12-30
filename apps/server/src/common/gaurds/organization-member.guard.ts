@@ -50,7 +50,7 @@ function requestOf(context: ExecutionContext): GuardedRequest {
 export class OrganizationMemberGuard implements CanActivate {
 	constructor(
 		private readonly reflector: Reflector,
-		private readonly access: OrganizationAccessService,
+		private readonly organizationAccessService: OrganizationAccessService,
 	) {}
 
 	async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -83,7 +83,10 @@ export class OrganizationMemberGuard implements CanActivate {
 
 		setCurrentMembership(
 			context,
-			await this.access.getMembership(request.user.id, organizationId),
+			await this.organizationAccessService.getMembership(
+				request.user.id,
+				organizationId,
+			),
 		);
 		return true;
 	}

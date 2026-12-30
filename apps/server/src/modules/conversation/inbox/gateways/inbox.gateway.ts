@@ -66,14 +66,14 @@ export class InboxGateway
 		private readonly conversationService: ConversationService,
 		private readonly websocketService: WebsocketService,
 		private readonly widgetEvents: WidgetEventsPublisher,
-		private readonly access: OrganizationAccessService,
+		private readonly organizationAccessService: OrganizationAccessService,
 	) {}
 
 	/** Throws unless the agent belongs to the conversation's organization. */
 	private async assertAgentOf(conversationId: string, userId: string) {
 		const organizationId =
 			await this.conversationService.getOrganizationId(conversationId);
-		await this.access.getMembership(userId, organizationId);
+		await this.organizationAccessService.getMembership(userId, organizationId);
 	}
 
 	afterInit() {
