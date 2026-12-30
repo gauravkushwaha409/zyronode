@@ -1,8 +1,7 @@
 import { createParamDecorator, type ExecutionContext } from "@nestjs/common";
-import type { Membership } from "../../organization-access/organization-access.service";
+import { getCurrentMembership } from "../../organization-access/current-membership";
 
 /** The membership that OrganizationMemberGuard checked for this request. */
 export const CurrentMembership = createParamDecorator(
-	(_data: unknown, context: ExecutionContext): Membership =>
-		context.switchToHttp().getRequest().membership,
+	(_data: unknown, context: ExecutionContext) => getCurrentMembership(context),
 );

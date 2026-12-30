@@ -8,6 +8,8 @@ import {
 import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
 import { SseKey } from "../../../infrastructure/sse/keys";
 import { SseService } from "../../../infrastructure/sse/sse.service";
+import { WebsocketService } from "../../../infrastructure/websocket/websocket.service";
+import { AGENT_ROOMS } from "../../../shared/widget-events/agent-rooms";
 import { CreateRoleDto } from "./dto/create-role.dto";
 import { UpdateRoleDto } from "./dto/update-role.dto";
 
@@ -35,6 +37,7 @@ export class RoleService {
 	constructor(
 		private readonly prisma: PrismaService,
 		private readonly sse: SseService,
+		private readonly websocket: WebsocketService,
 	) {}
 
 	async listRoles(organizationId: string, userId: string) {
@@ -128,8 +131,16 @@ export class RoleService {
 
 		// Live updates follow the permissions read at connect time, so agents
 		// with this role must reconnect.
-		if (dto.permissionIds)
-			this.sse.disconnect([SseKey.role(organizationId, role.id)]);
+		if (dto.permissionIds) {
+			const roleKey = SseKey.role(organizationId, role.id);
+			this.sse.disconnect([roleKey]);
+
+			const canReadInbox = role.permissions.some(
+				({ permission }) => permission.key === AGENT_ROOMS.inbox,
+			);
+			if (!canReadInbox)
+				this.websocket.removeFromRoom(roleKey, SseKey.org(organizationId));
+		}
 
 		return this.flatten(role);
 	}

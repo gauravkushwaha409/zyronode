@@ -12,7 +12,7 @@ export const SseKey = {
 	org: (organizationId: string) => `org:${organizationId}` as const,
 	agentRoom: (organizationId: string, room: string) =>
 		`agent:${organizationId}:${room}` as const,
-	/** Held by every agent stream, so a role change can close them. */
+	/** Held by every agent connection, so a role change can reach them. */
 	role: (organizationId: string, roleId: string) =>
 		`role:${organizationId}:${roleId}` as const,
 	conversation: (conversationId: string) =>

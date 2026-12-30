@@ -41,4 +41,9 @@ export class WebsocketService {
 		}
 		this.server.to(SseKey.org(organizationId)).emit(event, data);
 	}
+
+	/** Take every socket that is in one room out of another room. */
+	removeFromRoom(socketsIn: string, room: string) {
+		this.server?.in(socketsIn).socketsLeave(room);
+	}
 }

@@ -6,27 +6,45 @@ import {
 	UnauthorizedException,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import type { Request } from "express";
 import {
 	OrganizationIdFrom,
 	type OrganizationIdSource,
 } from "../decorator/metadata/organization-id-from.decorator";
+import { setCurrentMembership } from "../organization-access/current-membership";
 import { OrganizationAccessService } from "../organization-access/organization-access.service";
+
+/** The parts of an HTTP request or a WebSocket message that the guard reads. */
+interface GuardedRequest {
+	user?: { id?: string };
+	params?: Record<string, unknown>;
+	query?: Record<string, unknown>;
+	body?: Record<string, unknown>;
+	cookies?: Record<string, unknown>;
+}
 
 const READ_ORGANIZATION_ID: Record<
 	OrganizationIdSource,
-	(request: Request) => unknown
+	(request: GuardedRequest) => unknown
 > = {
-	param: (request) => request.params.organizationId,
-	query: (request) => request.query.organizationId,
+	param: (request) => request.params?.organizationId,
+	query: (request) => request.query?.organizationId,
 	body: (request) => request.body?.organizationId,
 	cookie: (request) => request.cookies?.organization,
 };
 
+function requestOf(context: ExecutionContext): GuardedRequest {
+	if (context.getType() !== "ws") return context.switchToHttp().getRequest();
+	const socket = context.switchToWs();
+	return { user: socket.getClient().data?.user, body: socket.getData() };
+}
+
 /**
- * Lets only members of the organization through. Put it after JwtAuthGuard
- * and add `@OrganizationIdFrom(...)`. Read the result with
- * `@CurrentMembership()`.
+ * Lets only members of the organization through. Add `@OrganizationIdFrom(...)`
+ * and read the result with `@CurrentMembership()`.
+ *
+ * HTTP: put it after JwtAuthGuard. WebSocket: the gateway sets
+ * `client.data.user` on connection, the message is the "body", and the
+ * gateway needs WsHttpExceptionFilter to report why a message was refused.
  */
 @Injectable()
 export class OrganizationMemberGuard implements CanActivate {
@@ -46,7 +64,7 @@ export class OrganizationMemberGuard implements CanActivate {
 			);
 		}
 
-		const request = context.switchToHttp().getRequest();
+		const request = requestOf(context);
 		if (!request.user?.id) {
 			throw new UnauthorizedException({
 				message: "Authentication required",
@@ -63,9 +81,9 @@ export class OrganizationMemberGuard implements CanActivate {
 			});
 		}
 
-		request.membership = await this.access.getMembership(
-			request.user.id,
-			organizationId,
+		setCurrentMembership(
+			context,
+			await this.access.getMembership(request.user.id, organizationId),
 		);
 		return true;
 	}
