@@ -74,7 +74,7 @@ export class SseController {
 		const keys = agentRoomKeys(organizationId, hasPermission);
 		if (roleId) keys.push(SseKey.role(organizationId, roleId));
 
-		this.openStream(res, keys);
+		this.sse.openStream(res, keys);
 	}
 
 	/**
@@ -127,34 +127,6 @@ export class SseController {
 			if (conversation) keys.push(SseKey.conversation(conversation.id));
 		}
 
-		this.openStream(res, keys, VISITOR_EVENTS);
-	}
-
-	/**
-	 * Opens an SSE stream for the given response, keys, and optional events.
-	 * @param res
-	 * @param keys
-	 * @param events
-	 */
-	private openStream(res: Response, keys: string[], events?: Set<string>): void {
-		res.setHeader("Content-Type", "text/event-stream");
-		res.setHeader("Cache-Control", "no-cache, no-transform");
-		res.setHeader("Connection", "keep-alive");
-		res.setHeader("X-Accel-Buffering", "no");
-		res.flushHeaders?.();
-
-		const clientId = this.sse.nextClientId();
-
-		this.sse.register({
-			id: clientId,
-			keys: new Set(keys),
-			events,
-			write: (chunk) => res.write(chunk),
-			close: () => res.end(),
-		});
-
-		res.on("close", () => {
-			this.sse.unregister(clientId);
-		});
+		this.sse.openStream(res, keys, VISITOR_EVENTS);
 	}
 }
