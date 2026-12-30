@@ -3,20 +3,21 @@ import { useState } from "react";
 import { useChannelsQuery } from "../hooks/use-channels.query";
 import { useDisconnectChannelMutation } from "../hooks/use-disconnect-channel.mutation";
 import { useFacebookLoginResult } from "../hooks/use-facebook-login-result";
+import { useImportChatsMutation } from "../hooks/use-import-chats.mutation";
+import { useRefreshInboxAfterImport } from "../hooks/use-refresh-inbox-after-import";
 import { useStartFacebookLoginMutation } from "../hooks/use-start-facebook-login.mutation";
-import { PluginCard } from "./plugin-card";
+import { type PluginAccount, PluginCard } from "./plugin-card";
 
 export function PluginsPage({ organizationId }: { organizationId: string }) {
 	useFacebookLoginResult();
 	const channels = useChannelsQuery(organizationId);
 	const facebookLogin = useStartFacebookLoginMutation(organizationId);
+	const importChats = useImportChatsMutation(organizationId);
 	const disconnect = useDisconnectChannelMutation(organizationId);
-	const [toDisconnect, setToDisconnect] = useState<{
-		id: string;
-		name: string;
-	} | null>(null);
+	const [toDisconnect, setToDisconnect] = useState<PluginAccount | null>(null);
 
 	const connections = channels.data?.data.data ?? [];
+	useRefreshInboxAfterImport(organizationId, channels.data?.data.data);
 
 	return (
 		<div className="h-full space-y-6 overflow-y-auto p-6">
@@ -29,7 +30,7 @@ export function PluginsPage({ organizationId }: { organizationId: string }) {
 				<PluginCard
 					icon="facebook"
 					name="Facebook"
-					description="Connect your Facebook Page to receive and answer Messenger chats in your inbox."
+					description="Connect your Facebook Page to see its Messenger chats in your inbox."
 					accounts={connections.filter(({ channel }) => channel === "messenger")}
 					error={
 						channels.isError
@@ -39,6 +40,7 @@ export function PluginsPage({ organizationId }: { organizationId: string }) {
 					isLoading={channels.isLoading}
 					isConnecting={facebookLogin.isPending}
 					onConnect={() => facebookLogin.mutate()}
+					onSync={({ id }) => importChats.mutate(id)}
 					onDisconnect={setToDisconnect}
 				/>
 			</div>
@@ -49,7 +51,7 @@ export function PluginsPage({ organizationId }: { organizationId: string }) {
 				}}
 				title="Disconnect Page?"
 				description={toDisconnect?.name}
-				paragraph="New Messenger chats from this Page will no longer reach your inbox. You can connect it again later."
+				paragraph="Messenger chats of this Page can no longer be synced. Chats already in your inbox stay there. You can connect the Page again later."
 				variant="alert"
 				confirmLabel="Disconnect"
 				isPending={disconnect.isPending}

@@ -10,6 +10,7 @@ import { RedisKey } from "../../../infrastructure/redis/redis.keys";
 import { RedisService } from "../../../infrastructure/redis/redis.service";
 import { ChannelsService } from "../channels.service";
 import { FacebookGraphClient } from "./facebook-graph.client";
+import { MessengerImportService } from "./messenger-import.service";
 
 const STATE_TTL_SECONDS = 30 * 60;
 
@@ -49,6 +50,7 @@ export class FacebookLoginService {
 		private readonly redis: RedisService,
 		private readonly channels: ChannelsService,
 		private readonly encryption: EncryptionService,
+		private readonly messengerImport: MessengerImportService,
 		private readonly organizationAccessService: OrganizationAccessService,
 	) {}
 
@@ -117,13 +119,14 @@ export class FacebookLoginService {
 
 		let allConnected = true;
 		for (const page of pages) {
-			const connected = await this.channels.connect(organizationId, {
+			const connectionId = await this.channels.connect(organizationId, {
 				channel: "messenger",
 				externalId: page.id,
 				name: page.name,
 				accessToken: page.access_token,
 			});
-			allConnected &&= connected;
+			if (connectionId) await this.messengerImport.start(connectionId);
+			else allConnected = false;
 		}
 		return allConnected ? "connected" : "page_taken";
 	}

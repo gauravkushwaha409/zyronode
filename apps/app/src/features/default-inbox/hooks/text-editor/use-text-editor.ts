@@ -15,13 +15,17 @@ import { useVoiceRecorder } from "../use-voice-recorder";
 interface UseTextEditorOptions {
 	conversationUUID: string;
 	organizationId: string;
+	/** The customer cannot be answered from here, only internal notes work. */
+	notesOnly: boolean;
 }
 
 export function useTextEditor({
 	conversationUUID,
 	organizationId,
+	notesOnly,
 }: UseTextEditorOptions) {
-	const [messageType, setMessageType] = useState<"reply" | "notes">("reply");
+	const [selectedType, setMessageType] = useState<"reply" | "notes">("reply");
+	const messageType = notesOnly ? "notes" : selectedType;
 	const editorRef = useRef<LexicalEditor | null>(null);
 	const voice = useVoiceRecorder();
 	const fileUpload = useInboxFileUpload({

@@ -18,6 +18,15 @@ class ChannelApiService extends BaseAPIService {
 		return super.post(CONFIG.ENDPOINTS.CHANNELS.FACEBOOK_LOGIN(organizationId));
 	}
 
+	importChats(
+		organizationId: string,
+		connectionId: string,
+	): Promise<ChannelApi.ImportResponse> {
+		return super.post(
+			CONFIG.ENDPOINTS.CHANNELS.IMPORT(organizationId, connectionId),
+		);
+	}
+
 	disconnect(
 		organizationId: string,
 		connectionId: string,

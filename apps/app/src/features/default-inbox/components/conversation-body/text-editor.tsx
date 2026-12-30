@@ -87,11 +87,13 @@ type TextEditorWrapperProps = Pick<
 interface TextEditorProps extends TextEditorWrapperProps {
 	conversationUUID: string;
 	organizationId: string;
+	notesOnly: boolean;
 }
 
 export function TextEditor({
 	conversationUUID,
 	organizationId,
+	notesOnly,
 	className,
 	ref,
 }: TextEditorProps) {
@@ -109,7 +111,7 @@ export function TextEditor({
 		isPending,
 		voice,
 		fileUpload,
-	} = useTextEditor({ conversationUUID, organizationId });
+	} = useTextEditor({ conversationUUID, organizationId, notesOnly });
 
 	const { mutate: rewriteDraft, isPending: isRewriting } =
 		useAiRewriteMutation();
@@ -222,7 +224,7 @@ export function TextEditor({
 						)}
 
 						<div className={`${isNotesMode ? "bg-warning-50" : "bg-transparent"}`}>
-							{isNotesMode && <InternalNotesBanner />}
+							{isNotesMode && <InternalNotesBanner notesOnly={notesOnly} />}
 
 							<Editor
 								key={editingMessage?.uuid ?? "new"}

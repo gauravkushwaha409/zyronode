@@ -62,6 +62,18 @@ export class MessageService {
 			throw new NotFoundException("Conversation not found");
 		}
 
+		// Nothing sends messages to other platforms yet. Refuse them, so that
+		// nobody believes the customer got an answer.
+		if (
+			conversation.channel === "messenger" &&
+			dto.messageType !== "INTERNAL_NOTE"
+		) {
+			throw new BadRequestException({
+				message: "Messenger chats cannot be answered from here yet",
+				error_code: "CHANNEL_REPLY_NOT_SUPPORTED",
+			});
+		}
+
 		if (conversation.status === "CLOSED" && senderType === "VISITOR") {
 			await this.prisma.conversation.update({
 				where: { id: conversationId },

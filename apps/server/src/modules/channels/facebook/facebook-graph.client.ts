@@ -12,6 +12,28 @@ export interface FacebookPage {
 	access_token: string;
 }
 
+export interface FacebookMessage {
+	id: string;
+	/** Such as 2026-12-30T10:00:00+0000. */
+	created_time: string;
+	from?: { id: string };
+	message?: string;
+	attachments?: {
+		data: {
+			name?: string;
+			image_data?: { render_as_sticker?: boolean };
+			video_data?: object;
+		}[];
+	};
+}
+
+export interface FacebookChat {
+	id: string;
+	participants?: { data: { id: string; name?: string }[] };
+	/** Newest first. */
+	messages?: { data: FacebookMessage[] };
+}
+
 /** Calls to Meta's Graph API. Errors never contain tokens or request URLs. */
 @Injectable()
 export class FacebookGraphClient {
@@ -75,20 +97,42 @@ export class FacebookGraphClient {
 	/** The Pages that the user chose in the login. */
 	async pages(userToken: string): Promise<FacebookPage[]> {
 		const pages: FacebookPage[] = [];
+		const all = this.list<FacebookPage>("me/accounts", {
+			...this.signed(userToken),
+			fields: "id,name,access_token",
+		});
+		for await (const page of all) pages.push(page);
+		return pages;
+	}
+
+	/**
+	 * The Messenger chats of a Page. Facebook gives the text of only the 20
+	 * newest messages of a chat.
+	 */
+	chats(pageId: string, pageToken: string): AsyncGenerator<FacebookChat> {
+		return this.list<FacebookChat>(`${pageId}/conversations`, {
+			...this.signed(pageToken),
+			platform: "messenger",
+			fields:
+				"id,participants,messages.limit(20){id,created_time,from,message,attachments}",
+			limit: "10",
+		});
+	}
+
+	/** Every item of a list that Facebook returns in parts. */
+	private async *list<T>(
+		path: string,
+		query: Record<string, string>,
+	): AsyncGenerator<T> {
 		let after: string | undefined;
 		do {
 			const result = await this.get<{
-				data: FacebookPage[];
+				data: T[];
 				paging?: { next?: string; cursors?: { after?: string } };
-			}>("me/accounts", {
-				...this.signed(userToken),
-				fields: "id,name,access_token",
-				...(after ? { after } : {}),
-			});
-			pages.push(...result.data);
+			}>(path, { ...query, ...(after ? { after } : {}) });
+			yield* result.data;
 			after = result.paging?.next ? result.paging.cursors?.after : undefined;
 		} while (after);
-		return pages;
 	}
 
 	/** Proves to Meta that the call comes from this server. */

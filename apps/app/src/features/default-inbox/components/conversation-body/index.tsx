@@ -15,6 +15,8 @@ import { TextEditor } from "./text-editor";
 interface ConversationBodyProps {
 	conversationUUID: string | null;
 	organizationId: string;
+	/** The customer cannot be answered from here, only internal notes work. */
+	notesOnly: boolean;
 }
 
 function mapInboxMessage(msg: MessageTypes.InboxMessage) {
@@ -80,6 +82,7 @@ function mapInboxMessage(msg: MessageTypes.InboxMessage) {
 export function ConversationBody({
 	conversationUUID,
 	organizationId,
+	notesOnly,
 }: ConversationBodyProps) {
 	const textEditorContainerRef = useRef<HTMLDivElement>(null);
 	const scrollRef = useRef<HTMLDivElement>(null);
@@ -147,6 +150,7 @@ export function ConversationBody({
 					ref={textEditorContainerRef}
 					conversationUUID={conversationUUID}
 					organizationId={organizationId}
+					notesOnly={notesOnly}
 				/>
 			)}
 

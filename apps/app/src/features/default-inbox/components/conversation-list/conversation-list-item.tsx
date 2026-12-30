@@ -2,6 +2,7 @@ import { Avatar, cn, Icon, Typography } from "@package/ui";
 import { formatDistanceToNowStrict } from "date-fns";
 import { useConversationItem } from "../../hooks";
 import type { ConversationTypes } from "../../types/conversation-api.types";
+import { getChannelIcon } from "../../utility";
 import { ConversationAction } from "../conversation/conversation-action";
 
 type ConversationListItemProps = ConversationTypes.InboxConversationListItem;
@@ -47,8 +48,8 @@ export function ConversationListItem(props: ConversationListItemProps) {
 					/>
 					<Icon
 						size={16}
-						name="messenger"
-						className="absolute left-0 -translate-x-1/2 top-0 border-2 border-white rounded-full"
+						name={getChannelIcon(props.channel)}
+						className="absolute left-0 -translate-x-1/2 top-0 border-2 border-white rounded-full bg-white"
 					/>
 				</div>
 

@@ -3,6 +3,12 @@ import { Prisma } from "../../generated/prisma/client";
 import { EncryptionService } from "../../infrastructure/encryption/encryption.service";
 import { PrismaService } from "../../infrastructure/prisma/prisma.service";
 
+const connectionNotFound = () =>
+	new NotFoundException({
+		message: "Connection not found",
+		error_code: "CHANNEL_CONNECTION_NOT_FOUND",
+	});
+
 /** Same values as `Conversation.channel`. */
 export type ChannelName = "messenger";
 
@@ -11,6 +17,15 @@ export interface ChannelAccount {
 	channel: ChannelName;
 	externalId: string;
 	name: string;
+	accessToken: string;
+}
+
+/** A connected account with its readable token. Only for use inside the server. */
+export interface ChannelConnectionAccess {
+	id: string;
+	organizationId: string;
+	channel: string;
+	externalId: string;
 	accessToken: string;
 }
 
@@ -38,34 +53,56 @@ export class ChannelsService {
 
 	/**
 	 * Saves the account, or updates its name and token when this organization
-	 * already has it. Returns false if another organization has it: incoming
+	 * already has it. Returns its id, or null if another organization has it: incoming
 	 * messages name only the account, so it can belong to one organization.
 	 */
 	async connect(
 		organizationId: string,
 		{ channel, externalId, name, accessToken }: ChannelAccount,
-	): Promise<boolean> {
+	): Promise<string | null> {
 		const data = { name, accessToken: this.encryption.encrypt(accessToken) };
-		const updateOwn = () =>
-			this.prisma.channelConnection.updateMany({
+		const updateOwn = async () => {
+			const [own] = await this.prisma.channelConnection.updateManyAndReturn({
 				where: { channel, externalId, organizationId },
 				data,
+				select: { id: true },
 			});
+			return own?.id ?? null;
+		};
 
-		if ((await updateOwn()).count > 0) return true;
+		const ownId = await updateOwn();
+		if (ownId) return ownId;
 		try {
-			await this.prisma.channelConnection.create({
+			const { id } = await this.prisma.channelConnection.create({
 				data: { organizationId, channel, externalId, ...data },
 			});
-			return true;
+			return id;
 		} catch (error) {
 			const isTaken =
 				error instanceof Prisma.PrismaClientKnownRequestError &&
 				error.code === "P2002";
 			if (!isTaken) throw error;
 			// Taken by another organization, or by this one a moment ago.
-			return (await updateOwn()).count > 0;
+			return updateOwn();
 		}
+	}
+
+	/** Null if the account is not connected any more. */
+	async access(connectionId: string): Promise<ChannelConnectionAccess | null> {
+		const connection = await this.prisma.channelConnection.findUnique({
+			where: { id: connectionId },
+		});
+		if (!connection) return null;
+		const { id, organizationId, channel, externalId } = connection;
+		const accessToken = this.encryption.decrypt(connection.accessToken);
+		return { id, organizationId, channel, externalId, accessToken };
+	}
+
+	async assertConnected(organizationId: string, connectionId: string) {
+		const count = await this.prisma.channelConnection.count({
+			where: { id: connectionId, organizationId },
+		});
+		if (count === 0) throw connectionNotFound();
 	}
 
 	async disconnect(organizationId: string, connectionId: string) {
@@ -73,10 +110,7 @@ export class ChannelsService {
 			where: { id: connectionId, organizationId },
 		});
 		if (count === 0) {
-			throw new NotFoundException({
-				message: "Connection not found",
-				error_code: "CHANNEL_CONNECTION_NOT_FOUND",
-			});
+			throw connectionNotFound();
 		}
 		return { id: connectionId };
 	}
