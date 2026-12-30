@@ -130,6 +130,44 @@ export class FacebookGraphClient {
 		});
 	}
 
+	/** Facebook has no simpler way that works without another permission. */
+	async customerName(
+		pageId: string,
+		pageToken: string,
+		customerId: string,
+	): Promise<string | undefined> {
+		const { data } = await this.get<{ data: FacebookChat[] }>(
+			`${pageId}/conversations`,
+			{
+				...this.signed(pageToken),
+				platform: "messenger",
+				user_id: customerId,
+				fields: "participants",
+			},
+		);
+		return data[0]?.participants?.data.find(({ id }) => id === customerId)?.name;
+	}
+
+	/** Facebook sends these events of the Page to our webhook from now on. */
+	async subscribe(
+		pageId: string,
+		pageToken: string,
+		fields: readonly string[],
+	): Promise<void> {
+		await this.request("POST", `${pageId}/subscribed_apps`, {
+			...this.signed(pageToken),
+			subscribed_fields: fields.join(","),
+		});
+	}
+
+	async unsubscribe(pageId: string, pageToken: string): Promise<void> {
+		await this.request(
+			"DELETE",
+			`${pageId}/subscribed_apps`,
+			this.signed(pageToken),
+		);
+	}
+
 	/** Sends text to a customer and returns Facebook's id of the message. */
 	async sendMessage(message: {
 		pageId: string;
@@ -140,6 +178,7 @@ export class FacebookGraphClient {
 	}): Promise<string> {
 		const { pageId, pageToken, customerId, text, replyToMessageId } = message;
 		const { message_id } = await this.request<{ message_id: string }>(
+			"POST",
 			`${pageId}/messages`,
 			this.signed(pageToken),
 			{
@@ -179,11 +218,11 @@ export class FacebookGraphClient {
 	}
 
 	private get<T>(path: string, query: Record<string, string>): Promise<T> {
-		return this.request<T>(path, query);
+		return this.request<T>("GET", path, query);
 	}
 
-	/** With a body it is a POST. */
 	private async request<T>(
+		method: "GET" | "POST" | "DELETE",
 		path: string,
 		query: Record<string, string>,
 		payload?: object,
@@ -191,9 +230,9 @@ export class FacebookGraphClient {
 		const response = await fetch(
 			`https://graph.facebook.com/${GRAPH_VERSION}/${path}?${new URLSearchParams(query)}`,
 			{
+				method,
 				signal: AbortSignal.timeout(TIMEOUT_MS),
 				...(payload && {
-					method: "POST",
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify(payload),
 				}),

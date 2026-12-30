@@ -34,13 +34,13 @@ export class MessengerReplyService {
 	) {}
 
 	/**
-	 * Returns what to save: Facebook's message id, and the content as the
-	 * customer sees it. Throws if Facebook did not accept the message.
+	 * Returns what to save: Facebook's message id, the content as the customer
+	 * sees it, and the time. Throws if Facebook did not accept the message.
 	 */
 	async send(
 		conversation: Conversation,
 		reply: Reply,
-	): Promise<{ externalId: string; content: string }> {
+	): Promise<{ externalId: string; content: string; createdAt: Date }> {
 		const text = this.toText(reply);
 		const connection =
 			conversation.channelConnectionId &&
@@ -53,6 +53,9 @@ export class MessengerReplyService {
 		}
 
 		const { pageId, customerId } = parseMessengerChatId(conversation.externalId);
+		// The time before sending. Facebook reports "read until" with its own time
+		// of the message, which can be earlier than the end of this call.
+		const createdAt = new Date();
 		try {
 			const externalId = await this.graph.sendMessage({
 				pageId,
@@ -64,7 +67,7 @@ export class MessengerReplyService {
 					reply.replyToId,
 				),
 			});
-			return { externalId, content: textToHtml(text) };
+			return { externalId, content: textToHtml(text), createdAt };
 		} catch (error) {
 			this.logger.error(
 				`Messenger reply in ${conversation.id} failed: ${(error as Error).message}`,

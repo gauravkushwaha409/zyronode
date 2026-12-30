@@ -20,6 +20,7 @@ import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
 import { OrganizationMemberGuard } from "../../common/gaurds/organization-member.guard";
 import { ChannelsService } from "./channels.service";
 import { MessengerImportService } from "./facebook/messenger-import.service";
+import { MessengerSubscriptionService } from "./facebook/messenger-subscription.service";
 
 @ApiTags("Channels")
 @Controller("organizations/:organizationId/channels")
@@ -30,6 +31,7 @@ export class ChannelsController {
 	constructor(
 		private readonly channels: ChannelsService,
 		private readonly messengerImport: MessengerImportService,
+		private readonly subscription: MessengerSubscriptionService,
 	) {}
 
 	@Get()
@@ -69,10 +71,13 @@ export class ChannelsController {
 	@ApiParam({ name: "organizationId", description: "Organization ID" })
 	@ApiParam({ name: "connectionId", description: "Connection ID" })
 	@ApiResponse({ status: 200, description: "Account disconnected" })
-	disconnect(
+	async disconnect(
 		@Param("organizationId") organizationId: string,
 		@Param("connectionId") connectionId: string,
 	) {
+		await this.channels.assertConnected(organizationId, connectionId);
+		// Needs the token, which is deleted with the connection.
+		await this.subscription.stop(connectionId);
 		return this.channels.disconnect(organizationId, connectionId);
 	}
 }

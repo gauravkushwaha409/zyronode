@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
-import { Prisma } from "../../generated/prisma/client";
+import { type ChannelConnection, Prisma } from "../../generated/prisma/client";
 import { EncryptionService } from "../../infrastructure/encryption/encryption.service";
 import { PrismaService } from "../../infrastructure/prisma/prisma.service";
 
@@ -89,9 +89,28 @@ export class ChannelsService {
 
 	/** Null if the account is not connected any more. */
 	async access(connectionId: string): Promise<ChannelConnectionAccess | null> {
-		const connection = await this.prisma.channelConnection.findUnique({
-			where: { id: connectionId },
-		});
+		return this.withReadableToken(
+			await this.prisma.channelConnection.findUnique({
+				where: { id: connectionId },
+			}),
+		);
+	}
+
+	/** For incoming events, which name only the account. */
+	async accessByAccount(
+		channel: ChannelName,
+		externalId: string,
+	): Promise<ChannelConnectionAccess | null> {
+		return this.withReadableToken(
+			await this.prisma.channelConnection.findUnique({
+				where: { channel_externalId: { channel, externalId } },
+			}),
+		);
+	}
+
+	private withReadableToken(
+		connection: ChannelConnection | null,
+	): ChannelConnectionAccess | null {
 		if (!connection) return null;
 		const { id, organizationId, channel, externalId } = connection;
 		const accessToken = this.encryption.decrypt(connection.accessToken);

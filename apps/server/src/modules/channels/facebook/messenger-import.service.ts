@@ -1,18 +1,11 @@
 import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable } from "@nestjs/common";
 import type { Queue } from "bullmq";
-import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { ConversationCacheService } from "../../../shared/conversation-cache/conversation-cache.service";
-import {
-	type ChannelConnectionAccess,
-	ChannelsService,
-} from "../channels.service";
-import {
-	type FacebookChat,
-	FacebookGraphClient,
-} from "./facebook-graph.client";
+import { ChannelsService } from "../channels.service";
+import { FacebookGraphClient } from "./facebook-graph.client";
 import { toMessageRows } from "./messenger-chat.mapper";
-import { messengerChatId } from "./messenger-chat-id";
+import { MessengerChatService } from "./messenger-chat.service";
+import { MessengerSubscriptionService } from "./messenger-subscription.service";
 
 export const MESSENGER_IMPORT_QUEUE = "messenger-import";
 
@@ -20,14 +13,17 @@ const FAILED_JOB_AGE_SECONDS = 30 * 24 * 60 * 60;
 
 export type ImportStatus = "idle" | "running" | "failed";
 
-/** Copies the chats that a Facebook Page already has into the inbox. */
+/**
+ * Copies the chats that a Facebook Page already has into the inbox, and turns
+ * on the events for its new messages.
+ */
 @Injectable()
 export class MessengerImportService {
 	constructor(
-		private readonly prisma: PrismaService,
 		private readonly channels: ChannelsService,
 		private readonly graph: FacebookGraphClient,
-		private readonly conversationCache: ConversationCacheService,
+		private readonly chats: MessengerChatService,
+		private readonly subscription: MessengerSubscriptionService,
 		@InjectQueue(MESSENGER_IMPORT_QUEUE) private readonly queue: Queue,
 	) {}
 
@@ -65,89 +61,27 @@ export class MessengerImportService {
 		// The Page was disconnected in the meantime.
 		if (!connection) return;
 
-		const chats = this.graph.chats(connection.externalId, connection.accessToken);
-		for await (const chat of chats) await this.save(connection, chat);
-	}
+		// Before the import, so that no message falls between the two. If it does
+		// not work, the old chats are still worth importing.
+		const subscriptionError = await this.subscription.start(connection).then(
+			() => null,
+			(error: Error) => error,
+		);
 
-	private async save(connection: ChannelConnectionAccess, chat: FacebookChat) {
-		const { id: channelConnectionId, organizationId, channel } = connection;
 		const pageId = connection.externalId;
-		const customer = chat.participants?.data.find(({ id }) => id !== pageId);
-		const messages = toMessageRows(chat, pageId);
-		const newest = messages.at(-1);
-		if (!customer || !newest) return;
-
-		const externalId = messengerChatId(pageId, customer.id);
-		const existing = await this.prisma.conversation.findUnique({
-			where: { organizationId_externalId: { organizationId, externalId } },
-		});
-		// An agent deleted this conversation.
-		if (existing?.deletedAt) return;
-
-		if (!existing) {
-			const name = customer.name || "Facebook user";
-			const organization = { connect: { id: organizationId } };
-			const [{ createdAt }] = messages;
-			await this.prisma.conversation.create({
-				data: {
-					organization,
-					channel,
-					externalId,
-					channelConnection: { connect: { id: channelConnectionId } },
-					visitorName: name,
-					visitor: {
-						create: {
-							organization,
-							name,
-							createdAt,
-							lastSeenAt: newest.createdAt,
-						},
-					},
-					createdAt,
-					// The inbox sorts by this.
-					updatedAt: newest.createdAt,
-					messages: {
-						createMany: {
-							// Old chats must not show up as unread.
-							data: messages.map((message) => ({
-								...message,
-								status: "READ" as const,
-							})),
-						},
-					},
-				},
+		for await (const chat of this.graph.chats(pageId, connection.accessToken)) {
+			const customer = chat.participants?.data.find(({ id }) => id !== pageId);
+			const messages = toMessageRows(chat, pageId);
+			if (!customer || !messages.length) continue;
+			await this.chats.save({
+				connection,
+				customerId: customer.id,
+				customerName: () => customer.name,
+				messages,
+				isLive: false,
 			});
-			return;
 		}
 
-		const hasNews = await this.prisma.$transaction(async (tx) => {
-			const added = await tx.message.createManyAndReturn({
-				data: messages.map((message) => ({
-					...message,
-					conversationId: existing.id,
-				})),
-				skipDuplicates: true,
-				select: { senderType: true, createdAt: true },
-			});
-			if (!added.length && existing.channelConnectionId === channelConnectionId) {
-				return false;
-			}
-			const times = added.map(({ createdAt }) => createdAt.getTime());
-			const customerWrote = added.some((m) => m.senderType === "VISITOR");
-			await tx.conversation.update({
-				where: { id: existing.id },
-				data: {
-					channelConnectionId,
-					updatedAt: new Date(Math.max(existing.updatedAt.getTime(), ...times)),
-					...(customerWrote && existing.status === "CLOSED"
-						? { status: "ACTIVE" }
-						: {}),
-				},
-			});
-			return true;
-		});
-		if (hasNews) {
-			await this.conversationCache.deleteDetail(organizationId, existing.id);
-		}
+		if (subscriptionError) throw subscriptionError;
 	}
 }
