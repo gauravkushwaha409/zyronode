@@ -2,6 +2,7 @@ export { default as ChatboqLogo } from "./chatboq-logo";
 export { default as Chrome } from "./chrome";
 export { default as CustomerWaitingGradient } from "./customer-waiting-gradient";
 export { default as Dot } from "./dot";
+export { default as Facebook } from "./facebook";
 export { default as Instagram } from "./instagram";
 export { default as K } from "./k";
 export { default as KnowledgeHub } from "./knowledge-hub";
