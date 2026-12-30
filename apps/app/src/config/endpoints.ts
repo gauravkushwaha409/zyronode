@@ -167,6 +167,8 @@ export const ENDPOINTS = {
 		LIST: (organizationId: string) => `/organizations/${organizationId}/channels`,
 		DETAIL: (organizationId: string, connectionId: string) =>
 			`/organizations/${organizationId}/channels/${connectionId}`,
+		IMPORT: (organizationId: string, connectionId: string) =>
+			`/organizations/${organizationId}/channels/${connectionId}/import`,
 		FACEBOOK_LOGIN: (organizationId: string) =>
 			`/organizations/${organizationId}/channels/facebook/login`,
 	},

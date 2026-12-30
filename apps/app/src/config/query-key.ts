@@ -64,6 +64,8 @@ export const QUERY_KEY = {
 			["organization", organizationId, "team-invitations"] as const,
 	},
 	INBOX: {
+		/** Root key - invalidate this to refresh every inbox query at once. */
+		ALL: ["inbox"] as const,
 		CONVERSATIONS: (organizationId: string, filters?: Record<string, unknown>) =>
 			filters
 				? (["inbox", "conversations", organizationId, filters] as const)
