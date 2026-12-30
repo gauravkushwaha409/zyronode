@@ -12,9 +12,10 @@ export interface Membership {
 
 /**
  * The one place that decides whether a user belongs to an organization.
- * HTTP routes normally use it through OrganizationMemberGuard. Call it
- * directly where a guard cannot see the organization id: file uploads (the
- * body is parsed after guards run) and WebSocket messages.
+ * Routes and socket messages normally use it through OrganizationMemberGuard.
+ * Call it directly where a guard cannot see the organization id: file uploads
+ * (the body is parsed after guards run) and messages that name only a
+ * conversation.
  */
 @Injectable()
 export class OrganizationAccessService {

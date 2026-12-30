@@ -51,7 +51,6 @@ apps/server/src/
 
 A layer imports only from the layers below it. `modules` may use `shared` and
 `infrastructure`; `shared` may use `infrastructure`; never the other way round.
-`src/layers.spec.ts` fails when an import breaks this rule.
 
 ## Prerequisites
 

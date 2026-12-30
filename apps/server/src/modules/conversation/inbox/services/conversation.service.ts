@@ -37,6 +37,17 @@ export class ConversationService {
 		}
 	}
 
+	async getOrganizationId(conversationId: string): Promise<string> {
+		const conversation = await this.prisma.conversation.findFirst({
+			where: { id: conversationId, deletedAt: null },
+			select: { organizationId: true },
+		});
+		if (!conversation) {
+			throw new NotFoundException("Conversation not found");
+		}
+		return conversation.organizationId;
+	}
+
 	async create(dto: CreateConversationDto, ip?: string, userAgent?: string) {
 		return this.createConversation(dto, ip, userAgent);
 	}

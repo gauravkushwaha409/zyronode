@@ -5,7 +5,7 @@ import {
 	useEvent,
 	WebSocketProvider,
 } from "@package/websocket";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { getAgentSocketUrl } from "@/config/socket";
 import {
 	type MessageCreatedEvent,
@@ -22,7 +22,9 @@ interface InboxSocketProviderProps {
 function InboxSocketEvents({ organizationId }: { organizationId: string }) {
 	const queryClient = useQueryClient();
 
-	useChannel("agent:join", { organizationId });
+	// A new object on each render would join again each time.
+	const channel = useMemo(() => ({ organizationId }), [organizationId]);
+	useChannel("agent:join", channel);
 
 	useEvent<MessageCreatedEvent>(
 		"message:new",
@@ -59,7 +61,8 @@ export function InboxSocketProvider({
 				reconnectionDelay: 1000,
 				withCredentials: true,
 			}}
-			auth={{ token }}
+			// The server accepts the login cookie only from a client that says this.
+			auth={{ token, type: "AGENT" }}
 		>
 			<InboxSocketEvents organizationId={organizationId} />
 			{children}

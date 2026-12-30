@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { OrganizationAccessModule } from "../../../common/organization-access/organization-access.module";
 import { AppJwtModule } from "../../../infrastructure/jwt/app-jwt.module";
 import { SseModule } from "../../../infrastructure/sse/sse.module";
 import { ConversationCacheModule } from "../../../shared/conversation-cache/conversation-cache.module";
@@ -17,6 +18,7 @@ import { InternalNotesService } from "./services/internal-notes.service";
 @Module({
 	imports: [
 		AppJwtModule,
+		OrganizationAccessModule,
 		MessageModule,
 		WidgetEventsModule,
 		SseModule,
