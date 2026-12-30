@@ -163,6 +163,13 @@ export const ENDPOINTS = {
 			`/ai/conversations/${conversationId}/suggest-reply`,
 		BEHAVIOR: "/ai-behavior",
 	},
+	CHANNELS: {
+		LIST: (organizationId: string) => `/organizations/${organizationId}/channels`,
+		DETAIL: (organizationId: string, connectionId: string) =>
+			`/organizations/${organizationId}/channels/${connectionId}`,
+		FACEBOOK_LOGIN: (organizationId: string) =>
+			`/organizations/${organizationId}/channels/facebook/login`,
+	},
 	KNOWLEDGE: {
 		FILES: "/knowledge/files",
 		FILE_LIMITS: "/knowledge/files/limits",

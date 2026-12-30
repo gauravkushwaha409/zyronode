@@ -78,6 +78,8 @@ model Organization {
 
   aiBehaviorSettings AiBehaviorSettings?
 
+  channelConnections ChannelConnection[]
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -536,6 +538,30 @@ model Message {
   @@index([conversationId, createdAt(sort: Desc)])
   @@index([senderId])
   @@map("messages")
+}
+
+/// An account on another chat platform that an organization connected, such as
+/// a Facebook Page. Incoming messages name only the account, so one account
+/// belongs to one organization.
+model ChannelConnection {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  /// Same values as Conversation.channel, e.g. "messenger".
+  channel     String
+  /// The platform's id of the account, e.g. the Facebook Page id.
+  externalId  String
+  name        String
+  /// Encrypted by EncryptionService.
+  accessToken String
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([channel, externalId])
+  @@index([organizationId])
+  @@map("channel_connections")
 }
 
 /// Browser (FCM Web Push) registration token. Exactly one of userId /
