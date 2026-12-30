@@ -10,6 +10,9 @@ export const channelsConfig = registerAs("channels", () => ({
 		appSecret: normalizeSecret(process.env.FACEBOOK_APP_SECRET) || undefined,
 		/** Facebook Login for Business: a saved list of permissions, used instead of a scope. */
 		loginConfigId: process.env.FACEBOOK_LOGIN_CONFIG_ID || undefined,
+		/** Any text. The same must be saved in the Meta dashboard. */
+		webhookVerifyToken:
+			normalizeSecret(process.env.FACEBOOK_WEBHOOK_VERIFY_TOKEN) || undefined,
 		callbackUrl:
 			expandEnv(process.env.FACEBOOK_CALLBACK_URL) ||
 			`http://localhost:${process.env.SERVER_PORT ?? "8000"}/api/v1/channels/facebook/callback`,

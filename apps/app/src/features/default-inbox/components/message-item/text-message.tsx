@@ -19,6 +19,13 @@ interface TextMessageProps {
 	message: Message.ConversationMessage;
 }
 
+const DELIVERY_LABEL = {
+	sent: "Sent",
+	delivered: "Delivered",
+	read: "Seen",
+	deleted: "Deleted",
+} as const;
+
 export function TextMessage({ message }: TextMessageProps) {
 	if (message.sender_type === "visitor") {
 		return <VisitorTextMessage message={message} />;
@@ -98,7 +105,7 @@ function AgentTextMessage({ message }: TextMessageProps) {
 				</div>
 			)}
 
-			<div className="max-w-sm px-3 py-2 flex flex-col gap-y-1 justify-between rounded-t-[6px] rounded-br-[6px] rounded-tr-[6px] bg-primary-400 shadow-[0_1px_10px_0_rgba(0,0,0,0.02)]">
+			<div className="relative max-w-sm px-3 py-2 flex flex-col gap-y-1 justify-between rounded-t-[6px] rounded-br-[6px] rounded-tr-[6px] bg-primary-400 shadow-[0_1px_10px_0_rgba(0,0,0,0.02)]">
 				<div
 					dangerouslySetInnerHTML={{ __html: message.content ?? "" }}
 					className="typo-t4 font-medium text-white"
@@ -121,13 +128,14 @@ function AgentTextMessage({ message }: TextMessageProps) {
 						</Typography.Cap>
 					)}
 					<Typography.Cap className="text-primary-100" weight="medium">
-						{message.is_external ? "Sent" : "Seen"}
+						{message.is_external ? DELIVERY_LABEL[message.status] : "Seen"}
 					</Typography.Cap>
 					<div className="w-0.75 h-0.75 rounded-full bg-primary-100" />
 					<Typography.Cap className="text-primary-100" weight="medium">
 						{time}
 					</Typography.Cap>
 				</div>
+				<MessageReaction emoji={message.reaction} />
 			</div>
 		</div>
 	);
@@ -159,7 +167,7 @@ function VisitorTextMessage({ message }: TextMessageProps) {
 			onMouseLeave={() => setIsHovered(false)}
 			className="flex items-center gap-x-2.5"
 		>
-			<div className="max-w-sm px-3 py-2 flex flex-col gap-y-1 justify-between rounded-t-[6px] rounded-br-[6px] rounded-tr-[6px] bg-white text-gray-800 shadow-[0_1px_10px_0_rgba(0,0,0,0.02)]">
+			<div className="relative max-w-sm px-3 py-2 flex flex-col gap-y-1 justify-between rounded-t-[6px] rounded-br-[6px] rounded-tr-[6px] bg-white text-gray-800 shadow-[0_1px_10px_0_rgba(0,0,0,0.02)]">
 				<div
 					dangerouslySetInnerHTML={{ __html: message.content ?? "" }}
 					className="typo-t4 font-medium text-gray-800"
@@ -176,10 +184,16 @@ function VisitorTextMessage({ message }: TextMessageProps) {
 				)}
 
 				<div className="ml-auto flex items-center gap-x-0.75">
+					{message.is_edited && (
+						<Typography.Cap className="text-gray-400" weight="medium">
+							Edited ·
+						</Typography.Cap>
+					)}
 					<Typography.Cap className="text-gray-400" weight="medium">
 						{time}
 					</Typography.Cap>
 				</div>
+				<MessageReaction emoji={message.reaction} />
 			</div>
 
 			{isMenuVisible && (
@@ -205,5 +219,18 @@ function VisitorTextMessage({ message }: TextMessageProps) {
 				</div>
 			)}
 		</div>
+	);
+}
+
+function MessageReaction({ emoji }: { emoji: string | null }) {
+	if (!emoji) return null;
+	return (
+		<span
+			role="img"
+			aria-label={`Customer reacted with ${emoji}`}
+			className="typo-t5 absolute -bottom-2 -left-2 rounded-full border border-gray-200 bg-white px-1"
+		>
+			{emoji}
+		</span>
 	);
 }

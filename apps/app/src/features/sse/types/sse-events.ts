@@ -11,6 +11,7 @@ export interface SseMessage {
 	content: string;
 	replyToId: string | null;
 	externalId: string | null;
+	reaction: string | null;
 	replyTo: {
 		id: string;
 		content: string;

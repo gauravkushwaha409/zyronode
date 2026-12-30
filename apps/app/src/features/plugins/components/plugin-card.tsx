@@ -72,7 +72,7 @@ export function PluginCard({
 									)}
 									{account.importStatus === "failed" && (
 										<Typography.T4 className="text-alert-500">
-											Import failed. Try Sync again.
+											Sync failed. Try again.
 										</Typography.T4>
 									)}
 								</div>

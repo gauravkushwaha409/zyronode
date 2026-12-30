@@ -9,6 +9,8 @@ export namespace MessageTypes {
 		replyToId: string | null;
 		/** The id on another platform, such as Messenger. */
 		externalId: string | null;
+		/** Emoji that the customer put on the message. */
+		reaction: string | null;
 		replyTo: {
 			id: string;
 			content: string;

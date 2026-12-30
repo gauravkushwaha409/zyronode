@@ -73,6 +73,7 @@ function mapInboxMessage(msg: MessageTypes.InboxMessage) {
 			: null,
 		attachments: null,
 		is_external: !!msg.externalId,
+		reaction: msg.reaction,
 		is_edited: msg.isEdited,
 		edited_at: msg.editedAt,
 		status: msg.status.toLowerCase() as "sent" | "delivered" | "read",

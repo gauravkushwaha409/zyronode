@@ -536,6 +536,8 @@ model Message {
 
   /// The id on the other platform. Blocks saving a message twice.
   externalId String?
+  /// Emoji that the customer put on the message. Only on other platforms.
+  reaction   String?
 
   status   MessageDeliveryStatus @default(SENT)
   isEdited Boolean               @default(false)
