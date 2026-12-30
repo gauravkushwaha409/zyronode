@@ -42,7 +42,7 @@ export function Conversation({ organizationId }: ConversationProps) {
 			<ConversationBody
 				conversationUUID={conversationUUID}
 				organizationId={organizationId}
-				notesOnly={conversation?.channel === "messenger"}
+				textOnly={conversation?.channel === "messenger"}
 			/>
 		</div>
 	);

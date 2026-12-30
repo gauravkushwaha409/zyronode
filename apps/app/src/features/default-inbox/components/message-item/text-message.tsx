@@ -34,6 +34,7 @@ function AgentTextMessage({ message }: TextMessageProps) {
 	const { setMessage: setDeleteMessage } = useMessageDeleteStore();
 	const { setMessage: setReplyMessage, isReplying } = useMessageReplyStore();
 	const isOwnMessage = useIsOwnMessage(message.sender.id);
+	const canChange = isOwnMessage && !message.is_external;
 
 	const editItem: DropdownItem = {
 		label: "Edit",
@@ -60,9 +61,9 @@ function AgentTextMessage({ message }: TextMessageProps) {
 					value: "reply",
 					onClick: () => setReplyMessage(message),
 				},
-				...(isOwnMessage ? [editItem] : []),
+				...(canChange ? [editItem] : []),
 			],
-			...(isOwnMessage ? [[deleteItem]] : []),
+			...(canChange ? [[deleteItem]] : []),
 		],
 	});
 
@@ -120,7 +121,7 @@ function AgentTextMessage({ message }: TextMessageProps) {
 						</Typography.Cap>
 					)}
 					<Typography.Cap className="text-primary-100" weight="medium">
-						Seen
+						{message.is_external ? "Sent" : "Seen"}
 					</Typography.Cap>
 					<div className="w-0.75 h-0.75 rounded-full bg-primary-100" />
 					<Typography.Cap className="text-primary-100" weight="medium">

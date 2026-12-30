@@ -15,17 +15,13 @@ import { useVoiceRecorder } from "../use-voice-recorder";
 interface UseTextEditorOptions {
 	conversationUUID: string;
 	organizationId: string;
-	/** The customer cannot be answered from here, only internal notes work. */
-	notesOnly: boolean;
 }
 
 export function useTextEditor({
 	conversationUUID,
 	organizationId,
-	notesOnly,
 }: UseTextEditorOptions) {
-	const [selectedType, setMessageType] = useState<"reply" | "notes">("reply");
-	const messageType = notesOnly ? "notes" : selectedType;
+	const [messageType, setMessageType] = useState<"reply" | "notes">("reply");
 	const editorRef = useRef<LexicalEditor | null>(null);
 	const voice = useVoiceRecorder();
 	const fileUpload = useInboxFileUpload({
@@ -39,6 +35,9 @@ export function useTextEditor({
 		useSendInternalNoteMutation(organizationId);
 	const { mutate: editMessage, isPending: isEditingMessage } =
 		useEditMessageMutation(organizationId);
+
+	const isPending =
+		isSendingMessage || isSendingInternalNote || isEditingMessage;
 
 	const { message: editingMessage, clearMessage: clearEditingMessage } =
 		useMessageEditStore();
@@ -68,7 +67,8 @@ export function useTextEditor({
 
 	const handleSend = useCallback(() => {
 		const editor = editorRef.current;
-		if (!conversationUUID || !editor) return;
+		// Enter is not blocked like the send button, and would send twice.
+		if (!conversationUUID || !editor || isPending) return;
 
 		let htmlContent = "";
 		let isEmpty = true;
@@ -147,6 +147,7 @@ export function useTextEditor({
 		);
 	}, [
 		conversationUUID,
+		isPending,
 		messageType,
 		replyMessage,
 		replyInternalNote,
@@ -228,7 +229,7 @@ export function useTextEditor({
 		editorRef,
 		handleSend,
 		handleClose,
-		isPending: isSendingMessage || isSendingInternalNote || isEditingMessage,
+		isPending,
 		fileUpload,
 		voice: {
 			isRecording: voice.isRecording,
