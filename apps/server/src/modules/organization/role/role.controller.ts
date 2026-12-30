@@ -16,7 +16,7 @@ import {
 	ApiResponse,
 	ApiTags,
 } from "@nestjs/swagger";
-import { CurrentUser } from "../../../common/decorator/current-user.decorator";
+import { CurrentUser } from "../../../common/decorator/param/current-user.decorator";
 import { JwtAuthGuard } from "../../../common/gaurds/jwt-auth.guard";
 import { CreateRoleDto } from "./dto/create-role.dto";
 import { UpdateRoleDto } from "./dto/update-role.dto";

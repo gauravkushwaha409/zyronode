@@ -6,7 +6,7 @@ import {
 	ApiTags,
 } from "@nestjs/swagger";
 import type { IceServersResponse } from "@package/call-signaling";
-import { CurrentUser } from "../../common/decorator/current-user.decorator";
+import { CurrentUser } from "../../common/decorator/param/current-user.decorator";
 import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
 import { CallsService } from "./calls.service";
 import { CallHistoryQueryDto } from "./dto/call.dto";

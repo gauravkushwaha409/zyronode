@@ -19,7 +19,7 @@ import {
 	ApiTags,
 } from "@nestjs/swagger";
 import type { Request, Response } from "express";
-import { CurrentUser } from "../../common/decorator/current-user.decorator";
+import { CurrentUser } from "../../common/decorator/param/current-user.decorator";
 import { EmailVerifiedGuard } from "../../common/gaurds/email-verified.guard";
 import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
 import { OnboardingGuard } from "../../common/gaurds/onboarding.guard";

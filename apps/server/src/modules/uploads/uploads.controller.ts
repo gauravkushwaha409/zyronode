@@ -20,7 +20,7 @@ import {
 	ApiResponse,
 	ApiTags,
 } from "@nestjs/swagger";
-import { CurrentUser } from "../../common/decorator/current-user.decorator";
+import { CurrentUser } from "../../common/decorator/param/current-user.decorator";
 import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
 import { PrismaService } from "../../infrastructure/prisma/prisma.service";
 import { S3Service } from "../../infrastructure/storage/s3.service";

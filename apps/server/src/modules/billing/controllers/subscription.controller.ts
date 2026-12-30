@@ -8,8 +8,8 @@ import {
 	UseGuards,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
-import { ActiveOrganizationId } from "../../../common/decorator/active-organization.decorator";
-import { CurrentUser } from "../../../common/decorator/current-user.decorator";
+import { ActiveOrganizationId } from "../../../common/decorator/param/active-organization.decorator";
+import { CurrentUser } from "../../../common/decorator/param/current-user.decorator";
 import { JwtAuthGuard } from "../../../common/gaurds/jwt-auth.guard";
 import { CancelSubscriptionDto } from "../dto/cancel-subscription.dto";
 import { ChangePlanDto } from "../dto/change-plan.dto";

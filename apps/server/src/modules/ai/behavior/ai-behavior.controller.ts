@@ -5,8 +5,8 @@ import {
 	ApiResponse,
 	ApiTags,
 } from "@nestjs/swagger";
-import { ActiveOrganizationId } from "../../../common/decorator/active-organization.decorator";
-import { CurrentUser } from "../../../common/decorator/current-user.decorator";
+import { ActiveOrganizationId } from "../../../common/decorator/param/active-organization.decorator";
+import { CurrentUser } from "../../../common/decorator/param/current-user.decorator";
 import { JwtAuthGuard } from "../../../common/gaurds/jwt-auth.guard";
 import { AiBehaviorService } from "./ai-behavior.service";
 import { UpdateAiBehaviorDto } from "./dto/update-ai-behavior.dto";

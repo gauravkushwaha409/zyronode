@@ -12,8 +12,8 @@ import {
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { Request } from "express";
-import { ActiveOrganizationId } from "../../../common/decorator/active-organization.decorator";
-import { CurrentUser } from "../../../common/decorator/current-user.decorator";
+import { ActiveOrganizationId } from "../../../common/decorator/param/active-organization.decorator";
+import { CurrentUser } from "../../../common/decorator/param/current-user.decorator";
 import { JwtAuthGuard } from "../../../common/gaurds/jwt-auth.guard";
 import { BillingService } from "../services/billing.service";
 

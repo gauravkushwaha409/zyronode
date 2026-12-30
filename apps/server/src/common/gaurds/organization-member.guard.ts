@@ -10,7 +10,7 @@ import type { Request } from "express";
 import {
 	OrganizationIdFrom,
 	type OrganizationIdSource,
-} from "../decorator/organization-id-from.decorator";
+} from "../decorator/metadata/organization-id-from.decorator";
 import { OrganizationAccessService } from "../organization-access/organization-access.service";
 
 const READ_ORGANIZATION_ID: Record<

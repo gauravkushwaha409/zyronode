@@ -16,8 +16,8 @@ import {
 	ApiTags,
 } from "@nestjs/swagger";
 import type { Response } from "express";
-import { CurrentMembership } from "../../common/decorator/current-membership.decorator";
-import { OrganizationIdFrom } from "../../common/decorator/organization-id-from.decorator";
+import { OrganizationIdFrom } from "../../common/decorator/metadata/organization-id-from.decorator";
+import { CurrentMembership } from "../../common/decorator/param/current-membership.decorator";
 import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
 import { OrganizationMemberGuard } from "../../common/gaurds/organization-member.guard";
 import type { Membership } from "../../common/organization-access/organization-access.service";
