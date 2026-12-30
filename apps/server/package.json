@@ -8,7 +8,6 @@
 	"license": "UNLICENSED",
 	"scripts": {
 		"build": "nest build",
-		"test": "vitest run",
 		"format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
 		"dev": "nest start --watch",
 		"prisma:generate": "prisma generate",
@@ -81,7 +80,6 @@
 		"ts-loader": "^9.5.7",
 		"ts-node": "catalog:",
 		"tsconfig-paths": "^4.2.0",
-		"typescript": "catalog:typescript6",
-		"vitest": "^5.1.2"
+		"typescript": "catalog:typescript6"
 	}
 }
