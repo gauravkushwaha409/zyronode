@@ -32,7 +32,7 @@ const READ_ORGANIZATION_ID: Record<
 export class OrganizationMemberGuard implements CanActivate {
 	constructor(
 		private readonly reflector: Reflector,
-		private readonly access: OrganizationAccessService,
+		private readonly organizationAccessService: OrganizationAccessService,
 	) {}
 
 	async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -63,7 +63,7 @@ export class OrganizationMemberGuard implements CanActivate {
 			});
 		}
 
-		request.membership = await this.access.getMembership(
+		request.membership = await this.organizationAccessService.getMembership(
 			request.user.id,
 			organizationId,
 		);
