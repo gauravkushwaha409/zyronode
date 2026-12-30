@@ -13,6 +13,7 @@ import {
 	MESSENGER_IMPORT_QUEUE,
 	MessengerImportService,
 } from "./facebook/messenger-import.service";
+import { MessengerReplyService } from "./facebook/messenger-reply.service";
 
 /** Accounts on other chat platforms, such as Facebook Pages. */
 @Module({
@@ -29,6 +30,8 @@ import {
 		FacebookLoginService,
 		MessengerImportService,
 		MessengerImportProcessor,
+		MessengerReplyService,
 	],
+	exports: [MessengerReplyService],
 })
 export class ChannelsModule {}

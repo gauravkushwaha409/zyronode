@@ -1,22 +1,5 @@
+import { textToHtml } from "../message-text";
 import type { FacebookChat, FacebookMessage } from "./facebook-graph.client";
-
-const HTML_ESCAPES: Record<string, string> = {
-	"&": "&amp;",
-	"<": "&lt;",
-	">": "&gt;",
-	'"': "&quot;",
-	"'": "&#39;",
-};
-
-/**
- * Messenger sends plain text, but the inbox shows `Message.content` as HTML.
- * Without this, a customer could run code in the agent's browser.
- */
-function textToHtml(text: string): string {
-	return text
-		.replace(/[&<>"']/g, (character) => HTML_ESCAPES[character])
-		.replace(/\r?\n/g, "<br>");
-}
 
 /** Facebook's file links stop working after a while, so only the kind is kept. */
 function attachmentLabel(

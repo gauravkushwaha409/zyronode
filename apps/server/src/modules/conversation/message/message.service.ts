@@ -6,6 +6,7 @@ import {
 	NotFoundException,
 } from "@nestjs/common";
 import type { Queue } from "bullmq";
+import { OrganizationAccessService } from "../../../common/organization-access/organization-access.service";
 import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
 import { ConversationCacheService } from "../../../shared/conversation-cache/conversation-cache.service";
 import {
@@ -14,6 +15,7 @@ import {
 	AI_REPLY_JOB_RETRY_DELAY_MS,
 	AI_REPLY_QUEUE_NAME,
 } from "../../ai/reply/constants/ai-reply.constants";
+import { MessengerReplyService } from "../../channels/facebook/messenger-reply.service";
 import { SendMessageDto } from "./dto/send-message.dto";
 
 function encodeMessageCursor(message: { createdAt: Date; id: string }): string {
@@ -46,6 +48,8 @@ export class MessageService {
 		private readonly conversationCache: ConversationCacheService,
 		@InjectQueue(AI_REPLY_QUEUE_NAME)
 		private readonly aiReplyQueue: Queue,
+		private readonly organizationAccess: OrganizationAccessService,
+		private readonly messengerReplies: MessengerReplyService,
 	) {}
 
 	async create(
@@ -62,15 +66,20 @@ export class MessageService {
 			throw new NotFoundException("Conversation not found");
 		}
 
-		// Nothing sends messages to other platforms yet. Refuse them, so that
-		// nobody believes the customer got an answer.
-		if (
-			conversation.channel === "messenger" &&
-			dto.messageType !== "INTERNAL_NOTE"
-		) {
+		if (senderType === "AGENT" && senderId) {
+			await this.organizationAccess.getMembership(
+				senderId,
+				conversation.organizationId,
+			);
+		}
+
+		const isForMessenger =
+			conversation.channel === "messenger" && dto.messageType !== "INTERNAL_NOTE";
+		// Messages of Messenger customers come only from Facebook.
+		if (isForMessenger && senderType !== "AGENT") {
 			throw new BadRequestException({
-				message: "Messenger chats cannot be answered from here yet",
-				error_code: "CHANNEL_REPLY_NOT_SUPPORTED",
+				message: "Only agents can write in Messenger chats here",
+				error_code: "CHANNEL_AGENTS_ONLY",
 			});
 		}
 
@@ -85,26 +94,45 @@ export class MessageService {
 			throw new ForbiddenException("Only agents can send internal notes");
 		}
 
-		const message = await this.prisma.message.create({
-			data: {
-				conversationId,
-				senderType,
-				senderId: senderId ?? null,
-				messageType: dto.messageType ?? "TEXT",
-				content: dto.content,
-				replyToId: dto.replyToId ?? null,
-			},
-			include: {
-				replyTo: {
-					select: {
-						id: true,
-						content: true,
-						senderType: true,
-						senderId: true,
-					},
+		// Sent before it is saved, so the inbox never shows an answer that the
+		// customer did not get.
+		const sent = isForMessenger
+			? await this.messengerReplies.send(conversation, dto)
+			: null;
+
+		const data = {
+			conversationId,
+			senderType,
+			senderId: senderId ?? null,
+			messageType: dto.messageType ?? "TEXT",
+			content: dto.content,
+			replyToId: dto.replyToId ?? null,
+			...sent,
+		};
+		const include = {
+			replyTo: {
+				select: {
+					id: true,
+					content: true,
+					senderType: true,
+					senderId: true,
 				},
 			},
-		});
+		};
+		const message = sent
+			? await this.prisma.message.upsert({
+					where: {
+						conversationId_externalId: {
+							conversationId,
+							externalId: sent.externalId,
+						},
+					},
+					create: data,
+					// An import running at the same time saved it first.
+					update: { senderId: data.senderId, replyToId: data.replyToId },
+					include,
+				})
+			: await this.prisma.message.create({ data, include });
 
 		await this.prisma.conversation.update({
 			where: { id: conversationId },
@@ -258,6 +286,12 @@ export class MessageService {
 			throw new ForbiddenException(
 				"You can only edit or delete your own messages",
 			);
+		}
+		if (message.externalId) {
+			throw new BadRequestException({
+				message: "The customer already has this message, so it cannot be changed",
+				error_code: "CHANNEL_MESSAGE_SENT",
+			});
 		}
 		return message;
 	}

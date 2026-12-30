@@ -30,7 +30,7 @@ export function PluginsPage({ organizationId }: { organizationId: string }) {
 				<PluginCard
 					icon="facebook"
 					name="Facebook"
-					description="Connect your Facebook Page to see its Messenger chats in your inbox."
+					description="Connect your Facebook Page to see and answer its Messenger chats in your inbox."
 					accounts={connections.filter(({ channel }) => channel === "messenger")}
 					error={
 						channels.isError

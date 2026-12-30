@@ -10,6 +10,7 @@ export interface SseMessage {
 	messageType: "TEXT" | "FILE" | "INTERNAL_NOTE" | "AUDIO" | "VIDEO";
 	content: string;
 	replyToId: string | null;
+	externalId: string | null;
 	replyTo: {
 		id: string;
 		content: string;

@@ -34,6 +34,17 @@ export interface FacebookChat {
 	messages?: { data: FacebookMessage[] };
 }
 
+/** Facebook refused the call. The codes say why. */
+export class FacebookApiError extends Error {
+	constructor(
+		message: string,
+		readonly code: number,
+		readonly subcode?: number,
+	) {
+		super(message);
+	}
+}
+
 /** Calls to Meta's Graph API. Errors never contain tokens or request URLs. */
 @Injectable()
 export class FacebookGraphClient {
@@ -119,6 +130,28 @@ export class FacebookGraphClient {
 		});
 	}
 
+	/** Sends text to a customer and returns Facebook's id of the message. */
+	async sendMessage(message: {
+		pageId: string;
+		pageToken: string;
+		customerId: string;
+		text: string;
+		replyToMessageId?: string;
+	}): Promise<string> {
+		const { pageId, pageToken, customerId, text, replyToMessageId } = message;
+		const { message_id } = await this.request<{ message_id: string }>(
+			`${pageId}/messages`,
+			this.signed(pageToken),
+			{
+				recipient: { id: customerId },
+				messaging_type: "RESPONSE",
+				message: { text },
+				...(replyToMessageId ? { reply_to: { mid: replyToMessageId } } : {}),
+			},
+		);
+		return message_id;
+	}
+
 	/** Every item of a list that Facebook returns in parts. */
 	private async *list<T>(
 		path: string,
@@ -145,15 +178,36 @@ export class FacebookGraphClient {
 		};
 	}
 
-	private async get<T>(path: string, query: Record<string, string>): Promise<T> {
+	private get<T>(path: string, query: Record<string, string>): Promise<T> {
+		return this.request<T>(path, query);
+	}
+
+	/** With a body it is a POST. */
+	private async request<T>(
+		path: string,
+		query: Record<string, string>,
+		payload?: object,
+	): Promise<T> {
 		const response = await fetch(
 			`https://graph.facebook.com/${GRAPH_VERSION}/${path}?${new URLSearchParams(query)}`,
-			{ signal: AbortSignal.timeout(TIMEOUT_MS) },
+			{
+				signal: AbortSignal.timeout(TIMEOUT_MS),
+				...(payload && {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify(payload),
+				}),
+			},
 		);
 		const body = await response.json().catch(() => null);
 		if (!response.ok || !body) {
-			throw new Error(
-				`Facebook ${path} failed with ${response.status}: ${body?.error?.message ?? "no details"}`,
+			const { code, error_subcode, message = "no details" } = body?.error ?? {};
+			const reason = `Facebook ${path} failed with ${response.status}: ${message}`;
+			if (!code) throw new Error(reason);
+			throw new FacebookApiError(
+				`${reason} (${code}/${error_subcode ?? "-"})`,
+				code,
+				error_subcode,
 			);
 		}
 		return body as T;

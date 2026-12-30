@@ -12,6 +12,7 @@ import {
 	FacebookGraphClient,
 } from "./facebook-graph.client";
 import { toMessageRows } from "./messenger-chat.mapper";
+import { messengerChatId } from "./messenger-chat-id";
 
 export const MESSENGER_IMPORT_QUEUE = "messenger-import";
 
@@ -76,8 +77,7 @@ export class MessengerImportService {
 		const newest = messages.at(-1);
 		if (!customer || !newest) return;
 
-		// Not Facebook's chat id: new messages name only the Page and the customer.
-		const externalId = `${channel}:${pageId}:${customer.id}`;
+		const externalId = messengerChatId(pageId, customer.id);
 		const existing = await this.prisma.conversation.findUnique({
 			where: { organizationId_externalId: { organizationId, externalId } },
 		});
