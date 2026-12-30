@@ -12,6 +12,7 @@ import {
 import type { ConfigType } from "@nestjs/config";
 import * as bcryptjs from "bcryptjs";
 import type { Response } from "express";
+import type { CurrentDbUserRecord } from "../../common/pipes/load-user.pipe";
 import { appConfig } from "../../config";
 import { EmailService } from "../../infrastructure/email/email.service";
 import { PrismaService } from "../../infrastructure/prisma/prisma.service";
@@ -353,19 +354,9 @@ export class AuthService {
 		};
 	}
 
-	async resendVerification(userId: string) {
-		const user = await this.prisma.user.findUnique({
-			where: { id: userId },
-			select: { id: true, email: true, isEmailVerified: true },
-		});
-
-		if (!user) {
-			throw new NotFoundException({
-				message: "User not found",
-				error_code: "USER_NOT_FOUND",
-			});
-		}
-
+	async resendVerification(
+		user: Pick<CurrentDbUserRecord, "email" | "isEmailVerified">,
+	) {
 		if (user.isEmailVerified) {
 			return {
 				message: "Email is already verified",
@@ -381,24 +372,8 @@ export class AuthService {
 		};
 	}
 
-	async verifyEmail(userId: string, code: string) {
-		const user = await this.prisma.user.findUnique({
-			where: { id: userId },
-			select: { id: true, email: true },
-		});
-
-		if (!user) {
-			throw new NotFoundException({
-				message: "User not found",
-				error_code: "USER_NOT_FOUND",
-			});
-		}
-
-		return this.otpService.verifyOtp(
-			user.email,
-			code,
-			OtpPurpose.EMAIL_VERIFICATION,
-		);
+	async verifyEmail(email: string, code: string) {
+		return this.otpService.verifyOtp(email, code, OtpPurpose.EMAIL_VERIFICATION);
 	}
 
 	async userOnboarding(userId: string, dto: UserOnboardingDto) {
