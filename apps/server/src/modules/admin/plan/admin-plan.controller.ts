@@ -8,7 +8,7 @@ import {
 	UseGuards,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
-import { CurrentUser } from "../../../common/decorator/current-user.decorator";
+import { CurrentUser } from "../../../common/decorator/param/current-user.decorator";
 import { AdminJwtAuthGuard } from "../../auth/gaurds/admin-jwt-auth.guard";
 import { PlatformAdminGuard } from "../../auth/gaurds/platform-admin.guard";
 import { AdminPlanService } from "./admin-plan.service";

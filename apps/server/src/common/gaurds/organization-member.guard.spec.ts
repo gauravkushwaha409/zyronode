@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	OrganizationIdFrom,
 	type OrganizationIdSource,
-} from "../decorator/organization-id-from.decorator";
+} from "../decorator/metadata/organization-id-from.decorator";
 import {
 	type Membership,
 	OrganizationAccessService,
