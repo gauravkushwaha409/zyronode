@@ -8,6 +8,8 @@ export const RedisKey = {
 		`visitor-presence:${organizationId}` as const,
 	/** STRING: OTP code for an email + purpose, expires after OTP TTL. */
 	otp: (purpose: string, email: string) => `otp:${purpose}:${email}` as const,
+	/** STRING: who started a Facebook login and for which organization, keyed by the OAuth state. */
+	facebookLogin: (state: string) => `facebook-login:${state}` as const,
 	/** STRING: userId for a password-reset token, expires after reset TTL. */
 	passwordReset: (token: string) => `password-reset:${token}` as const,
 	/** STRING: cached user profile JSON for GET /me, expires after profile TTL. */

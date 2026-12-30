@@ -3,6 +3,7 @@ import { appConfig } from "./app.config";
 import { authConfig } from "./auth.config";
 import { awsConfig } from "./aws.config";
 import { callsConfig } from "./calls.config";
+import { channelsConfig } from "./channels.config";
 import { databaseConfig } from "./database.config";
 import { firebaseConfig } from "./firebase.config";
 import { redisConfig } from "./redis.config";
@@ -15,6 +16,7 @@ export {
 	authConfig,
 	awsConfig,
 	callsConfig,
+	channelsConfig,
 	databaseConfig,
 	firebaseConfig,
 	redisConfig,
@@ -28,6 +30,7 @@ export const configNamespaces = [
 	authConfig,
 	awsConfig,
 	callsConfig,
+	channelsConfig,
 	databaseConfig,
 	firebaseConfig,
 	redisConfig,
