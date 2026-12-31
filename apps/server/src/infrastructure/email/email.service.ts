@@ -5,7 +5,9 @@ import { awsConfig } from "@/config";
 import {
 	buildOtpEmail,
 	buildPasswordResetEmail,
+	buildTeamInvitationEmail,
 	type EmailContent,
+	type TeamInvitationEmail,
 } from "./email.templates";
 
 interface SendEmailInput extends EmailContent {
@@ -35,6 +37,13 @@ export class EmailService {
 
 	async sendPasswordReset(to: string, resetUrl: string): Promise<void> {
 		await this.send({ to, ...buildPasswordResetEmail(resetUrl) });
+	}
+
+	async sendTeamInvitation(
+		to: string,
+		invitation: TeamInvitationEmail,
+	): Promise<void> {
+		await this.send({ to, ...buildTeamInvitationEmail(invitation) });
 	}
 
 	private async send({

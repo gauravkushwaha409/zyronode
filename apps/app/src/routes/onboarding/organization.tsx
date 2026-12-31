@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { OrganizationOnboarding } from "@/features/onboarding/components";
+import { getPendingInvitation } from "@/features/team-management/utils";
 
 export const Route = createFileRoute("/onboarding/organization")({
 	component: RouteComponent,
@@ -25,6 +26,12 @@ export const Route = createFileRoute("/onboarding/organization")({
 				throw redirect({ to: "/verify/email" });
 			}
 			throw redirect({ to: "/auth/login" });
+		}
+
+		// An invited user joins an organization instead of creating one
+		const invitationToken = getPendingInvitation();
+		if (invitationToken) {
+			throw redirect({ to: "/invitation", search: { token: invitationToken } });
 		}
 	},
 });

@@ -73,6 +73,7 @@ export class AuthService {
 				lastName: dto.lastName,
 				profile: dto.profile,
 			},
+			omit: { password: true, googleId: true },
 		});
 		const tokens = await this.authJwtService.generateAuthTokens({ id: user.id });
 
@@ -154,12 +155,15 @@ export class AuthService {
 			});
 		}
 
+		// The password hash must never leave the server.
+		const { password: _password, googleId: _googleId, ...safeUser } = user;
+
 		return {
 			message: "User logged in successfully",
 			success: true,
 			statusCode: 200,
 			data: {
-				user,
+				user: safeUser,
 				tokens,
 			},
 		};

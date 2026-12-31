@@ -35,3 +35,16 @@ export function clearAdminAuthCookies(response: Response) {
 	response.clearCookie(AUTH_COOKIES.ADMIN_ACCESS);
 	response.clearCookie(AUTH_COOKIES.ADMIN_REFRESH);
 }
+
+/** Remembers the user's active organization. Read by OrganizationMemberGuard. */
+export function setOrganizationCookie(
+	response: Response,
+	organizationId: string,
+	secure: boolean,
+) {
+	response.cookie(
+		"organization",
+		organizationId,
+		authCookieOptions(7 * 24 * 60 * 60 * 1000, secure),
+	);
+}

@@ -47,3 +47,52 @@ export function buildPasswordResetEmail(resetUrl: string): EmailContent {
 		text: `Reset your password using this link: ${resetUrl}. This link expires in 15 minutes.`,
 	};
 }
+
+export interface TeamInvitationEmail {
+	organizationName: string;
+	inviterName: string | null;
+	acceptUrl: string;
+	expiresInDays: number;
+}
+
+/** Names are typed by users, so they must not become HTML in the email. */
+function escapeHtml(value: string): string {
+	return value
+		.replaceAll("&", "&amp;")
+		.replaceAll("<", "&lt;")
+		.replaceAll(">", "&gt;")
+		.replaceAll('"', "&quot;");
+}
+
+export function buildTeamInvitationEmail({
+	organizationName,
+	inviterName,
+	acceptUrl,
+	expiresInDays,
+}: TeamInvitationEmail): EmailContent {
+	// An email subject cannot contain line breaks.
+	const organization = organizationName.replace(/\s+/g, " ").trim();
+	const intro = inviterName
+		? `${inviterName} invited you to join ${organization}.`
+		: `You are invited to join ${organization}.`;
+
+	return {
+		subject: `Join ${organization}`,
+		html: `
+			<div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px;">
+				<h2 style="color: #333;">You are invited</h2>
+				<p style="color: #555; font-size: 16px;">${escapeHtml(intro)}</p>
+				<div style="margin: 16px 0;">
+					<a href="${acceptUrl}" style="display: inline-block; background: #111; color: #fff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: bold;">
+						View Invitation
+					</a>
+				</div>
+				<p style="color: #777; font-size: 14px;">
+					This link expires in ${expiresInDays} days.
+					If you did not expect this, you can safely ignore this email.
+				</p>
+			</div>
+		`,
+		text: `${intro} Open this link to accept: ${acceptUrl} This link expires in ${expiresInDays} days.`,
+	};
+}
