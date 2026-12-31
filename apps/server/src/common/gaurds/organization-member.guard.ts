@@ -2,6 +2,7 @@ import {
 	BadRequestException,
 	type CanActivate,
 	type ExecutionContext,
+	ForbiddenException,
 	Injectable,
 	UnauthorizedException,
 } from "@nestjs/common";
@@ -10,6 +11,7 @@ import {
 	OrganizationIdFrom,
 	type OrganizationIdSource,
 } from "../decorator/metadata/organization-id-from.decorator";
+import { RequirePermission } from "../decorator/metadata/require-permission.decorator";
 import { setCurrentMembership } from "../organization-access/current-membership";
 import { OrganizationAccessService } from "../organization-access/organization-access.service";
 
@@ -40,7 +42,8 @@ function requestOf(context: ExecutionContext): GuardedRequest {
 
 /**
  * Lets only members of the organization through. Add `@OrganizationIdFrom(...)`
- * and read the result with `@CurrentMembership()`.
+ * and read the result with `@CurrentMembership()`. Add
+ * `@RequirePermission(...)` when the role also needs a permission.
  *
  * HTTP: put it after JwtAuthGuard. WebSocket: the gateway sets
  * `client.data.user` on connection, the message is the "body", and the
@@ -54,10 +57,8 @@ export class OrganizationMemberGuard implements CanActivate {
 	) {}
 
 	async canActivate(context: ExecutionContext): Promise<boolean> {
-		const source = this.reflector.getAllAndOverride(OrganizationIdFrom, [
-			context.getHandler(),
-			context.getClass(),
-		]);
+		const targets = [context.getHandler(), context.getClass()];
+		const source = this.reflector.getAllAndOverride(OrganizationIdFrom, targets);
 		if (!source) {
 			throw new Error(
 				`${context.getClass().name}.${context.getHandler().name} uses OrganizationMemberGuard without @OrganizationIdFrom()`,
@@ -81,13 +82,22 @@ export class OrganizationMemberGuard implements CanActivate {
 			});
 		}
 
-		setCurrentMembership(
-			context,
-			await this.organizationAccessService.getMembership(
-				request.user.id,
-				organizationId,
-			),
+		const membership = await this.organizationAccessService.getMembership(
+			request.user.id,
+			organizationId,
 		);
+		const permission = this.reflector.getAllAndOverride(
+			RequirePermission,
+			targets,
+		);
+		if (permission && !membership.hasPermission(permission)) {
+			throw new ForbiddenException({
+				message: "You do not have permission to do this",
+				error_code: "PERMISSION_DENIED",
+			});
+		}
+
+		setCurrentMembership(context, membership);
 		return true;
 	}
 }

@@ -13,6 +13,7 @@ dotenv.config({
 
 import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import cookieParser from "cookie-parser";
 import { AppModule, ObserveInstrument } from "./app.module";
@@ -57,10 +58,13 @@ async function bootstrap() {
 		!!normalizeSecret(process.env.OBSERVE_APP_KEY) &&
 		!!normalizeSecret(process.env.OBSERVE_APP_SECRET);
 
-	const app = await NestFactory.create(AppModule, {
+	const app = await NestFactory.create<NestExpressApplication>(AppModule, {
 		rawBody: true,
 		...(hasObserveCreds ? { instrument: ObserveInstrument } : {}),
 	});
+
+	// Facebook can put many events in one request. The default is 100 KB.
+	app.useBodyParser("json", { limit: "1mb" });
 
 	app.enableCors({
 		origin: getCorsOrigins(),

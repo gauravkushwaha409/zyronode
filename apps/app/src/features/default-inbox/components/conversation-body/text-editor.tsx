@@ -87,11 +87,14 @@ type TextEditorWrapperProps = Pick<
 interface TextEditorProps extends TextEditorWrapperProps {
 	conversationUUID: string;
 	organizationId: string;
+	/** The customer's platform gets only text, no files or voice messages. */
+	textOnly: boolean;
 }
 
 export function TextEditor({
 	conversationUUID,
 	organizationId,
+	textOnly,
 	className,
 	ref,
 }: TextEditorProps) {
@@ -175,6 +178,19 @@ export function TextEditor({
 	};
 
 	const isNotesMode = effectiveMessageType === "notes";
+	const uploadBlockedReason = isNotesMode
+		? "File upload is disabled in notes mode"
+		: textOnly
+			? "Files cannot be sent to Messenger yet"
+			: null;
+
+	const startVoiceMessage = () => {
+		if (textOnly && !isNotesMode) {
+			toast.error("Voice messages cannot be sent to Messenger yet");
+			return;
+		}
+		voice.onStart();
+	};
 
 	return (
 		<div
@@ -185,10 +201,10 @@ export function TextEditor({
 				dropzoneOptions={{
 					noClick: true,
 					noKeyboard: true,
-					disabled: isNotesMode,
+					disabled: !!uploadBlockedReason,
 					onDrop: async (acceptedFiles, fileRejections) => {
-						if (isNotesMode) {
-							toast.error("File upload is disabled in notes mode");
+						if (uploadBlockedReason) {
+							toast.error(uploadBlockedReason);
 							return;
 						}
 						if (acceptedFiles.length + fileRejections.length > MAX_FILES_PER_UPLOAD) {
@@ -284,8 +300,8 @@ export function TextEditor({
 										sendEmoji: { onClick: () => {} },
 										addAttachment: {
 											onClick: () => {
-												if (isNotesMode) {
-													toast.error("File upload is disabled in notes mode");
+												if (uploadBlockedReason) {
+													toast.error(uploadBlockedReason);
 													return;
 												}
 												fileUpload.handleAttachmentClick();
@@ -300,7 +316,7 @@ export function TextEditor({
 										disabled: isPending || fileUpload.isUploading,
 									},
 									audioButtonProps: {
-										onClick: voice.onStart,
+										onClick: startVoiceMessage,
 									},
 									...(editingMessage && {
 										closeButtonProps: { onClick: handleClose },

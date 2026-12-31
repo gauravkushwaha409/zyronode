@@ -1,5 +1,6 @@
 import type { APIError, ApiResponse } from "@package/api-client";
 import { useMutation, useQueryClient } from "@package/query";
+import { toast } from "@package/ui";
 import {
 	updateConversationDetailOnMessageCreated,
 	updateConversationListOnMessageCreated,
@@ -19,6 +20,11 @@ export function useSendAgentMessageMutation(organizationId: string) {
 		({ conversationId, ...payload }) =>
 			inboxApiService.sendAgentMessage(conversationId, payload),
 		{
+			onError: (error) => {
+				toast.error(error.response?.data?.error || "Could not send the message", {
+					className: "bg-white-base!",
+				});
+			},
 			onSuccess: (response, variables) => {
 				const message = response.data?.data;
 				if (!message) return;

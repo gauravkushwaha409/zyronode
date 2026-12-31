@@ -64,6 +64,8 @@ export const QUERY_KEY = {
 			["organization", organizationId, "team-invitations"] as const,
 	},
 	INBOX: {
+		/** Root key - invalidate this to refresh every inbox query at once. */
+		ALL: ["inbox"] as const,
 		CONVERSATIONS: (organizationId: string, filters?: Record<string, unknown>) =>
 			filters
 				? (["inbox", "conversations", organizationId, filters] as const)
@@ -102,6 +104,9 @@ export const QUERY_KEY = {
 		FILES: (organizationId: string, filters?: unknown) =>
 			["knowledge", organizationId, "files", filters] as const,
 		FILE_LIMITS: ["knowledge", "file-limits"] as const,
+	},
+	CHANNELS: {
+		LIST: (organizationId: string) => ["channels", organizationId] as const,
 	},
 	AI_BEHAVIOR: {
 		BEHAVIOR: (organizationId: string) =>

@@ -40,6 +40,9 @@ export namespace Message {
 		sender: MessageSender;
 		reply_to: ReplyToMessage | null;
 		attachments: MessageAttachment[] | null;
+		/** It exists on another platform too, so it cannot be changed here. */
+		is_external: boolean;
+		reaction: string | null;
 		is_edited: boolean;
 		edited_at: string | null;
 		status: InboxUnionTypes.MessageDeliveryStatus;

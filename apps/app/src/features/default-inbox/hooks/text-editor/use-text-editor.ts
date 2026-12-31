@@ -36,6 +36,9 @@ export function useTextEditor({
 	const { mutate: editMessage, isPending: isEditingMessage } =
 		useEditMessageMutation(organizationId);
 
+	const isPending =
+		isSendingMessage || isSendingInternalNote || isEditingMessage;
+
 	const { message: editingMessage, clearMessage: clearEditingMessage } =
 		useMessageEditStore();
 
@@ -64,7 +67,8 @@ export function useTextEditor({
 
 	const handleSend = useCallback(() => {
 		const editor = editorRef.current;
-		if (!conversationUUID || !editor) return;
+		// Enter is not blocked like the send button, and would send twice.
+		if (!conversationUUID || !editor || isPending) return;
 
 		let htmlContent = "";
 		let isEmpty = true;
@@ -143,6 +147,7 @@ export function useTextEditor({
 		);
 	}, [
 		conversationUUID,
+		isPending,
 		messageType,
 		replyMessage,
 		replyInternalNote,
@@ -224,7 +229,7 @@ export function useTextEditor({
 		editorRef,
 		handleSend,
 		handleClose,
-		isPending: isSendingMessage || isSendingInternalNote || isEditingMessage,
+		isPending,
 		fileUpload,
 		voice: {
 			isRecording: voice.isRecording,

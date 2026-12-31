@@ -4,6 +4,7 @@ import {
 	IsNotEmpty,
 	IsPort,
 	IsString,
+	Matches,
 	ValidateIf,
 	validateSync,
 } from "class-validator";
@@ -69,6 +70,13 @@ class EnvironmentVariables {
 	@IsOptionalEnv()
 	@IsIn(["true", "false"])
 	FCM_ENABLED?: string;
+
+	@IsOptionalEnv()
+	@Matches(/^[0-9a-f]{64}$/i, {
+		message:
+			"CHANNEL_ENCRYPTION_KEY must be 64 hex characters (openssl rand -hex 32)",
+	})
+	CHANNEL_ENCRYPTION_KEY?: string;
 }
 
 /** ConfigModule `validate` hook: throws (and stops bootstrap) on a bad env. */

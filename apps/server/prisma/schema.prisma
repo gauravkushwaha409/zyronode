@@ -78,6 +78,8 @@ model Organization {
 
   aiBehaviorSettings AiBehaviorSettings?
 
+  channelConnections ChannelConnection[]
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -490,6 +492,13 @@ model Conversation {
   sourceUrl    String?
   metadata     Json?
 
+  /// Only for chats of other platforms. The connected account, null after it
+  /// was disconnected.
+  channelConnectionId String?
+  channelConnection   ChannelConnection? @relation(fields: [channelConnectionId], references: [id], onDelete: SetNull)
+  /// channel:account id:customer id, e.g. "messenger:<page id>:<customer id>".
+  externalId          String?
+
   messages Message[]
 
   calls Call[]
@@ -503,7 +512,9 @@ model Conversation {
 
   @@index([organizationId])
   @@index([organizationId, status])
+  @@unique([organizationId, externalId])
   @@index([organizationId, updatedAt(sort: Desc)])
+  @@index([channelConnectionId])
   @@index([visitorId])
   @@index([deletedAt])
   @@map("conversations")
@@ -523,6 +534,11 @@ model Message {
   replyTo   Message?  @relation("MessageReplies", fields: [replyToId], references: [id])
   replies   Message[] @relation("MessageReplies")
 
+  /// The id on the other platform. Blocks saving a message twice.
+  externalId String?
+  /// Emoji that the customer put on the message. Only on other platforms.
+  reaction   String?
+
   status   MessageDeliveryStatus @default(SENT)
   isEdited Boolean               @default(false)
   editedAt DateTime?
@@ -533,9 +549,36 @@ model Message {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([conversationId])
+  @@unique([conversationId, externalId])
   @@index([conversationId, createdAt(sort: Desc)])
   @@index([senderId])
   @@map("messages")
+}
+
+/// An account on another chat platform that an organization connected, such as
+/// a Facebook Page. Incoming messages name only the account, so one account
+/// belongs to one organization.
+model ChannelConnection {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  /// Same values as Conversation.channel, e.g. "messenger".
+  channel     String
+  /// The platform's id of the account, e.g. the Facebook Page id.
+  externalId  String
+  name        String
+  /// Encrypted by EncryptionService.
+  accessToken String
+
+  conversations Conversation[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([channel, externalId])
+  @@index([organizationId])
+  @@map("channel_connections")
 }
 
 /// Browser (FCM Web Push) registration token. Exactly one of userId /

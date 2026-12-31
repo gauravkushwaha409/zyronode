@@ -15,6 +15,8 @@ import { TextEditor } from "./text-editor";
 interface ConversationBodyProps {
 	conversationUUID: string | null;
 	organizationId: string;
+	/** The customer's platform gets only text, no files or voice messages. */
+	textOnly: boolean;
 }
 
 function mapInboxMessage(msg: MessageTypes.InboxMessage) {
@@ -70,6 +72,8 @@ function mapInboxMessage(msg: MessageTypes.InboxMessage) {
 				}
 			: null,
 		attachments: null,
+		is_external: !!msg.externalId,
+		reaction: msg.reaction,
 		is_edited: msg.isEdited,
 		edited_at: msg.editedAt,
 		status: msg.status.toLowerCase() as "sent" | "delivered" | "read",
@@ -80,6 +84,7 @@ function mapInboxMessage(msg: MessageTypes.InboxMessage) {
 export function ConversationBody({
 	conversationUUID,
 	organizationId,
+	textOnly,
 }: ConversationBodyProps) {
 	const textEditorContainerRef = useRef<HTMLDivElement>(null);
 	const scrollRef = useRef<HTMLDivElement>(null);
@@ -147,6 +152,7 @@ export function ConversationBody({
 					ref={textEditorContainerRef}
 					conversationUUID={conversationUUID}
 					organizationId={organizationId}
+					textOnly={textOnly}
 				/>
 			)}
 

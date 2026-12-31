@@ -25,7 +25,8 @@ export class ResponseInterceptor<T>
 		const ctx = context.switchToHttp();
 		const response = ctx.getResponse<Response>();
 		const request = ctx.getRequest<Request>();
-		console.log("request url", request.url);
+		// Without the query: login callbacks carry one-time codes there.
+		console.log("request url", request.path);
 
 		if (request?.url?.startsWith("/api/v1/docs")) {
 			return next.handle();

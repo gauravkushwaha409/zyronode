@@ -1,20 +1,10 @@
 import { Avatar, Button, cn, Icon, Typography } from "@package/ui";
 import { useCallActions, useCallStore } from "@/features/calls";
+import { getChannelIcon } from "../../utility";
 import { AIInsight } from "./ai-insight";
 import { AssignConversationDialog } from "./assign-conversation-dialog";
 import { ConversationAction } from "./conversation-action";
 import { ResolveUnresolveDialog } from "./resolve-unresolve-dialog";
-
-function getVisitorChannelIcon(channel: string | null) {
-	switch (channel) {
-		case "whatsapp":
-			return "whatsapp" as const;
-		case "messenger":
-			return "messenger" as const;
-		default:
-			return "messenger" as const;
-	}
-}
 
 interface ConversationHeaderProps {
 	conversationUUID: string | null;
@@ -40,7 +30,12 @@ export function ConversationHeader({
 	const isVisitorOnline = isActive;
 	const { startCall } = useCallActions();
 	const callPhase = useCallStore((s) => s.phase);
-	const callBusy = callPhase !== "idle";
+	// Calls ring in our website widget, which Messenger customers do not have.
+	const cannotCall =
+		isResolved ||
+		callPhase !== "idle" ||
+		!conversationUUID ||
+		channel === "messenger";
 
 	return (
 		<div
@@ -63,7 +58,7 @@ export function ConversationHeader({
 					)}
 					<Icon
 						size={12}
-						name={getVisitorChannelIcon(channel)}
+						name={getChannelIcon(channel)}
 						className="absolute right-0 -translate-x-1/2 bottom-0 border-2 border-white rounded-full bg-white"
 					/>
 				</div>
@@ -93,7 +88,7 @@ export function ConversationHeader({
 						variant="ghost"
 						showTooltip
 						tooltipText="Audio call"
-						disabled={isResolved || callBusy || !conversationUUID}
+						disabled={cannotCall}
 						onClick={() => {
 							if (conversationUUID) void startCall(conversationUUID, "AUDIO");
 						}}
@@ -105,7 +100,7 @@ export function ConversationHeader({
 						variant="ghost"
 						showTooltip
 						tooltipText="Video call"
-						disabled={isResolved || callBusy || !conversationUUID}
+						disabled={cannotCall}
 						onClick={() => {
 							if (conversationUUID) void startCall(conversationUUID, "VIDEO");
 						}}

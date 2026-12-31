@@ -42,6 +42,7 @@ export function Conversation({ organizationId }: ConversationProps) {
 			<ConversationBody
 				conversationUUID={conversationUUID}
 				organizationId={organizationId}
+				textOnly={conversation?.channel === "messenger"}
 			/>
 		</div>
 	);
