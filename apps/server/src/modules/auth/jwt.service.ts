@@ -3,6 +3,8 @@ import { JwtService } from "@nestjs/jwt";
 
 export interface TokenPayload {
 	id: string;
+	/** See UserSessionService. */
+	tokenVersion: number;
 }
 
 export interface AdminTokenPayload {
@@ -14,7 +16,8 @@ export interface AdminTokenPayload {
 export class AuthJwtService {
 	constructor(private readonly jwtService: JwtService) {}
 
-	async generateAuthTokens(payload: TokenPayload) {
+	async generateAuthTokens({ id, tokenVersion }: TokenPayload) {
+		const payload = { id, tokenVersion };
 		const [accessToken, refreshToken] = await Promise.all([
 			this.issueAccessToken(payload),
 			this.issueRefreshToken(payload),

@@ -12,6 +12,10 @@ import {
 import type { ConfigType } from "@nestjs/config";
 import * as bcryptjs from "bcryptjs";
 import type { Response } from "express";
+import {
+	clearUserAuthCookies,
+	setUserAuthCookies,
+} from "@/common/auth/auth-cookies";
 import type { CurrentDbUserRecord } from "@/common/pipes/load-user.pipe";
 import { appConfig } from "@/config";
 import { EmailService } from "@/infrastructure/email/email.service";
@@ -22,7 +26,6 @@ import { OtpService } from "@/shared/otp/otp.service";
 import { OtpPurpose } from "@/shared/otp/types/otp-purpose.type";
 import { UserCacheService } from "@/shared/user-cache/user-cache.service";
 import { ForgotPasswordDto } from "./dto/forgot-password.dto";
-import { GoogleProfileDto } from "./dto/google-login.dto";
 import { LoginDto } from "./dto/login.dto";
 import { RegisterDto } from "./dto/register.dto";
 import { SetPasswordDto } from "./dto/set-password.dto";
@@ -65,7 +68,7 @@ export class AuthService {
 			});
 		}
 
-		const user = await this.prisma.user.create({
+		const { tokenVersion, ...user } = await this.prisma.user.create({
 			data: {
 				email: dto.email,
 				password: await this.hashPassword(dto.password),
@@ -75,21 +78,12 @@ export class AuthService {
 			},
 			omit: { password: true, googleId: true },
 		});
-		const tokens = await this.authJwtService.generateAuthTokens({ id: user.id });
-
-		response.cookie("access", tokens.access, {
-			httpOnly: true,
-			secure: this.app.isProduction,
-			sameSite: "lax",
-			maxAge: 7 * 24 * 60 * 60 * 1000,
+		const tokens = await this.authJwtService.generateAuthTokens({
+			id: user.id,
+			tokenVersion,
 		});
 
-		response.cookie("refresh", tokens.refresh, {
-			httpOnly: true,
-			secure: this.app.isProduction,
-			sameSite: "lax",
-			maxAge: 7 * 24 * 60 * 60 * 1000,
-		});
+		setUserAuthCookies(response, tokens, user.lastOrgId, this.app.isProduction);
 
 		try {
 			await this.otpService.generateOtp(dto.email);
@@ -130,33 +124,17 @@ export class AuthService {
 			});
 		}
 
-		const tokens = await this.authJwtService.generateAuthTokens({ id: user.id });
+		const tokens = await this.authJwtService.generateAuthTokens(user);
 
-		response.cookie("access", tokens.access, {
-			httpOnly: true,
-			secure: this.app.isProduction,
-			sameSite: "lax",
-			maxAge: 7 * 24 * 60 * 60 * 1000,
-		});
-
-		response.cookie("refresh", tokens.refresh, {
-			httpOnly: true,
-			secure: this.app.isProduction,
-			sameSite: "lax",
-			maxAge: 7 * 24 * 60 * 60 * 1000,
-		});
-
-		if (user.lastOrgId) {
-			response.cookie("organization", user.lastOrgId, {
-				httpOnly: true,
-				secure: this.app.isProduction,
-				sameSite: "lax",
-				maxAge: 7 * 24 * 60 * 60 * 1000,
-			});
-		}
+		setUserAuthCookies(response, tokens, user.lastOrgId, this.app.isProduction);
 
 		// The password hash must never leave the server.
-		const { password: _password, googleId: _googleId, ...safeUser } = user;
+		const {
+			password: _password,
+			googleId: _googleId,
+			tokenVersion: _tokenVersion,
+			...safeUser
+		} = user;
 
 		return {
 			message: "User logged in successfully",
@@ -186,6 +164,7 @@ export class AuthService {
 			omit: {
 				password: true,
 				googleId: true,
+				tokenVersion: true,
 				authProvider: true,
 				isOnboarded: true,
 			},
@@ -203,91 +182,8 @@ export class AuthService {
 		};
 	}
 
-	async googleLogin(profile: GoogleProfileDto, response: Response) {
-		// Only trust the email when Google has verified it; otherwise anyone
-		// could claim an address and get linked to that account.
-		if (!profile.email || !profile.emailVerified) {
-			throw new UnauthorizedException({
-				message: "Your Google account email is not verified",
-				error: "GOOGLE_EMAIL_NOT_VERIFIED",
-			});
-		}
-
-		let user = await this.prisma.user.findUnique({
-			where: { googleId: profile.googleId },
-		});
-
-		if (!user) {
-			user = await this.prisma.user.findUnique({
-				where: { email: profile.email },
-			});
-
-			if (user) {
-				user = await this.prisma.user.update({
-					where: { id: user.id },
-					data: {
-						googleId: profile.googleId,
-						authProvider: "google",
-						isEmailVerified: true,
-					},
-				});
-			}
-		}
-
-		if (!user) {
-			user = await this.prisma.user.create({
-				data: {
-					email: profile.email,
-					googleId: profile.googleId,
-					firstName: profile.firstName,
-					lastName: profile.lastName,
-					profile: profile.profile,
-					authProvider: "google",
-					isEmailVerified: true,
-				},
-			});
-		} else if (!user.isEmailVerified) {
-			// Google users created before verification was recorded
-			user = await this.prisma.user.update({
-				where: { id: user.id },
-				data: { isEmailVerified: true },
-			});
-		}
-
-		await this.userCache.deleteProfile(user.id);
-
-		const tokens = await this.authJwtService.generateAuthTokens({ id: user.id });
-
-		response.cookie("access", tokens.access, {
-			httpOnly: true,
-			secure: this.app.isProduction,
-			sameSite: "lax",
-			maxAge: 7 * 24 * 60 * 60 * 1000,
-		});
-
-		response.cookie("refresh", tokens.refresh, {
-			httpOnly: true,
-			secure: this.app.isProduction,
-			sameSite: "lax",
-			maxAge: 7 * 24 * 60 * 60 * 1000,
-		});
-
-		if (user.lastOrgId) {
-			response.cookie("organization", user.lastOrgId, {
-				httpOnly: true,
-				secure: this.app.isProduction,
-				sameSite: "lax",
-				maxAge: 7 * 24 * 60 * 60 * 1000,
-			});
-		}
-
-		return user;
-	}
-
 	async logout(response: Response) {
-		response.clearCookie("access");
-		response.clearCookie("refresh");
-		response.clearCookie("organization");
+		clearUserAuthCookies(response);
 		return {
 			message: "User logged out successfully",
 			success: true,
@@ -342,9 +238,21 @@ export class AuthService {
 
 		const hashedPassword = await bcryptjs.hash(dto.new_password, 10);
 
+		const { isEmailVerified } = await this.prisma.user.findUniqueOrThrow({
+			where: { id: userId },
+			select: { isEmailVerified: true },
+		});
 		await this.prisma.user.update({
 			where: { id: userId },
-			data: { password: hashedPassword },
+			data: {
+				password: hashedPassword,
+				// Log out everyone who knew the old password.
+				tokenVersion: { increment: 1 },
+				// The link was read in the user's mailbox, so the email is theirs.
+				isEmailVerified: true,
+				// Until now anyone could have added a login to this account.
+				...(!isEmailVerified && { identities: { deleteMany: {} } }),
+			},
 		});
 
 		await this.userCache.deleteProfile(userId);

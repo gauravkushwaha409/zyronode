@@ -14,8 +14,9 @@ import { AuthService } from "./auth.service";
 import { AdminJwtAuthGuard } from "./gaurds/admin-jwt-auth.guard";
 import { PlatformAdminGuard } from "./gaurds/platform-admin.guard";
 import { AuthJwtService } from "./jwt.service";
+import { SocialAuthController } from "./social/social-auth.controller";
+import { SocialLoginService } from "./social/social-login.service";
 import { AdminJwtStrategy } from "./strategies/admin-jwt.strategy";
-import { GoogleStrategy } from "./strategies/google.strategy";
 import { JwtStrategy } from "./strategies/jwt.strategy";
 
 @Module({
@@ -26,7 +27,8 @@ import { JwtStrategy } from "./strategies/jwt.strategy";
 		EmailModule,
 		UserCacheModule,
 	],
-	controllers: [AuthController, AdminAuthController],
+	// SocialAuthController last: its `auth/:provider` also matches `auth/me`.
+	controllers: [AuthController, AdminAuthController, SocialAuthController],
 	providers: [
 		AuthService,
 		AdminAuthService,
@@ -35,7 +37,7 @@ import { JwtStrategy } from "./strategies/jwt.strategy";
 		AdminJwtStrategy,
 		AdminJwtAuthGuard,
 		PlatformAdminGuard,
-		GoogleStrategy,
+		SocialLoginService,
 		OnboardingGuard,
 		EmailVerifiedGuard,
 	],

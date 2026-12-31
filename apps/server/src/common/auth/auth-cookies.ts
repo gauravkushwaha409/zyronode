@@ -8,6 +8,8 @@ import type { Response } from "express";
 export const AUTH_COOKIES = {
 	USER_ACCESS: "access",
 	USER_REFRESH: "refresh",
+	/** The active organization. Read by OrganizationMemberGuard. */
+	ORGANIZATION: "organization",
 	ADMIN_ACCESS: "admin_access",
 	ADMIN_REFRESH: "admin_refresh",
 } as const;
@@ -19,6 +21,27 @@ export function authCookieOptions(maxAge: number, secure: boolean) {
 		sameSite: "lax" as const,
 		maxAge,
 	};
+}
+
+const USER_COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+
+/** Logs the portal user in on this browser, in the organization they used last. */
+export function setUserAuthCookies(
+	response: Response,
+	tokens: { access: string; refresh: string },
+	lastOrgId: string | null,
+	secure: boolean,
+) {
+	const options = authCookieOptions(USER_COOKIE_MAX_AGE, secure);
+	response.cookie(AUTH_COOKIES.USER_ACCESS, tokens.access, options);
+	response.cookie(AUTH_COOKIES.USER_REFRESH, tokens.refresh, options);
+	if (lastOrgId) setOrganizationCookie(response, lastOrgId, secure);
+}
+
+export function clearUserAuthCookies(response: Response) {
+	response.clearCookie(AUTH_COOKIES.USER_ACCESS);
+	response.clearCookie(AUTH_COOKIES.USER_REFRESH);
+	response.clearCookie(AUTH_COOKIES.ORGANIZATION);
 }
 
 export function setAdminAuthCookies(
@@ -36,15 +59,15 @@ export function clearAdminAuthCookies(response: Response) {
 	response.clearCookie(AUTH_COOKIES.ADMIN_REFRESH);
 }
 
-/** Remembers the user's active organization. Read by OrganizationMemberGuard. */
+/** For when a logged-in user creates, joins or switches to an organization. */
 export function setOrganizationCookie(
 	response: Response,
 	organizationId: string,
 	secure: boolean,
 ) {
 	response.cookie(
-		"organization",
+		AUTH_COOKIES.ORGANIZATION,
 		organizationId,
-		authCookieOptions(7 * 24 * 60 * 60 * 1000, secure),
+		authCookieOptions(USER_COOKIE_MAX_AGE, secure),
 	);
 }

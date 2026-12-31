@@ -1,5 +1,5 @@
-import { JwtService } from "@nestjs/jwt";
 import type { Socket } from "socket.io";
+import type { UserSessionService } from "@/infrastructure/jwt/user-session.service";
 import { tokenFromHandshake } from "./socket-token";
 
 export interface SocketUser {
@@ -8,8 +8,8 @@ export interface SocketUser {
 }
 
 /**
- * Shared socket classification for the agent namespaces. A valid JWT means
- * an agent; anything else connects as a (limited) visitor. Per-handler
+ * Shared socket classification for the agent namespaces. A current login
+ * means an agent; anything else connects as a (limited) visitor. Per-handler
  * AGENT gates still apply - this only stamps identity onto client.data.
  *
  * The login cookie counts only when the client says it is the agent app
@@ -17,7 +17,7 @@ export interface SocketUser {
  * on the same site, and a visitor there must stay a visitor.
  */
 export async function resolveSocketUser(
-	jwtService: JwtService,
+	userSession: UserSessionService,
 	client: Socket,
 ): Promise<SocketUser> {
 	const { auth, headers } = client.handshake;
@@ -27,14 +27,6 @@ export async function resolveSocketUser(
 			? tokenFromHandshake(client)
 			: null;
 	if (!token) return { type: "VISITOR" };
-	try {
-		const payload = await jwtService.verifyAsync<{ id?: string; scope?: string }>(
-			token,
-		);
-		// Scoped tokens (admin, visitor calls) are not portal logins. See JwtStrategy.
-		if (!payload.id || payload.scope) return { type: "VISITOR" };
-		return { id: payload.id, type: "AGENT" };
-	} catch {
-		return { type: "VISITOR" };
-	}
+	const id = await userSession.verify(token);
+	return id ? { id, type: "AGENT" } : { type: "VISITOR" };
 }

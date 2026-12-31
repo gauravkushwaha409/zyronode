@@ -1,14 +1,24 @@
 import { registerAs } from "@nestjs/config";
-import { expandEnv } from "./env.util";
+import { expandEnv, normalizeSecret } from "./env.util";
+
+/** Reads `<PREFIX>_CLIENT_ID`, `<PREFIX>_CLIENT_SECRET` and `<PREFIX>_CALLBACK_URL`. */
+const oauthApp = (prefix: string, provider: string) => ({
+	clientId: process.env[`${prefix}_CLIENT_ID`] || undefined,
+	clientSecret:
+		normalizeSecret(process.env[`${prefix}_CLIENT_SECRET`]) || undefined,
+	callbackUrl:
+		expandEnv(process.env[`${prefix}_CALLBACK_URL`]) ||
+		`http://localhost:${process.env.SERVER_PORT ?? "8000"}/api/v1/auth/${provider}/callback`,
+});
 
 export const authConfig = registerAs("auth", () => ({
 	// Required: validateEnv rejects boot without it.
 	jwtSecret: process.env.JWT_SECRET as string,
-	google: {
-		clientId: process.env.GOOGLE_CLIENT_ID,
-		clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-		callbackUrl:
-			expandEnv(process.env.GOOGLE_CALLBACK_URL) ||
-			`http://localhost:${process.env.SERVER_PORT ?? "8000"}/api/v1/auth/google/callback`,
+	/** A provider without a client id and secret is switched off. */
+	social: {
+		google: oauthApp("GOOGLE", "google"),
+		// FACEBOOK_* without AUTH belongs to the Messenger channel.
+		facebook: oauthApp("FACEBOOK_AUTH", "facebook"),
+		github: oauthApp("GITHUB", "github"),
 	},
 }));
