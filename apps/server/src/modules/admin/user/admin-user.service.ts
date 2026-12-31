@@ -7,10 +7,14 @@ import {
 import { PrismaService } from "@/infrastructure/prisma/prisma.service";
 import { pagination } from "@/modules/admin/common/pagination";
 import { ListAdminQueryDto } from "@/modules/admin/dto/list-admin-query.dto";
+import { UserCacheService } from "@/shared/user-cache/user-cache.service";
 
 @Injectable()
 export class AdminUserService {
-	constructor(private prisma: PrismaService) {}
+	constructor(
+		private prisma: PrismaService,
+		private userCache: UserCacheService,
+	) {}
 
 	async listUsers(query: ListAdminQueryDto) {
 		const { page, limit, skip } = pagination(query.page, query.limit);
@@ -150,6 +154,8 @@ export class AdminUserService {
 				updatedAt: true,
 			},
 		});
+
+		await this.userCache.deleteProfile(userId);
 
 		return {
 			message: "Platform role updated successfully",

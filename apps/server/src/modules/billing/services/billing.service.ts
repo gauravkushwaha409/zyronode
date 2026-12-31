@@ -686,11 +686,15 @@ export class BillingService {
 						metadata: { organizationId },
 					})
 				).id;
-		if (!organization.stripeCustomerId)
+		if (!organization.stripeCustomerId) {
 			await this.billingOrganizationRepository.updateStripeCustomerId(
 				organizationId,
 				customer,
 			);
+			await this.stripeWebhookService.invalidateOrganizationMembers(
+				organizationId,
+			);
+		}
 		const session = await stripe.checkout.sessions.create({
 			mode: "subscription",
 			customer,

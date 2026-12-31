@@ -3,6 +3,7 @@ import { EmailService } from "@/infrastructure/email/email.service";
 import { PrismaService } from "@/infrastructure/prisma/prisma.service";
 import { RedisKey } from "@/infrastructure/redis/redis.keys";
 import { RedisService } from "@/infrastructure/redis/redis.service";
+import { UserCacheService } from "@/shared/user-cache/user-cache.service";
 import { OtpPurpose } from "./types/otp-purpose.type";
 
 const OTP_TTL_SECONDS = 5 * 60; // 5 minutes
@@ -15,6 +16,7 @@ export class OtpService {
 	constructor(
 		private prisma: PrismaService,
 		private redis: RedisService,
+		private userCache: UserCacheService,
 		private email: EmailService,
 	) {}
 
@@ -66,7 +68,7 @@ export class OtpService {
 				where: { email },
 				data: { isEmailVerified: true },
 			});
-			await this.redis.del(RedisKey.userProfile(verifiedUser.id));
+			await this.userCache.deleteProfile(verifiedUser.id);
 		}
 
 		this.logger.log(`OTP [${purpose}] verified for ${email}`);

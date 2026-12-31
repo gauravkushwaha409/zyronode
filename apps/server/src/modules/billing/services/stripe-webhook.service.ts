@@ -2,8 +2,6 @@ import { Injectable, Logger } from "@nestjs/common";
 import type Stripe from "stripe";
 import { Plan } from "@/generated/prisma/client";
 import { PrismaService } from "@/infrastructure/prisma/prisma.service";
-import { RedisKey } from "@/infrastructure/redis/redis.keys";
-import { RedisService } from "@/infrastructure/redis/redis.service";
 import { StripeService } from "@/infrastructure/stripe/stripe.service";
 import {
 	classifyPlanChange,
@@ -18,6 +16,7 @@ import {
 	SubscriptionEventType,
 	SubscriptionHistoryService,
 } from "@/modules/billing/subscription-history.service";
+import { UserCacheService } from "@/shared/user-cache/user-cache.service";
 import { BillingOrganizationService } from "./billing-organization.service";
 import { SubscriptionScheduleService } from "./subscription-schedule.service";
 
@@ -49,7 +48,7 @@ export class StripeWebhookService {
 	constructor(
 		private stripeService: StripeService,
 		private prisma: PrismaService,
-		private redis: RedisService,
+		private userCache: UserCacheService,
 		private organizations: BillingOrganizationService,
 		private history: SubscriptionHistoryService,
 		private schedules: SubscriptionScheduleService,
@@ -200,14 +199,15 @@ export class StripeWebhookService {
 		}
 	}
 
-	private async invalidateOrganizationMembers(organizationId: string) {
+	/** Drops the cached organization list of every member of the organization. */
+	async invalidateOrganizationMembers(organizationId: string) {
 		const organization = await this.prisma.organization.findUnique({
 			where: { id: organizationId },
 			select: { members: { select: { userId: true } } },
 		});
 		await Promise.all(
 			(organization?.members ?? []).map((member) =>
-				this.redis.del(RedisKey.userOrganizations(member.userId)),
+				this.userCache.deleteOrganizations(member.userId),
 			),
 		);
 	}

@@ -3,12 +3,14 @@ import { PrismaService } from "@/infrastructure/prisma/prisma.service";
 import { AdminAccessService } from "@/modules/admin/common/admin-access.service";
 import { pagination } from "@/modules/admin/common/pagination";
 import { ListAdminQueryDto } from "@/modules/admin/dto/list-admin-query.dto";
+import { UserCacheService } from "@/shared/user-cache/user-cache.service";
 
 @Injectable()
 export class AdminOrganizationService {
 	constructor(
 		private prisma: PrismaService,
 		private adminAccessService: AdminAccessService,
+		private userCache: UserCacheService,
 	) {}
 
 	async updateOrganizationPlan(
@@ -37,6 +39,15 @@ export class AdminOrganizationService {
 				: { plan: { disconnect: true } },
 			include: { plan: true },
 		});
+
+		const members = await this.prisma.organizationMember.findMany({
+			where: { organizationId },
+			select: { userId: true },
+		});
+		await Promise.all(
+			members.map(({ userId }) => this.userCache.deleteOrganizations(userId)),
+		);
+
 		return { message: "Organization plan updated successfully", data: updated };
 	}
 

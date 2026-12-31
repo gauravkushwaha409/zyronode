@@ -6,6 +6,7 @@ import { OnboardingGuard } from "@/common/gaurds/onboarding.guard";
 import { EmailModule } from "@/infrastructure/email/email.module";
 import { AppJwtModule } from "@/infrastructure/jwt/app-jwt.module";
 import { OtpModule } from "@/shared/otp/otp.module";
+import { UserCacheModule } from "@/shared/user-cache/user-cache.module";
 import { AdminAuthController } from "./admin-auth.controller";
 import { AdminAuthService } from "./admin-auth.service";
 import { AuthController } from "./auth.controller";
@@ -23,6 +24,7 @@ import { JwtStrategy } from "./strategies/jwt.strategy";
 		AppJwtModule,
 		OtpModule,
 		EmailModule,
+		UserCacheModule,
 	],
 	controllers: [AuthController, AdminAuthController],
 	providers: [

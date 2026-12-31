@@ -20,6 +20,7 @@ import { RedisKey } from "@/infrastructure/redis/redis.keys";
 import { RedisService } from "@/infrastructure/redis/redis.service";
 import { OtpService } from "@/shared/otp/otp.service";
 import { OtpPurpose } from "@/shared/otp/types/otp-purpose.type";
+import { UserCacheService } from "@/shared/user-cache/user-cache.service";
 import { ForgotPasswordDto } from "./dto/forgot-password.dto";
 import { GoogleProfileDto } from "./dto/google-login.dto";
 import { LoginDto } from "./dto/login.dto";
@@ -29,7 +30,6 @@ import { UserOnboardingDto } from "./dto/user-onboarding.dto";
 import { AuthJwtService } from "./jwt.service";
 
 const RESET_TOKEN_TTL_SECONDS = 15 * 60; // 15 minutes
-const USER_PROFILE_TTL_SECONDS = 5 * 60; // 5 minutes
 
 @Injectable()
 export class AuthService {
@@ -40,6 +40,7 @@ export class AuthService {
 		private authJwtService: AuthJwtService,
 		private otpService: OtpService,
 		private redis: RedisService,
+		private userCache: UserCacheService,
 		private email: EmailService,
 		@Inject(appConfig.KEY) private readonly app: ConfigType<typeof appConfig>,
 	) {}
@@ -166,13 +167,13 @@ export class AuthService {
 
 	async me(userId: string) {
 		console.log("Fetching user profile for userId:", userId);
-		const cached = await this.redis.get(RedisKey.userProfile(userId));
+		const cached = await this.userCache.getProfile(userId);
 		if (cached) {
 			return {
 				message: "User fetched successfully",
 				success: true,
 				statusCode: 200,
-				data: JSON.parse(cached),
+				data: cached,
 			};
 		}
 
@@ -187,11 +188,7 @@ export class AuthService {
 		});
 
 		if (user) {
-			await this.redis.set(
-				RedisKey.userProfile(userId),
-				JSON.stringify(user),
-				USER_PROFILE_TTL_SECONDS,
-			);
+			await this.userCache.setProfile(userId, user);
 		}
 
 		return {
@@ -253,7 +250,7 @@ export class AuthService {
 			});
 		}
 
-		await this.redis.del(RedisKey.userProfile(user.id));
+		await this.userCache.deleteProfile(user.id);
 
 		const tokens = await this.authJwtService.generateAuthTokens({ id: user.id });
 
@@ -346,7 +343,7 @@ export class AuthService {
 			data: { password: hashedPassword },
 		});
 
-		await this.redis.del(RedisKey.userProfile(userId));
+		await this.userCache.deleteProfile(userId);
 
 		return {
 			message: "Password reset successfully",
@@ -400,7 +397,9 @@ export class AuthService {
 			},
 		});
 
-		await this.redis.del(RedisKey.userProfile(userId));
+		await this.userCache.deleteProfile(userId);
+		// The cached organization list carries the user's name
+		await this.userCache.deleteOrganizations(userId);
 
 		return {
 			message: "User onboarding completed successfully",

@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { StripeModule } from "@/infrastructure/stripe/stripe.module";
+import { UserCacheModule } from "@/shared/user-cache/user-cache.module";
 import { BillingController } from "./controllers/billing.controller";
 import { SubscriptionController } from "./controllers/subscription.controller";
 import { BillingOrganizationRepository } from "./repositories/billing-organization.repository";
@@ -11,7 +12,7 @@ import { SubscriptionScheduleService } from "./services/subscription-schedule.se
 import { SubscriptionHistoryService } from "./subscription-history.service";
 
 @Module({
-	imports: [StripeModule],
+	imports: [StripeModule, UserCacheModule],
 	controllers: [BillingController, SubscriptionController],
 	providers: [
 		BillingOrganizationService,
