@@ -175,6 +175,21 @@ class TeamManagementApiService extends BaseAPIService {
 		);
 	}
 
+	async previewTeamInvitation(token: string) {
+		return super.get<TeamInvitation.Preview, TeamInvitation.PreviewAxiosResponse>(
+			CONFIG.ENDPOINTS.TEAM_INVITATION.PREVIEW,
+			{ params: { token } },
+		);
+	}
+
+	async acceptTeamInvitation(payload: TeamInvitation.AcceptPayload) {
+		return super.post<
+			{ organizationId: string },
+			TeamInvitation.AcceptAxiosResponse,
+			TeamInvitation.AcceptPayload
+		>(CONFIG.ENDPOINTS.TEAM_INVITATION.ACCEPT, payload);
+	}
+
 	async revokeTeamInvitation(
 		organizationId: string,
 		invitationId: string,

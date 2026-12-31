@@ -25,6 +25,22 @@ export namespace TeamInvitation {
 		teamId?: string;
 	}
 
+	/** What the invited person sees before they accept. */
+	export interface Preview {
+		email: string;
+		organization: { id: string; name: string };
+		role: { id: string; name: string } | null;
+		team: { id: string; name: string } | null;
+		inviterName: string | null;
+		expiresAt: string | null;
+	}
+
+	export interface AcceptPayload {
+		token: string;
+	}
+
+	export type PreviewAxiosResponse = ApiResponse<Preview>;
+	export type AcceptAxiosResponse = ApiResponse<{ organizationId: string }>;
 	export type ListResponse = ServerResponse<Item[]>;
 	export type ListAxiosResponse = ApiResponse<Item[]>;
 	export type ItemAxiosResponse = ApiResponse<Item>;

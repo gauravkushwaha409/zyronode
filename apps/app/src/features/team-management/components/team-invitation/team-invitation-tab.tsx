@@ -131,7 +131,8 @@ export function TeamInvitationTab({
 				toast.success("Invitation sent");
 				onInviteDialogOpenChange(false);
 			},
-			onError: () => toast.error("Could not send invitation"),
+			onError: (error) =>
+				toast.error(error?.response?.data?.error ?? "Could not send invitation"),
 		});
 	};
 
@@ -142,7 +143,8 @@ export function TeamInvitationTab({
 				toast.success("Invitation revoked");
 				setRevokeTarget(null);
 			},
-			onError: () => toast.error("Could not revoke invitation"),
+			onError: (error) =>
+				toast.error(error?.response?.data?.error ?? "Could not revoke invitation"),
 		});
 	};
 

@@ -60,6 +60,7 @@ export const QUERY_KEY = {
 			["organization", organizationId, "teams"] as const,
 	},
 	TEAM_INVITATION: {
+		PREVIEW: (token: string) => ["team-invitation-preview", token] as const,
 		LIST: (organizationId: string) =>
 			["organization", organizationId, "team-invitations"] as const,
 	},

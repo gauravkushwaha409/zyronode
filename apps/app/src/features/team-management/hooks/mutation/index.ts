@@ -1,3 +1,4 @@
+export { useAcceptTeamInvitationMutation } from "./use-accept-team-invitation.mutation";
 export { useAddTeamMembersMutation } from "./use-add-team-members.mutation";
 export { useCreateRoleMutation } from "./use-create-role.mutation";
 export { useCreateTeamMutation } from "./use-create-team.mutation";

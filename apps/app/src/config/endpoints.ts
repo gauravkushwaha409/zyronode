@@ -106,6 +106,8 @@ export const ENDPOINTS = {
 			`/organizations/${organizationId}/teams/${teamId}/members/${memberId}`,
 	},
 	TEAM_INVITATION: {
+		PREVIEW: "/team-invitations/preview",
+		ACCEPT: "/team-invitations/accept",
 		LIST: (organizationId: string) =>
 			`/organizations/${organizationId}/team-invitations`,
 		CREATE: (organizationId: string) =>

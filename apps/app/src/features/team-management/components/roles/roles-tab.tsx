@@ -166,7 +166,8 @@ export function RolesTab({ organizationId }: RolesTabProps) {
 					toast.success("Role created");
 					setDialog(null);
 				},
-				onError: () => toast.error("Could not create role"),
+				onError: (error) =>
+					toast.error(error?.response?.data?.error ?? "Could not create role"),
 			});
 			return;
 		}
@@ -176,7 +177,8 @@ export function RolesTab({ organizationId }: RolesTabProps) {
 				toast.success("Role updated");
 				setDialog(null);
 			},
-			onError: () => toast.error("Could not update role"),
+			onError: (error) =>
+				toast.error(error?.response?.data?.error ?? "Could not update role"),
 		});
 	};
 
@@ -187,7 +189,8 @@ export function RolesTab({ organizationId }: RolesTabProps) {
 				toast.success("Role deleted");
 				setDeleteTarget(null);
 			},
-			onError: () => toast.error("Could not delete role"),
+			onError: (error) =>
+				toast.error(error?.response?.data?.error ?? "Could not delete role"),
 		});
 	};
 

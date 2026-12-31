@@ -181,7 +181,8 @@ export function TeamsTab({ organizationId }: TeamsTabProps) {
 					toast.success("Team created");
 					setDialog(null);
 				},
-				onError: () => toast.error("Could not create team"),
+				onError: (error) =>
+					toast.error(error?.response?.data?.error ?? "Could not create team"),
 			});
 			return;
 		}
@@ -191,7 +192,8 @@ export function TeamsTab({ organizationId }: TeamsTabProps) {
 				toast.success("Team updated");
 				setDialog(null);
 			},
-			onError: () => toast.error("Could not update team"),
+			onError: (error) =>
+				toast.error(error?.response?.data?.error ?? "Could not update team"),
 		});
 	};
 
@@ -202,7 +204,8 @@ export function TeamsTab({ organizationId }: TeamsTabProps) {
 				toast.success("Team deleted");
 				setDeleteTarget(null);
 			},
-			onError: () => toast.error("Could not delete team"),
+			onError: (error) =>
+				toast.error(error?.response?.data?.error ?? "Could not delete team"),
 		});
 	};
 
