@@ -3,6 +3,7 @@ export const QUERY_KEY = {
 		ME: ["me"],
 		LOGIN: ["auth-login"],
 		SIGN_UP: ["auth-sign-up"],
+		SOCIAL_PROVIDERS: ["auth-social-providers"],
 	},
 	ORGANIZATION: {
 		MY: ["organization", "my"],

@@ -15,9 +15,15 @@ model User {
   firstName       String?
   lastName        String?
   profile         String?
+  /// No longer used: replaced by `identities`. Kept for one release so that the
+  /// previous version of the server still works after a rollback.
   googleId        String? @unique
   authProvider    String  @default("email")
   isEmailVerified Boolean @default(false)
+
+  /// Login tokens carry this number. Adding 1 ends every session of the user.
+  tokenVersion Int            @default(0)
+  identities   UserIdentity[]
 
   // Platform-level admin access. Platform roles are database-backed and use
   // the same immutable/custom role model as organization roles.
@@ -46,6 +52,25 @@ model User {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([platformRoleId])
+}
+
+/// A login of a user at another service, such as Google or GitHub.
+model UserIdentity {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// A key of SOCIAL_PROVIDERS, e.g. "google".
+  provider          String
+  /// The provider's permanent id of the account. Unlike the email, it never changes.
+  providerAccountId String
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([provider, providerAccountId])
+  @@unique([userId, provider])
+  @@map("user_identities")
 }
 
 model Organization {

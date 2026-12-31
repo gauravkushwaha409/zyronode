@@ -10,6 +10,8 @@ export const ENDPOINTS = {
 		VERIFY_EMAIL: "/auth/verify-email",
 		RESEND_EMAIL: "/auth/resend-verification",
 		USER_ONBOARDING: "/auth/user-onboarding",
+		SOCIAL_PROVIDERS: "/auth/providers",
+		SOCIAL: (provider: string) => `/auth/${provider}`,
 	},
 	ORGANIZATION: {
 		CREATE: "/organization",
