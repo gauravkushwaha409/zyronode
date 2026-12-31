@@ -1,4 +1,4 @@
-import type { OpenRouterMessage } from "../llm/openrouter.types";
+import type { OpenRouterMessage } from "@/modules/ai/llm/openrouter.types";
 import type { AiAction } from "./ai-action.types";
 
 const BASE_SYSTEM = [

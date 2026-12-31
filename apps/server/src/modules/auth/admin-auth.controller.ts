@@ -15,7 +15,7 @@ import {
 	ApiTags,
 } from "@nestjs/swagger";
 import type { Response } from "express";
-import { CurrentUser } from "../../common/decorator/param/current-user.decorator";
+import { CurrentUser } from "@/common/decorator/param/current-user.decorator";
 import { AdminAuthService } from "./admin-auth.service";
 import { AdminLoginDto } from "./dto/admin-login.dto";
 import { AdminJwtAuthGuard } from "./gaurds/admin-jwt-auth.guard";

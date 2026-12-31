@@ -8,7 +8,7 @@ import {
 	WebSocketGateway,
 } from "@nestjs/websockets";
 import { Socket } from "socket.io";
-import { getCorsOrigins } from "../../common/cors";
+import { getCorsOrigins } from "@/common/cors";
 import { VisitorService } from "./visitor.service";
 
 interface VisitorPresencePayload {

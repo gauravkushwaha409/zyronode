@@ -15,11 +15,11 @@ import {
 	ApiResponse,
 	ApiTags,
 } from "@nestjs/swagger";
-import { ActiveOrganizationId } from "../../../common/decorator/param/active-organization.decorator";
-import { CurrentUser } from "../../../common/decorator/param/current-user.decorator";
-import { JwtAuthGuard } from "../../../common/gaurds/jwt-auth.guard";
-import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { AiBehaviorService } from "../behavior/ai-behavior.service";
+import { ActiveOrganizationId } from "@/common/decorator/param/active-organization.decorator";
+import { CurrentUser } from "@/common/decorator/param/current-user.decorator";
+import { JwtAuthGuard } from "@/common/gaurds/jwt-auth.guard";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import { AiBehaviorService } from "@/modules/ai/behavior/ai-behavior.service";
 import { AiService } from "./ai.service";
 import { RewriteDto } from "./dto/rewrite.dto";
 import { SuggestReplyDto } from "./dto/suggest-reply.dto";

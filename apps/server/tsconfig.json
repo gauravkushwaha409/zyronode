@@ -13,6 +13,9 @@
 		"sourceMap": true,
 		"outDir": "./dist",
 		"rootDir": "./",
+		"paths": {
+			"@/*": ["./src/*"]
+		},
 		"types": ["node", "multer"],
 		"incremental": true,
 		"skipLibCheck": true,

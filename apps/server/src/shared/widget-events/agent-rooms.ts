@@ -1,4 +1,4 @@
-import { SseKey } from "../../infrastructure/sse/keys";
+import { SseKey } from "@/infrastructure/sse/keys";
 
 /**
  * Live-update rooms for agents, and the permission each one needs.

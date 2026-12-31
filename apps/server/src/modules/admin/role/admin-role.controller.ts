@@ -17,11 +17,11 @@ import {
 	ApiResponse,
 	ApiTags,
 } from "@nestjs/swagger";
-import { CurrentUser } from "../../../common/decorator/param/current-user.decorator";
-import { AdminJwtAuthGuard } from "../../auth/gaurds/admin-jwt-auth.guard";
-import { PlatformAdminGuard } from "../../auth/gaurds/platform-admin.guard";
-import { CreateRoleDto } from "../../organization/role/dto/create-role.dto";
-import { UpdateRoleDto } from "../../organization/role/dto/update-role.dto";
+import { CurrentUser } from "@/common/decorator/param/current-user.decorator";
+import { AdminJwtAuthGuard } from "@/modules/auth/gaurds/admin-jwt-auth.guard";
+import { PlatformAdminGuard } from "@/modules/auth/gaurds/platform-admin.guard";
+import { CreateRoleDto } from "@/modules/organization/role/dto/create-role.dto";
+import { UpdateRoleDto } from "@/modules/organization/role/dto/update-role.dto";
 import { AdminRoleService } from "./admin-role.service";
 import { ListRolesQueryDto } from "./dto/list-roles-query.dto";
 

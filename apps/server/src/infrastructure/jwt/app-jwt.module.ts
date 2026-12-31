@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import { JwtModule } from "@nestjs/jwt";
-import { authConfig } from "../../config";
+import { authConfig } from "@/config";
 
 /** JwtService signed with the app secret, for any module that issues or verifies tokens. */
 @Module({

@@ -17,8 +17,8 @@ import {
 	ApiTags,
 } from "@nestjs/swagger";
 import type { Response } from "express";
-import { CurrentUser } from "../../common/decorator/param/current-user.decorator";
-import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
+import { CurrentUser } from "@/common/decorator/param/current-user.decorator";
+import { JwtAuthGuard } from "@/common/gaurds/jwt-auth.guard";
 import { CreateOrganizationDto } from "./dto/create-organization.dto";
 import { SwitchOrganizationDto } from "./dto/switch-organization.dto";
 import { UpdateOrganizationDto } from "./dto/update-organization.dto";

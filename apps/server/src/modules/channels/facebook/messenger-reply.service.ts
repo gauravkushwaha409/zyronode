@@ -5,10 +5,10 @@ import {
 	Injectable,
 	Logger,
 } from "@nestjs/common";
-import type { Conversation } from "../../../generated/prisma/client";
-import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { ChannelsService } from "../channels.service";
-import { htmlToText, textToHtml } from "../message-text";
+import type { Conversation } from "@/generated/prisma/client";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import { ChannelsService } from "@/modules/channels/channels.service";
+import { htmlToText, textToHtml } from "@/modules/channels/message-text";
 import { FacebookApiError, FacebookGraphClient } from "./facebook-graph.client";
 import { parseMessengerChatId } from "./messenger-chat-id";
 

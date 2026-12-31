@@ -4,11 +4,11 @@ import {
 	Logger,
 	ServiceUnavailableException,
 } from "@nestjs/common";
-import { OrganizationAccessService } from "../../../common/organization-access/organization-access.service";
-import { EncryptionService } from "../../../infrastructure/encryption/encryption.service";
-import { RedisKey } from "../../../infrastructure/redis/redis.keys";
-import { RedisService } from "../../../infrastructure/redis/redis.service";
-import { ChannelsService } from "../channels.service";
+import { OrganizationAccessService } from "@/common/organization-access/organization-access.service";
+import { EncryptionService } from "@/infrastructure/encryption/encryption.service";
+import { RedisKey } from "@/infrastructure/redis/redis.keys";
+import { RedisService } from "@/infrastructure/redis/redis.service";
+import { ChannelsService } from "@/modules/channels/channels.service";
 import { FacebookGraphClient } from "./facebook-graph.client";
 import { MessengerImportService } from "./messenger-import.service";
 

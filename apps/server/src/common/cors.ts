@@ -1,4 +1,4 @@
-import { expandEnv, parseList } from "../config/env.util";
+import { expandEnv, parseList } from "@/config/env.util";
 
 /**
  * Shared Socket.io CORS origins for every gateway. Evaluated inside

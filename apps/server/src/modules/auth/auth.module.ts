@@ -1,11 +1,11 @@
 // apps/server/src/modules/auth/auth.module.ts
 import { Module } from "@nestjs/common";
 import { PassportModule } from "@nestjs/passport";
-import { EmailVerifiedGuard } from "../../common/gaurds/email-verified.guard";
-import { OnboardingGuard } from "../../common/gaurds/onboarding.guard";
-import { EmailModule } from "../../infrastructure/email/email.module";
-import { AppJwtModule } from "../../infrastructure/jwt/app-jwt.module";
-import { OtpModule } from "../../shared/otp/otp.module";
+import { EmailVerifiedGuard } from "@/common/gaurds/email-verified.guard";
+import { OnboardingGuard } from "@/common/gaurds/onboarding.guard";
+import { EmailModule } from "@/infrastructure/email/email.module";
+import { AppJwtModule } from "@/infrastructure/jwt/app-jwt.module";
+import { OtpModule } from "@/shared/otp/otp.module";
 import { AdminAuthController } from "./admin-auth.controller";
 import { AdminAuthService } from "./admin-auth.service";
 import { AuthController } from "./auth.controller";

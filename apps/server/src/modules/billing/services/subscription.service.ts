@@ -4,24 +4,24 @@ import {
 	UnprocessableEntityException,
 } from "@nestjs/common";
 import Stripe from "stripe";
-import { Plan } from "../../../generated/prisma/client";
-import { StripeService } from "../../../infrastructure/stripe/stripe.service";
-import type { CancelSubscriptionDto } from "../dto/cancel-subscription.dto";
-import type { ListHistoryQueryDto } from "../dto/list-history-query.dto";
-import { PlanTargetDto } from "../dto/plan-target.dto";
-import { ScheduleDowngradeDto } from "../dto/schedule-downgrade.dto";
+import { Plan } from "@/generated/prisma/client";
+import { StripeService } from "@/infrastructure/stripe/stripe.service";
+import type { CancelSubscriptionDto } from "@/modules/billing/dto/cancel-subscription.dto";
+import type { ListHistoryQueryDto } from "@/modules/billing/dto/list-history-query.dto";
+import { PlanTargetDto } from "@/modules/billing/dto/plan-target.dto";
+import { ScheduleDowngradeDto } from "@/modules/billing/dto/schedule-downgrade.dto";
 import {
 	intervalForPrice,
 	type PlanInterval,
 	planVariantId,
 	subscriptionItem,
 	subscriptionPriceId,
-} from "../plan-variant";
-import { SubscriptionHistoryService } from "../subscription-history.service";
+} from "@/modules/billing/plan-variant";
+import { SubscriptionHistoryService } from "@/modules/billing/subscription-history.service";
 import {
 	notScheduledReason,
 	toUpcomingInvoice,
-} from "../upcoming-invoice.mapper";
+} from "@/modules/billing/upcoming-invoice.mapper";
 import { BillingService, type PlanChangeTarget } from "./billing.service";
 import { BillingOrganizationService } from "./billing-organization.service";
 import { SubscriptionScheduleService } from "./subscription-schedule.service";

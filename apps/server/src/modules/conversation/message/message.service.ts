@@ -6,16 +6,16 @@ import {
 	NotFoundException,
 } from "@nestjs/common";
 import type { Queue } from "bullmq";
-import { OrganizationAccessService } from "../../../common/organization-access/organization-access.service";
-import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { ConversationCacheService } from "../../../shared/conversation-cache/conversation-cache.service";
+import { OrganizationAccessService } from "@/common/organization-access/organization-access.service";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
 import {
 	AI_REPLY_JOB,
 	AI_REPLY_JOB_ATTEMPTS,
 	AI_REPLY_JOB_RETRY_DELAY_MS,
 	AI_REPLY_QUEUE_NAME,
-} from "../../ai/reply/constants/ai-reply.constants";
-import { MessengerReplyService } from "../../channels/facebook/messenger-reply.service";
+} from "@/modules/ai/reply/constants/ai-reply.constants";
+import { MessengerReplyService } from "@/modules/channels/facebook/messenger-reply.service";
+import { ConversationCacheService } from "@/shared/conversation-cache/conversation-cache.service";
 import { SendMessageDto } from "./dto/send-message.dto";
 
 function encodeMessageCursor(message: { createdAt: Date; id: string }): string {

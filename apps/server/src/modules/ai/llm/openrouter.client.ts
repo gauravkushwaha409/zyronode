@@ -7,7 +7,7 @@ import {
 } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import { OpenRouter } from "@openrouter/sdk";
-import { aiConfig } from "../../../config";
+import { aiConfig } from "@/config";
 import type {
 	OpenRouterMessage,
 	OpenRouterResult,

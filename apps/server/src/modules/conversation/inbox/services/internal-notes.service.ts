@@ -3,10 +3,10 @@ import {
 	Injectable,
 	NotFoundException,
 } from "@nestjs/common";
-import { PrismaService } from "../../../../infrastructure/prisma/prisma.service";
-import { ConversationCacheService } from "../../../../shared/conversation-cache/conversation-cache.service";
-import { WIDGET_SSE_EVENTS } from "../../../../shared/widget-events/widget-event.types";
-import { InboxSsePublisher } from "../publishers/inbox-sse.publisher";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import { InboxSsePublisher } from "@/modules/conversation/inbox/publishers/inbox-sse.publisher";
+import { ConversationCacheService } from "@/shared/conversation-cache/conversation-cache.service";
+import { WIDGET_SSE_EVENTS } from "@/shared/widget-events/widget-event.types";
 
 function encodeNoteCursor(note: { createdAt: Date; id: string }): string {
 	return Buffer.from(

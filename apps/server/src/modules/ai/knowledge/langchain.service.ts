@@ -11,7 +11,7 @@ import {
 } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import { Pool } from "pg";
-import { aiConfig, databaseConfig } from "../../../config";
+import { aiConfig, databaseConfig } from "@/config";
 import {
 	CHUNK_OVERLAP,
 	CHUNK_SIZE,

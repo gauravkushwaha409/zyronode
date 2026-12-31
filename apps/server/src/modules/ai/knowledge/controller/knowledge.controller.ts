@@ -22,16 +22,16 @@ import {
 	ApiResponse,
 	ApiTags,
 } from "@nestjs/swagger";
-import { ActiveOrganizationId } from "../../../../common/decorator/param/active-organization.decorator";
-import { CurrentUser } from "../../../../common/decorator/param/current-user.decorator";
-import { JwtAuthGuard } from "../../../../common/gaurds/jwt-auth.guard";
-import { PrismaService } from "../../../../infrastructure/prisma/prisma.service";
-import { AiBehaviorService } from "../../behavior/ai-behavior.service";
-import { FILES_PAGE_SIZE } from "../constants/knowledge.constants";
-import { ListKnowledgeFilesDto } from "../dto/list-knowledge-files.dto";
-import { UpdateKnowledgeFileDto } from "../dto/update-knowledge-file.dto";
-import { KnowledgeRagService } from "../knowledge-rag.service";
-import { KnowledgeService } from "../service";
+import { ActiveOrganizationId } from "@/common/decorator/param/active-organization.decorator";
+import { CurrentUser } from "@/common/decorator/param/current-user.decorator";
+import { JwtAuthGuard } from "@/common/gaurds/jwt-auth.guard";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import { AiBehaviorService } from "@/modules/ai/behavior/ai-behavior.service";
+import { FILES_PAGE_SIZE } from "@/modules/ai/knowledge/constants/knowledge.constants";
+import { ListKnowledgeFilesDto } from "@/modules/ai/knowledge/dto/list-knowledge-files.dto";
+import { UpdateKnowledgeFileDto } from "@/modules/ai/knowledge/dto/update-knowledge-file.dto";
+import { KnowledgeRagService } from "@/modules/ai/knowledge/knowledge-rag.service";
+import { KnowledgeService } from "@/modules/ai/knowledge/service";
 
 @ApiTags("Knowledge Hub")
 @Controller("knowledge")

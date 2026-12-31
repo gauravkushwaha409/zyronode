@@ -9,9 +9,9 @@ import {
 } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import Stripe from "stripe";
-import { appConfig } from "../../../config";
-import { Plan } from "../../../generated/prisma/client";
-import { StripeService } from "../../../infrastructure/stripe/stripe.service";
+import { appConfig } from "@/config";
+import { Plan } from "@/generated/prisma/client";
+import { StripeService } from "@/infrastructure/stripe/stripe.service";
 import {
 	classifyPlanChange,
 	intervalForPrice,
@@ -23,12 +23,12 @@ import {
 	STRIPE_STATUS_MAP,
 	subscriptionItem,
 	subscriptionPriceId,
-} from "../plan-variant";
-import { BillingOrganizationRepository } from "../repositories/billing-organization.repository";
+} from "@/modules/billing/plan-variant";
+import { BillingOrganizationRepository } from "@/modules/billing/repositories/billing-organization.repository";
 import {
 	planChangeKey,
 	SubscriptionHistoryService,
-} from "../subscription-history.service";
+} from "@/modules/billing/subscription-history.service";
 import { BillingOrganizationService } from "./billing-organization.service";
 import { StripeWebhookService } from "./stripe-webhook.service";
 import {

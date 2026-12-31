@@ -1,9 +1,9 @@
 import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
-import { OrganizationAccessModule } from "../../common/organization-access/organization-access.module";
-import { EncryptionModule } from "../../infrastructure/encryption/encryption.module";
-import { ConversationCacheModule } from "../../shared/conversation-cache/conversation-cache.module";
-import { WidgetEventsModule } from "../../shared/widget-events/widget-events.module";
+import { OrganizationAccessModule } from "@/common/organization-access/organization-access.module";
+import { EncryptionModule } from "@/infrastructure/encryption/encryption.module";
+import { ConversationCacheModule } from "@/shared/conversation-cache/conversation-cache.module";
+import { WidgetEventsModule } from "@/shared/widget-events/widget-events.module";
 import { ChannelsController } from "./channels.controller";
 import { ChannelsService } from "./channels.service";
 import { FacebookController } from "./facebook/facebook.controller";

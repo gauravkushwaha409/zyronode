@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { OpenRouterClient } from "../llm/openrouter.client";
-import type { OpenRouterMessage } from "../llm/openrouter.types";
+import { OpenRouterClient } from "@/modules/ai/llm/openrouter.client";
+import type { OpenRouterMessage } from "@/modules/ai/llm/openrouter.types";
 import { AI_HANDOFF_COPY } from "./constants/knowledge.constants";
 import { LangChainService } from "./langchain.service";
 import { KnowledgeRepository } from "./repository";

@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, PipeTransform } from "@nestjs/common";
-import type { Prisma } from "../../generated/prisma/client";
-import { PrismaService } from "../../infrastructure/prisma/prisma.service";
+import type { Prisma } from "@/generated/prisma/client";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
 
 /** Handlers may return the user, so never add `password` or `googleId`. */
 const CURRENT_DB_USER_SELECT = {

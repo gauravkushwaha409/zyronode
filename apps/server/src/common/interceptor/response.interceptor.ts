@@ -7,7 +7,7 @@ import {
 import { Request, Response } from "express";
 import { Observable } from "rxjs";
 import { map } from "rxjs/operators";
-import { ApiResponse } from "../dto/api-response.dto";
+import { ApiResponse } from "@/common/dto/api-response.dto";
 
 @Injectable()
 export class ResponseInterceptor<T>

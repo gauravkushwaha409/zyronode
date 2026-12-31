@@ -1,11 +1,11 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { PrismaService } from "../../infrastructure/prisma/prisma.service";
-import { RedisKey } from "../../infrastructure/redis/redis.keys";
-import { RedisService } from "../../infrastructure/redis/redis.service";
-import { SseKey } from "../../infrastructure/sse/keys";
-import { SseService } from "../../infrastructure/sse/sse.service";
-import { WebsocketService } from "../../infrastructure/websocket/websocket.service";
-import { PushNotifierService } from "../notifications/push-notifier.service";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import { RedisKey } from "@/infrastructure/redis/redis.keys";
+import { RedisService } from "@/infrastructure/redis/redis.service";
+import { SseKey } from "@/infrastructure/sse/keys";
+import { SseService } from "@/infrastructure/sse/sse.service";
+import { WebsocketService } from "@/infrastructure/websocket/websocket.service";
+import { PushNotifierService } from "@/shared/notifications/push-notifier.service";
 import { type AgentRoom, agentRoomKey } from "./agent-rooms";
 import {
 	conversationListInclude,

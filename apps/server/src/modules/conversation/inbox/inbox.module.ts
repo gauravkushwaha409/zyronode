@@ -1,10 +1,10 @@
 import { Module } from "@nestjs/common";
-import { OrganizationAccessModule } from "../../../common/organization-access/organization-access.module";
-import { AppJwtModule } from "../../../infrastructure/jwt/app-jwt.module";
-import { SseModule } from "../../../infrastructure/sse/sse.module";
-import { ConversationCacheModule } from "../../../shared/conversation-cache/conversation-cache.module";
-import { WidgetEventsModule } from "../../../shared/widget-events/widget-events.module";
-import { MessageModule } from "../message/message.module";
+import { OrganizationAccessModule } from "@/common/organization-access/organization-access.module";
+import { AppJwtModule } from "@/infrastructure/jwt/app-jwt.module";
+import { SseModule } from "@/infrastructure/sse/sse.module";
+import { MessageModule } from "@/modules/conversation/message/message.module";
+import { ConversationCacheModule } from "@/shared/conversation-cache/conversation-cache.module";
+import { WidgetEventsModule } from "@/shared/widget-events/widget-events.module";
 import { InboxController } from "./controllers/inbox.controller";
 import { InternalNotesController } from "./controllers/internal-notes.controller";
 import { InboxGateway } from "./gateways/inbox.gateway";

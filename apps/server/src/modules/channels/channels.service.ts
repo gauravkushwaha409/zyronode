@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
-import { type ChannelConnection, Prisma } from "../../generated/prisma/client";
-import { EncryptionService } from "../../infrastructure/encryption/encryption.service";
-import { PrismaService } from "../../infrastructure/prisma/prisma.service";
+import { type ChannelConnection, Prisma } from "@/generated/prisma/client";
+import { EncryptionService } from "@/infrastructure/encryption/encryption.service";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
 
 const connectionNotFound = () =>
 	new NotFoundException({

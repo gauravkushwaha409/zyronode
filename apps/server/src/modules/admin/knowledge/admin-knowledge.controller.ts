@@ -5,8 +5,8 @@ import {
 	ApiResponse,
 	ApiTags,
 } from "@nestjs/swagger";
-import { AdminJwtAuthGuard } from "../../auth/gaurds/admin-jwt-auth.guard";
-import { PlatformAdminGuard } from "../../auth/gaurds/platform-admin.guard";
+import { AdminJwtAuthGuard } from "@/modules/auth/gaurds/admin-jwt-auth.guard";
+import { PlatformAdminGuard } from "@/modules/auth/gaurds/platform-admin.guard";
 import { AdminKnowledgeService } from "./admin-knowledge.service";
 import { ListAdminKnowledgeFilesDto } from "./dto/list-admin-knowledge-files.dto";
 

@@ -10,7 +10,7 @@ import {
 	MaxLength,
 	Min,
 } from "class-validator";
-import { AiParticipationMode } from "../../../../generated/prisma/client";
+import { AiParticipationMode } from "@/generated/prisma/client";
 
 export class UpdateAiBehaviorDto {
 	@ApiProperty({

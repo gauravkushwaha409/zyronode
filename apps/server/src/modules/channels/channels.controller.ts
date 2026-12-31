@@ -14,10 +14,10 @@ import {
 	ApiResponse,
 	ApiTags,
 } from "@nestjs/swagger";
-import { OrganizationIdFrom } from "../../common/decorator/metadata/organization-id-from.decorator";
-import { RequirePermission } from "../../common/decorator/metadata/require-permission.decorator";
-import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
-import { OrganizationMemberGuard } from "../../common/gaurds/organization-member.guard";
+import { OrganizationIdFrom } from "@/common/decorator/metadata/organization-id-from.decorator";
+import { RequirePermission } from "@/common/decorator/metadata/require-permission.decorator";
+import { JwtAuthGuard } from "@/common/gaurds/jwt-auth.guard";
+import { OrganizationMemberGuard } from "@/common/gaurds/organization-member.guard";
 import { ChannelsService } from "./channels.service";
 import { MessengerImportService } from "./facebook/messenger-import.service";
 import { MessengerSubscriptionService } from "./facebook/messenger-subscription.service";

@@ -4,9 +4,9 @@ import {
 	Injectable,
 	NotFoundException,
 } from "@nestjs/common";
-import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { pagination } from "../common/pagination";
-import { ListAdminQueryDto } from "../dto/list-admin-query.dto";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import { pagination } from "@/modules/admin/common/pagination";
+import { ListAdminQueryDto } from "@/modules/admin/dto/list-admin-query.dto";
 
 @Injectable()
 export class AdminUserService {

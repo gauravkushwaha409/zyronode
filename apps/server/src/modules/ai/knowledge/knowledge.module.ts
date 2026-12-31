@@ -1,8 +1,8 @@
 import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
-import { StorageModule } from "../../../infrastructure/storage/storage.module";
-import { AiBehaviorModule } from "../behavior/ai-behavior.module";
-import { LlmModule } from "../llm/llm.module";
+import { StorageModule } from "@/infrastructure/storage/storage.module";
+import { AiBehaviorModule } from "@/modules/ai/behavior/ai-behavior.module";
+import { LlmModule } from "@/modules/ai/llm/llm.module";
 import { KNOWLEDGE_QUEUE_NAME } from "./constants/knowledge.constants";
 import { KnowledgeController } from "./controller";
 import { KnowledgeProcessor } from "./knowledge.processor";

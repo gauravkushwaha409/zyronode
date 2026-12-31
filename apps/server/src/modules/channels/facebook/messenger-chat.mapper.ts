@@ -1,4 +1,4 @@
-import { textToHtml } from "../message-text";
+import { textToHtml } from "@/modules/channels/message-text";
 import type { FacebookChat, FacebookMessage } from "./facebook-graph.client";
 import type { MessengerMessage } from "./messenger-chat.service";
 import type { MessengerEvent } from "./messenger-webhook.types";

@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import type { Prisma } from "../../../generated/prisma/client";
-import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { KnowledgeRepository } from "../../ai/knowledge/repository";
-import { pagination } from "../common/pagination";
+import type { Prisma } from "@/generated/prisma/client";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import { pagination } from "@/modules/admin/common/pagination";
+import { KnowledgeRepository } from "@/modules/ai/knowledge/repository";
 import { ListAdminKnowledgeFilesDto } from "./dto/list-admin-knowledge-files.dto";
 
 @Injectable()

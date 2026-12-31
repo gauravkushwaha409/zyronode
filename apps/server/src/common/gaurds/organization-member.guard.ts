@@ -10,10 +10,10 @@ import { Reflector } from "@nestjs/core";
 import {
 	OrganizationIdFrom,
 	type OrganizationIdSource,
-} from "../decorator/metadata/organization-id-from.decorator";
-import { RequirePermission } from "../decorator/metadata/require-permission.decorator";
-import { setCurrentMembership } from "../organization-access/current-membership";
-import { OrganizationAccessService } from "../organization-access/organization-access.service";
+} from "@/common/decorator/metadata/organization-id-from.decorator";
+import { RequirePermission } from "@/common/decorator/metadata/require-permission.decorator";
+import { setCurrentMembership } from "@/common/organization-access/current-membership";
+import { OrganizationAccessService } from "@/common/organization-access/organization-access.service";
 
 /** The parts of an HTTP request or a WebSocket message that the guard reads. */
 interface GuardedRequest {

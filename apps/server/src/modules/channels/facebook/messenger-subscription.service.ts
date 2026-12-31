@@ -2,7 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import {
 	type ChannelConnectionAccess,
 	ChannelsService,
-} from "../channels.service";
+} from "@/modules/channels/channels.service";
 import { FacebookGraphClient } from "./facebook-graph.client";
 import { MESSENGER_WEBHOOK_FIELDS } from "./messenger-webhook.types";
 

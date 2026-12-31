@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { IsEnum, IsNotEmpty, IsString, MaxLength } from "class-validator";
-import { AI_ACTIONS, type AiAction } from "../ai-action.types";
+import { AI_ACTIONS, type AiAction } from "@/modules/ai/assist/ai-action.types";
 
 export class RewriteDto {
 	@ApiProperty({

@@ -1,4 +1,4 @@
-import { LoadUserPipe } from "../../pipes/load-user.pipe";
+import { LoadUserPipe } from "@/common/pipes/load-user.pipe";
 import { CurrentUser } from "./current-user.decorator";
 
 /**

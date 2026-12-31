@@ -3,8 +3,8 @@ import type { ConfigType } from "@nestjs/config";
 import { PassportStrategy } from "@nestjs/passport";
 import type { Request } from "express";
 import { ExtractJwt, Strategy } from "passport-jwt";
-import { AUTH_COOKIES } from "../../../common/auth/auth-cookies";
-import { authConfig } from "../../../config";
+import { AUTH_COOKIES } from "@/common/auth/auth-cookies";
+import { authConfig } from "@/config";
 
 /**
  * Admin-only JWT strategy. It reads the dedicated `admin_access` cookie (or

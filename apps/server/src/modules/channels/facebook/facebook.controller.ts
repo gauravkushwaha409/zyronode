@@ -18,12 +18,12 @@ import {
 	ApiTags,
 } from "@nestjs/swagger";
 import type { Response } from "express";
-import { OrganizationIdFrom } from "../../../common/decorator/metadata/organization-id-from.decorator";
-import { RequirePermission } from "../../../common/decorator/metadata/require-permission.decorator";
-import { CurrentUser } from "../../../common/decorator/param/current-user.decorator";
-import { JwtAuthGuard } from "../../../common/gaurds/jwt-auth.guard";
-import { OrganizationMemberGuard } from "../../../common/gaurds/organization-member.guard";
-import { appConfig } from "../../../config";
+import { OrganizationIdFrom } from "@/common/decorator/metadata/organization-id-from.decorator";
+import { RequirePermission } from "@/common/decorator/metadata/require-permission.decorator";
+import { CurrentUser } from "@/common/decorator/param/current-user.decorator";
+import { JwtAuthGuard } from "@/common/gaurds/jwt-auth.guard";
+import { OrganizationMemberGuard } from "@/common/gaurds/organization-member.guard";
+import { appConfig } from "@/config";
 import {
 	CONNECT_PERMISSION,
 	FacebookLoginService,

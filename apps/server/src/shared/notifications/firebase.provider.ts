@@ -1,7 +1,7 @@
 import { Logger, type Provider } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import { type App, cert, getApps, initializeApp } from "firebase-admin/app";
-import { firebaseConfig } from "../../config";
+import { firebaseConfig } from "@/config";
 
 export const FIREBASE_APP = Symbol("FIREBASE_APP");
 

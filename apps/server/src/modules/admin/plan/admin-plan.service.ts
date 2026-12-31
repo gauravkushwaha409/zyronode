@@ -3,8 +3,8 @@ import {
 	Injectable,
 	NotFoundException,
 } from "@nestjs/common";
-import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { AdminAccessService } from "../common/admin-access.service";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import { AdminAccessService } from "@/modules/admin/common/admin-access.service";
 import { CreatePlanDto } from "./dto/create-plan.dto";
 import { UpdateBillingSettingsDto } from "./dto/update-billing-settings.dto";
 import { UpdatePlanDto } from "./dto/update-plan.dto";

@@ -2,16 +2,16 @@ import { InjectQueue } from "@nestjs/bullmq";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import type { Queue } from "bullmq";
-import { channelsConfig } from "../../../config";
-import type { Prisma } from "../../../generated/prisma/client";
-import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { ConversationCacheService } from "../../../shared/conversation-cache/conversation-cache.service";
-import { WidgetEventsPublisher } from "../../../shared/widget-events/widget-events.publisher";
+import { channelsConfig } from "@/config";
+import type { Prisma } from "@/generated/prisma/client";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
 import {
 	type ChannelConnectionAccess,
 	ChannelsService,
-} from "../channels.service";
-import { textToHtml } from "../message-text";
+} from "@/modules/channels/channels.service";
+import { textToHtml } from "@/modules/channels/message-text";
+import { ConversationCacheService } from "@/shared/conversation-cache/conversation-cache.service";
+import { WidgetEventsPublisher } from "@/shared/widget-events/widget-events.publisher";
 import { FacebookGraphClient } from "./facebook-graph.client";
 import { toWebhookContent } from "./messenger-chat.mapper";
 import { MessengerChatService } from "./messenger-chat.service";

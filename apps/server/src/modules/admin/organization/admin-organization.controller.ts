@@ -14,10 +14,10 @@ import {
 	ApiResponse,
 	ApiTags,
 } from "@nestjs/swagger";
-import { CurrentUser } from "../../../common/decorator/param/current-user.decorator";
-import { AdminJwtAuthGuard } from "../../auth/gaurds/admin-jwt-auth.guard";
-import { PlatformAdminGuard } from "../../auth/gaurds/platform-admin.guard";
-import { ListAdminQueryDto } from "../dto/list-admin-query.dto";
+import { CurrentUser } from "@/common/decorator/param/current-user.decorator";
+import { ListAdminQueryDto } from "@/modules/admin/dto/list-admin-query.dto";
+import { AdminJwtAuthGuard } from "@/modules/auth/gaurds/admin-jwt-auth.guard";
+import { PlatformAdminGuard } from "@/modules/auth/gaurds/platform-admin.guard";
 import { AdminOrganizationService } from "./admin-organization.service";
 import { UpdateOrganizationPlanDto } from "./dto/update-organization-plan.dto";
 

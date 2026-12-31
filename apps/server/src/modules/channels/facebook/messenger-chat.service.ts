@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import type { Conversation } from "../../../generated/prisma/client";
-import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { ConversationCacheService } from "../../../shared/conversation-cache/conversation-cache.service";
-import type { ChannelConnectionAccess } from "../channels.service";
+import type { Conversation } from "@/generated/prisma/client";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import type { ChannelConnectionAccess } from "@/modules/channels/channels.service";
+import { ConversationCacheService } from "@/shared/conversation-cache/conversation-cache.service";
 import { messengerChatId } from "./messenger-chat-id";
 
 export interface MessengerMessage {

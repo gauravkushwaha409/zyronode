@@ -8,9 +8,9 @@ import {
 	UseGuards,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
-import { CurrentUser } from "../../../common/decorator/param/current-user.decorator";
-import { AdminJwtAuthGuard } from "../../auth/gaurds/admin-jwt-auth.guard";
-import { PlatformAdminGuard } from "../../auth/gaurds/platform-admin.guard";
+import { CurrentUser } from "@/common/decorator/param/current-user.decorator";
+import { AdminJwtAuthGuard } from "@/modules/auth/gaurds/admin-jwt-auth.guard";
+import { PlatformAdminGuard } from "@/modules/auth/gaurds/platform-admin.guard";
 import { AdminPlanService } from "./admin-plan.service";
 import { CreatePlanDto } from "./dto/create-plan.dto";
 import { UpdateBillingSettingsDto } from "./dto/update-billing-settings.dto";

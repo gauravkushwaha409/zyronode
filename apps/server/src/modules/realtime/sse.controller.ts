@@ -16,16 +16,16 @@ import {
 	ApiTags,
 } from "@nestjs/swagger";
 import type { Response } from "express";
-import { OrganizationIdFrom } from "../../common/decorator/metadata/organization-id-from.decorator";
-import { CurrentMembership } from "../../common/decorator/param/current-membership.decorator";
-import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
-import { OrganizationMemberGuard } from "../../common/gaurds/organization-member.guard";
-import type { Membership } from "../../common/organization-access/organization-access.service";
-import { PrismaService } from "../../infrastructure/prisma/prisma.service";
-import { SseKey } from "../../infrastructure/sse/keys";
-import { SseService } from "../../infrastructure/sse/sse.service";
-import { agentRoomKeys } from "../../shared/widget-events/agent-rooms";
-import { WIDGET_SSE_EVENTS } from "../../shared/widget-events/widget-event.types";
+import { OrganizationIdFrom } from "@/common/decorator/metadata/organization-id-from.decorator";
+import { CurrentMembership } from "@/common/decorator/param/current-membership.decorator";
+import { JwtAuthGuard } from "@/common/gaurds/jwt-auth.guard";
+import { OrganizationMemberGuard } from "@/common/gaurds/organization-member.guard";
+import type { Membership } from "@/common/organization-access/organization-access.service";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import { SseKey } from "@/infrastructure/sse/keys";
+import { SseService } from "@/infrastructure/sse/sse.service";
+import { agentRoomKeys } from "@/shared/widget-events/agent-rooms";
+import { WIDGET_SSE_EVENTS } from "@/shared/widget-events/widget-event.types";
 
 /** The only events a visitor may receive; all others are for agents. */
 const VISITOR_EVENTS = new Set([

@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
-import { channelsConfig } from "../../config";
+import { channelsConfig } from "@/config";
 
 const ALGORITHM = "aes-256-gcm";
 const IV_LENGTH = 12;

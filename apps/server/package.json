@@ -9,7 +9,7 @@
 	"scripts": {
 		"build": "nest build",
 		"format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
-		"dev": "nest start --watch",
+		"dev": "NODE_OPTIONS='-r tsconfig-paths/register' nest start --watch",
 		"prisma:generate": "prisma generate",
 		"prisma:migrate": "prisma migrate dev",
 		"prisma:studio": "prisma studio",

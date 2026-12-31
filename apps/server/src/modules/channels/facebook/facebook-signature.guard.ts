@@ -8,7 +8,7 @@ import {
 } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import type { Request } from "express";
-import { channelsConfig } from "../../../config";
+import { channelsConfig } from "@/config";
 
 /** Allows only requests that Facebook signed with our app secret. */
 @Injectable()

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Server } from "socket.io";
-import { SseKey } from "../sse/keys";
+import { SseKey } from "@/infrastructure/sse/keys";
 
 /**
  * Socket counterpart to SseService.

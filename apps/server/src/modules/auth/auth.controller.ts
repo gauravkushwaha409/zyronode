@@ -19,13 +19,13 @@ import {
 	ApiTags,
 } from "@nestjs/swagger";
 import type { Request, Response } from "express";
-import { CurrentDbUser } from "../../common/decorator/param/current-db-user.decorator";
-import { CurrentUser } from "../../common/decorator/param/current-user.decorator";
-import { EmailVerifiedGuard } from "../../common/gaurds/email-verified.guard";
-import { JwtAuthGuard } from "../../common/gaurds/jwt-auth.guard";
-import { OnboardingGuard } from "../../common/gaurds/onboarding.guard";
-import type { CurrentDbUserRecord } from "../../common/pipes/load-user.pipe";
-import { appConfig } from "../../config";
+import { CurrentDbUser } from "@/common/decorator/param/current-db-user.decorator";
+import { CurrentUser } from "@/common/decorator/param/current-user.decorator";
+import { EmailVerifiedGuard } from "@/common/gaurds/email-verified.guard";
+import { JwtAuthGuard } from "@/common/gaurds/jwt-auth.guard";
+import { OnboardingGuard } from "@/common/gaurds/onboarding.guard";
+import type { CurrentDbUserRecord } from "@/common/pipes/load-user.pipe";
+import { appConfig } from "@/config";
 import { AuthService } from "./auth.service";
 import { ForgotPasswordDto } from "./dto/forgot-password.dto";
 import { LoginDto } from "./dto/login.dto";

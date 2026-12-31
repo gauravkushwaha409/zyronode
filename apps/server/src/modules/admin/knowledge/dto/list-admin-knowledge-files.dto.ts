@@ -1,7 +1,7 @@
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import { IsEnum, IsOptional } from "class-validator";
-import { KnowledgeFileState } from "../../../../generated/prisma/client";
-import { ListAdminQueryDto } from "../../dto/list-admin-query.dto";
+import { KnowledgeFileState } from "@/generated/prisma/client";
+import { ListAdminQueryDto } from "@/modules/admin/dto/list-admin-query.dto";
 
 export class ListAdminKnowledgeFilesDto extends ListAdminQueryDto {
 	@ApiPropertyOptional({

@@ -3,11 +3,11 @@ import {
 	Injectable,
 	NotFoundException,
 } from "@nestjs/common";
-import { Prisma } from "../../../../generated/prisma/client";
-import { PrismaService } from "../../../../infrastructure/prisma/prisma.service";
-import { ConversationCacheService } from "../../../../shared/conversation-cache/conversation-cache.service";
-import { CreateConversationDto } from "../dto/create-conversation.dto";
-import { InboxSsePublisher } from "../publishers/inbox-sse.publisher";
+import { Prisma } from "@/generated/prisma/client";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import { CreateConversationDto } from "@/modules/conversation/inbox/dto/create-conversation.dto";
+import { InboxSsePublisher } from "@/modules/conversation/inbox/publishers/inbox-sse.publisher";
+import { ConversationCacheService } from "@/shared/conversation-cache/conversation-cache.service";
 import { InboxService } from "./inbox.service";
 
 @Injectable()

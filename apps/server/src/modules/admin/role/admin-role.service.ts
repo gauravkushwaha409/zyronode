@@ -3,10 +3,10 @@ import {
 	Injectable,
 	NotFoundException,
 } from "@nestjs/common";
-import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { CreateRoleDto } from "../../organization/role/dto/create-role.dto";
-import { UpdateRoleDto } from "../../organization/role/dto/update-role.dto";
-import { AdminAccessService } from "../common/admin-access.service";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import { AdminAccessService } from "@/modules/admin/common/admin-access.service";
+import { CreateRoleDto } from "@/modules/organization/role/dto/create-role.dto";
+import { UpdateRoleDto } from "@/modules/organization/role/dto/update-role.dto";
 import { ListRolesQueryDto } from "./dto/list-roles-query.dto";
 
 @Injectable()

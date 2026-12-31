@@ -18,9 +18,9 @@ import {
 	ServerCallEvents,
 } from "@package/call-signaling";
 import { Server, Socket } from "socket.io";
-import { tokenFromHandshake } from "../../common/auth/socket-token";
-import { getCorsOrigins } from "../../common/cors";
-import { PushNotifierService } from "../../shared/notifications/push-notifier.service";
+import { tokenFromHandshake } from "@/common/auth/socket-token";
+import { getCorsOrigins } from "@/common/cors";
+import { PushNotifierService } from "@/shared/notifications/push-notifier.service";
 import {
 	CallsService,
 	type EndCallResult,

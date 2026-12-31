@@ -1,23 +1,23 @@
 import { Injectable, Logger } from "@nestjs/common";
 import type Stripe from "stripe";
-import { Plan } from "../../../generated/prisma/client";
-import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { RedisKey } from "../../../infrastructure/redis/redis.keys";
-import { RedisService } from "../../../infrastructure/redis/redis.service";
-import { StripeService } from "../../../infrastructure/stripe/stripe.service";
+import { Plan } from "@/generated/prisma/client";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import { RedisKey } from "@/infrastructure/redis/redis.keys";
+import { RedisService } from "@/infrastructure/redis/redis.service";
+import { StripeService } from "@/infrastructure/stripe/stripe.service";
 import {
 	classifyPlanChange,
 	planRef,
 	priceIdOf,
 	STRIPE_STATUS_MAP,
 	subscriptionItem,
-} from "../plan-variant";
+} from "@/modules/billing/plan-variant";
 import {
 	eventKey,
 	planChangeKey,
 	SubscriptionEventType,
 	SubscriptionHistoryService,
-} from "../subscription-history.service";
+} from "@/modules/billing/subscription-history.service";
 import { BillingOrganizationService } from "./billing-organization.service";
 import { SubscriptionScheduleService } from "./subscription-schedule.service";
 

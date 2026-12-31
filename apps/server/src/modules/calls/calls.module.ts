@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
-import { AppJwtModule } from "../../infrastructure/jwt/app-jwt.module";
-import { NotificationsModule } from "../../shared/notifications/notifications.module";
-import { WidgetEventsModule } from "../../shared/widget-events/widget-events.module";
-import { MessageModule } from "../conversation/message/message.module";
+import { AppJwtModule } from "@/infrastructure/jwt/app-jwt.module";
+import { MessageModule } from "@/modules/conversation/message/message.module";
+import { NotificationsModule } from "@/shared/notifications/notifications.module";
+import { WidgetEventsModule } from "@/shared/widget-events/widget-events.module";
 import { CallsController } from "./calls.controller";
 import { CallsGateway } from "./calls.gateway";
 import { CallsService } from "./calls.service";

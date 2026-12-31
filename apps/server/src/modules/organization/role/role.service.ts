@@ -5,11 +5,11 @@ import {
 	Injectable,
 	NotFoundException,
 } from "@nestjs/common";
-import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { SseKey } from "../../../infrastructure/sse/keys";
-import { SseService } from "../../../infrastructure/sse/sse.service";
-import { WebsocketService } from "../../../infrastructure/websocket/websocket.service";
-import { AGENT_ROOMS } from "../../../shared/widget-events/agent-rooms";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import { SseKey } from "@/infrastructure/sse/keys";
+import { SseService } from "@/infrastructure/sse/sse.service";
+import { WebsocketService } from "@/infrastructure/websocket/websocket.service";
+import { AGENT_ROOMS } from "@/shared/widget-events/agent-rooms";
 import { CreateRoleDto } from "./dto/create-role.dto";
 import { UpdateRoleDto } from "./dto/update-role.dto";
 

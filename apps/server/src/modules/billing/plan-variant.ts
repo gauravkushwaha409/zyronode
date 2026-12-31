@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import type { Plan } from "../../generated/prisma/client";
+import type { Plan } from "@/generated/prisma/client";
 
 export type PlanInterval = "monthly" | "annually";
 

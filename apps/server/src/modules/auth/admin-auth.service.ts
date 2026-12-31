@@ -10,9 +10,9 @@ import type { Response } from "express";
 import {
 	clearAdminAuthCookies,
 	setAdminAuthCookies,
-} from "../../common/auth/auth-cookies";
-import { appConfig } from "../../config";
-import { PrismaService } from "../../infrastructure/prisma/prisma.service";
+} from "@/common/auth/auth-cookies";
+import { appConfig } from "@/config";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
 import { AdminLoginDto } from "./dto/admin-login.dto";
 import { AuthJwtService } from "./jwt.service";
 

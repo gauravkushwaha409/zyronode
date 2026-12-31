@@ -18,13 +18,13 @@ import {
 	peerIdForUser,
 	peerIdForVisitor,
 } from "@package/call-signaling";
-import { callsConfig } from "../../config";
-import type { Call, Conversation } from "../../generated/prisma/client";
-import { PrismaService } from "../../infrastructure/prisma/prisma.service";
-import { RedisService } from "../../infrastructure/redis/redis.service";
-import { PushNotifierService } from "../../shared/notifications/push-notifier.service";
-import { WidgetEventsPublisher } from "../../shared/widget-events/widget-events.publisher";
-import { MessageService } from "../conversation/message/message.service";
+import { callsConfig } from "@/config";
+import type { Call, Conversation } from "@/generated/prisma/client";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import { RedisService } from "@/infrastructure/redis/redis.service";
+import { MessageService } from "@/modules/conversation/message/message.service";
+import { PushNotifierService } from "@/shared/notifications/push-notifier.service";
+import { WidgetEventsPublisher } from "@/shared/widget-events/widget-events.publisher";
 import {
 	CALL_PRESENCE_TTL_SECONDS,
 	callKey,

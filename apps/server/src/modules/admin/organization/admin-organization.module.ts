@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
-import { AuthModule } from "../../auth/auth.module";
-import { AdminCommonModule } from "../common/admin-common.module";
+import { AdminCommonModule } from "@/modules/admin/common/admin-common.module";
+import { AuthModule } from "@/modules/auth/auth.module";
 import { AdminOrganizationController } from "./admin-organization.controller";
 import { AdminOrganizationService } from "./admin-organization.service";
 

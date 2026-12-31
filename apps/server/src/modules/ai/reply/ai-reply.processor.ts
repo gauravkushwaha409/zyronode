@@ -1,12 +1,12 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Injectable, Logger } from "@nestjs/common";
 import type { Job } from "bullmq";
-import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { ConversationCacheService } from "../../../shared/conversation-cache/conversation-cache.service";
-import { WidgetEventsPublisher } from "../../../shared/widget-events/widget-events.publisher";
-import { AiBehaviorService } from "../behavior/ai-behavior.service";
-import { AI_HANDOFF_COPY } from "../knowledge/constants/knowledge.constants";
-import { KnowledgeRagService } from "../knowledge/knowledge-rag.service";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import { AiBehaviorService } from "@/modules/ai/behavior/ai-behavior.service";
+import { AI_HANDOFF_COPY } from "@/modules/ai/knowledge/constants/knowledge.constants";
+import { KnowledgeRagService } from "@/modules/ai/knowledge/knowledge-rag.service";
+import { ConversationCacheService } from "@/shared/conversation-cache/conversation-cache.service";
+import { WidgetEventsPublisher } from "@/shared/widget-events/widget-events.publisher";
 import {
 	AI_REPLY_JOB,
 	AI_REPLY_QUEUE_NAME,

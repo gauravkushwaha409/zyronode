@@ -1,10 +1,10 @@
 import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
-import { OrganizationAccessModule } from "../../../common/organization-access/organization-access.module";
-import { ConversationCacheModule } from "../../../shared/conversation-cache/conversation-cache.module";
-import { WidgetEventsModule } from "../../../shared/widget-events/widget-events.module";
-import { AI_REPLY_QUEUE_NAME } from "../../ai/reply/constants/ai-reply.constants";
-import { ChannelsModule } from "../../channels/channels.module";
+import { OrganizationAccessModule } from "@/common/organization-access/organization-access.module";
+import { AI_REPLY_QUEUE_NAME } from "@/modules/ai/reply/constants/ai-reply.constants";
+import { ChannelsModule } from "@/modules/channels/channels.module";
+import { ConversationCacheModule } from "@/shared/conversation-cache/conversation-cache.module";
+import { WidgetEventsModule } from "@/shared/widget-events/widget-events.module";
 import { MessageController } from "./message.controller";
 import { MessageService } from "./message.service";
 

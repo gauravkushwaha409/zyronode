@@ -6,11 +6,11 @@ import {
 } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import type { Response } from "express";
-import { SYSTEM_ROLE_IDS } from "../../common/organization-access/system-roles";
-import { appConfig } from "../../config";
-import { PrismaService } from "../../infrastructure/prisma/prisma.service";
-import { RedisKey } from "../../infrastructure/redis/redis.keys";
-import { RedisService } from "../../infrastructure/redis/redis.service";
+import { SYSTEM_ROLE_IDS } from "@/common/organization-access/system-roles";
+import { appConfig } from "@/config";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import { RedisKey } from "@/infrastructure/redis/redis.keys";
+import { RedisService } from "@/infrastructure/redis/redis.service";
 import { CreateOrganizationDto } from "./dto/create-organization.dto";
 import { UpdateOrganizationDto } from "./dto/update-organization.dto";
 import { UpdateSubscriptionDto } from "./dto/update-subscription.dto";

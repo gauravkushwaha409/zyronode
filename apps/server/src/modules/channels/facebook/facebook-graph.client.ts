@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
-import { channelsConfig } from "../../../config";
+import { channelsConfig } from "@/config";
 
 const GRAPH_VERSION = "v27.0";
 const TIMEOUT_MS = 10_000;

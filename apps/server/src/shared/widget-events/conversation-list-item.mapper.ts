@@ -1,4 +1,4 @@
-import type { Prisma } from "../../generated/prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 
 /** Same includes used by the conversation list endpoint and realtime conversation events. */
 export const conversationListInclude = {

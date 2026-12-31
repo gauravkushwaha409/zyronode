@@ -15,8 +15,8 @@ import {
 	ApiTags,
 } from "@nestjs/swagger";
 import Stripe from "stripe";
-import { AdminJwtAuthGuard } from "../../auth/gaurds/admin-jwt-auth.guard";
-import { PlatformAdminGuard } from "../../auth/gaurds/platform-admin.guard";
+import { AdminJwtAuthGuard } from "@/modules/auth/gaurds/admin-jwt-auth.guard";
+import { PlatformAdminGuard } from "@/modules/auth/gaurds/platform-admin.guard";
 import { AdminStripeService } from "./admin-stripe.service";
 
 @ApiTags("Admin")

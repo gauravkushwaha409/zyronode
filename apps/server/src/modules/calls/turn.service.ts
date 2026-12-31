@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import type { IceServersResponse } from "@package/call-signaling";
-import { callsConfig } from "../../config";
+import { callsConfig } from "@/config";
 
 /** TURN credential TTL: short-lived per coturn REST (`use-auth-secret`) scheme. */
 const TURN_CREDENTIAL_TTL_SECONDS = 3600;

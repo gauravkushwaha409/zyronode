@@ -6,7 +6,7 @@ import {
 	type StrategyOptions,
 	VerifyCallback,
 } from "passport-google-oauth20";
-import { authConfig } from "../../../config";
+import { authConfig } from "@/config";
 
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, "google") {

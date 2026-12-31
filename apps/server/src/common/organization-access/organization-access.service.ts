@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable } from "@nestjs/common";
-import { PrismaService } from "../../infrastructure/prisma/prisma.service";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
 import { SYSTEM_ROLE_IDS } from "./system-roles";
 
 /** A user's place in one organization, and what their role allows there. */

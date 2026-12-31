@@ -3,9 +3,9 @@ import {
 	ForbiddenException,
 	Injectable,
 } from "@nestjs/common";
-import { SYSTEM_ROLE_IDS } from "../../../common/organization-access/system-roles";
-import { Plan } from "../../../generated/prisma/client";
-import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
+import { SYSTEM_ROLE_IDS } from "@/common/organization-access/system-roles";
+import { Plan } from "@/generated/prisma/client";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
 import {
 	PlanInterval,
 	PricedPlan,
@@ -13,8 +13,8 @@ import {
 	pricedPlanInterval,
 	priceIdOf,
 	StripePriceRef,
-} from "../plan-variant";
-import { BillingOrganizationRepository } from "../repositories/billing-organization.repository";
+} from "@/modules/billing/plan-variant";
+import { BillingOrganizationRepository } from "@/modules/billing/repositories/billing-organization.repository";
 
 @Injectable()
 export class BillingOrganizationService {

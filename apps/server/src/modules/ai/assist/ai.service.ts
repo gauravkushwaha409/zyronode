@@ -5,9 +5,9 @@ import {
 	NotFoundException,
 } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
-import { aiConfig } from "../../../config";
-import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
-import { OpenRouterClient } from "../llm/openrouter.client";
+import { aiConfig } from "@/config";
+import { PrismaService } from "@/infrastructure/prisma/prisma.service";
+import { OpenRouterClient } from "@/modules/ai/llm/openrouter.client";
 import { buildRewriteMessages, buildSuggestReplyMessages } from "./ai.prompts";
 import type { AiAction } from "./ai-action.types";
 

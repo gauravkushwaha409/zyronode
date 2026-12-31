@@ -7,7 +7,7 @@ import {
 	NotFoundException,
 } from "@nestjs/common";
 import type { Queue } from "bullmq";
-import { S3Service } from "../../../../infrastructure/storage/s3.service";
+import { S3Service } from "@/infrastructure/storage/s3.service";
 import {
 	ACCEPTED_EXTENSIONS,
 	INDEX_FILE_JOB,
@@ -18,9 +18,9 @@ import {
 	MAX_FILES_PER_ORG,
 	MAX_NAME_LENGTH,
 	S3_KNOWLEDGE_PREFIX,
-} from "../constants/knowledge.constants";
-import { LangChainService } from "../langchain.service";
-import { KnowledgeRepository } from "../repository";
+} from "@/modules/ai/knowledge/constants/knowledge.constants";
+import { LangChainService } from "@/modules/ai/knowledge/langchain.service";
+import { KnowledgeRepository } from "@/modules/ai/knowledge/repository";
 
 export interface UploadKnowledgeFileInput {
 	organizationId: string;

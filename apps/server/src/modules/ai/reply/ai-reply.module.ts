@@ -1,9 +1,9 @@
 import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
-import { ConversationCacheModule } from "../../../shared/conversation-cache/conversation-cache.module";
-import { WidgetEventsModule } from "../../../shared/widget-events/widget-events.module";
-import { AiBehaviorModule } from "../behavior/ai-behavior.module";
-import { KnowledgeModule } from "../knowledge/knowledge.module";
+import { AiBehaviorModule } from "@/modules/ai/behavior/ai-behavior.module";
+import { KnowledgeModule } from "@/modules/ai/knowledge/knowledge.module";
+import { ConversationCacheModule } from "@/shared/conversation-cache/conversation-cache.module";
+import { WidgetEventsModule } from "@/shared/widget-events/widget-events.module";
 import { AiReplyProcessor } from "./ai-reply.processor";
 import { AI_REPLY_QUEUE_NAME } from "./constants/ai-reply.constants";
 

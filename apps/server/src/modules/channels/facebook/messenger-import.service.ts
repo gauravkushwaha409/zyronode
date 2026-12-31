@@ -1,7 +1,7 @@
 import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable } from "@nestjs/common";
 import type { Queue } from "bullmq";
-import { ChannelsService } from "../channels.service";
+import { ChannelsService } from "@/modules/channels/channels.service";
 import { FacebookGraphClient } from "./facebook-graph.client";
 import { toMessageRows } from "./messenger-chat.mapper";
 import { MessengerChatService } from "./messenger-chat.service";

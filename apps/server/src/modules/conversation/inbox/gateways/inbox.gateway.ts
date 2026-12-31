@@ -16,22 +16,22 @@ import {
 	WebSocketServer,
 } from "@nestjs/websockets";
 import { Server, Socket } from "socket.io";
-import { resolveSocketUser } from "../../../../common/auth/socket-user";
-import { getCorsOrigins } from "../../../../common/cors";
-import { OrganizationIdFrom } from "../../../../common/decorator/metadata/organization-id-from.decorator";
-import { CurrentMembership } from "../../../../common/decorator/param/current-membership.decorator";
-import { WsHttpExceptionFilter } from "../../../../common/filters/ws-http-exception.filter";
-import { OrganizationMemberGuard } from "../../../../common/gaurds/organization-member.guard";
+import { resolveSocketUser } from "@/common/auth/socket-user";
+import { getCorsOrigins } from "@/common/cors";
+import { OrganizationIdFrom } from "@/common/decorator/metadata/organization-id-from.decorator";
+import { CurrentMembership } from "@/common/decorator/param/current-membership.decorator";
+import { WsHttpExceptionFilter } from "@/common/filters/ws-http-exception.filter";
+import { OrganizationMemberGuard } from "@/common/gaurds/organization-member.guard";
 import {
 	type Membership,
 	OrganizationAccessService,
-} from "../../../../common/organization-access/organization-access.service";
-import { SseKey } from "../../../../infrastructure/sse/keys";
-import { WebsocketService } from "../../../../infrastructure/websocket/websocket.service";
-import { AGENT_ROOMS } from "../../../../shared/widget-events/agent-rooms";
-import { WidgetEventsPublisher } from "../../../../shared/widget-events/widget-events.publisher";
-import { MessageService } from "../../message/message.service";
-import { ConversationService } from "../services/conversation.service";
+} from "@/common/organization-access/organization-access.service";
+import { SseKey } from "@/infrastructure/sse/keys";
+import { WebsocketService } from "@/infrastructure/websocket/websocket.service";
+import { ConversationService } from "@/modules/conversation/inbox/services/conversation.service";
+import { MessageService } from "@/modules/conversation/message/message.service";
+import { AGENT_ROOMS } from "@/shared/widget-events/agent-rooms";
+import { WidgetEventsPublisher } from "@/shared/widget-events/widget-events.publisher";
 
 interface SendMessagePayload {
 	conversationId: string;

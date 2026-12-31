@@ -8,16 +8,16 @@ import {
 	UseGuards,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
-import { ActiveOrganizationId } from "../../../common/decorator/param/active-organization.decorator";
-import { CurrentUser } from "../../../common/decorator/param/current-user.decorator";
-import { JwtAuthGuard } from "../../../common/gaurds/jwt-auth.guard";
-import { CancelSubscriptionDto } from "../dto/cancel-subscription.dto";
-import { ChangePlanDto } from "../dto/change-plan.dto";
-import { ListHistoryQueryDto } from "../dto/list-history-query.dto";
-import { PlanTargetDto } from "../dto/plan-target.dto";
-import { ScheduleDowngradeDto } from "../dto/schedule-downgrade.dto";
-import { BillingService } from "../services/billing.service";
-import { SubscriptionService } from "../services/subscription.service";
+import { ActiveOrganizationId } from "@/common/decorator/param/active-organization.decorator";
+import { CurrentUser } from "@/common/decorator/param/current-user.decorator";
+import { JwtAuthGuard } from "@/common/gaurds/jwt-auth.guard";
+import { CancelSubscriptionDto } from "@/modules/billing/dto/cancel-subscription.dto";
+import { ChangePlanDto } from "@/modules/billing/dto/change-plan.dto";
+import { ListHistoryQueryDto } from "@/modules/billing/dto/list-history-query.dto";
+import { PlanTargetDto } from "@/modules/billing/dto/plan-target.dto";
+import { ScheduleDowngradeDto } from "@/modules/billing/dto/schedule-downgrade.dto";
+import { BillingService } from "@/modules/billing/services/billing.service";
+import { SubscriptionService } from "@/modules/billing/services/subscription.service";
 
 @ApiTags("Billing")
 @ApiBearerAuth()
