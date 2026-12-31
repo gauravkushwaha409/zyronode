@@ -164,11 +164,9 @@ export const ENDPOINTS = {
 		BEHAVIOR: "/ai-behavior",
 	},
 	CHANNELS: {
-		LIST: (organizationId: string) => `/organizations/${organizationId}/channels`,
-		DETAIL: (organizationId: string, connectionId: string) =>
-			`/organizations/${organizationId}/channels/${connectionId}`,
-		IMPORT: (organizationId: string, connectionId: string) =>
-			`/organizations/${organizationId}/channels/${connectionId}/import`,
+		LIST: () => "/channels",
+		DETAIL: (connectionId: string) => `/channels/${connectionId}`,
+		IMPORT: (connectionId: string) => `/channels/${connectionId}/import`,
 		FACEBOOK_LOGIN: (organizationId: string) =>
 			`/organizations/${organizationId}/channels/facebook/login`,
 	},

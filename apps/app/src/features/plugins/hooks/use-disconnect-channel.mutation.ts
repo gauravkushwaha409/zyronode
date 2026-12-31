@@ -9,18 +9,15 @@ export function useDisconnectChannelMutation(organizationId: string) {
 		ChannelApi.DisconnectResponse,
 		ChannelApi.ErrorResponse,
 		string
-	>(
-		(connectionId) => channelApiService.disconnect(organizationId, connectionId),
-		{
-			invalidateKeys: [CONFIG.QUERY_KEY.CHANNELS.LIST(organizationId)],
-			onSuccess: () => {
-				toast.success("Page disconnected");
-			},
-			onError: (error) => {
-				toast.error(error.response?.data?.error || "Failed to disconnect", {
-					className: "bg-white-base!",
-				});
-			},
+	>((connectionId) => channelApiService.disconnect(connectionId), {
+		invalidateKeys: [CONFIG.QUERY_KEY.CHANNELS.LIST(organizationId)],
+		onSuccess: () => {
+			toast.success("Page disconnected");
 		},
-	);
+		onError: (error) => {
+			toast.error(error.response?.data?.error || "Failed to disconnect", {
+				className: "bg-white-base!",
+			});
+		},
+	});
 }

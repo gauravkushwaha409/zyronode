@@ -24,10 +24,8 @@ import { CurrentUser } from "@/common/decorator/param/current-user.decorator";
 import { JwtAuthGuard } from "@/common/gaurds/jwt-auth.guard";
 import { OrganizationMemberGuard } from "@/common/gaurds/organization-member.guard";
 import { appConfig } from "@/config";
-import {
-	CONNECT_PERMISSION,
-	FacebookLoginService,
-} from "../services/facebook-login.service";
+import { CONNECT_PERMISSION } from "../constants/facebook-login.constants";
+import { FacebookLoginService } from "../services/facebook-login.service";
 
 @ApiTags("Channels")
 @Controller()

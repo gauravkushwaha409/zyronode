@@ -10,15 +10,12 @@ export function useImportChatsMutation(organizationId: string) {
 		ChannelApi.ImportResponse,
 		ChannelApi.ErrorResponse,
 		string
-	>(
-		(connectionId) => channelApiService.importChats(organizationId, connectionId),
-		{
-			invalidateKeys: [CONFIG.QUERY_KEY.CHANNELS.LIST(organizationId)],
-			onError: (error) => {
-				toast.error(error.response?.data?.error || "Could not start the import", {
-					className: "bg-white-base!",
-				});
-			},
+	>((connectionId) => channelApiService.importChats(connectionId), {
+		invalidateKeys: [CONFIG.QUERY_KEY.CHANNELS.LIST(organizationId)],
+		onError: (error) => {
+			toast.error(error.response?.data?.error || "Could not start the import", {
+				className: "bg-white-base!",
+			});
 		},
-	);
+	});
 }

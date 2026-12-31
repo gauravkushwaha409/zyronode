@@ -4,11 +4,11 @@ import { apiClient } from "@/lib";
 import type { ChannelApi } from "../types/channel.types";
 
 class ChannelApiService extends BaseAPIService {
-	list(organizationId: string) {
+	list() {
 		return super.get<
 			ChannelApi.ListServerResponse["data"],
 			ChannelApi.ListResponse
-		>(CONFIG.ENDPOINTS.CHANNELS.LIST(organizationId));
+		>(CONFIG.ENDPOINTS.CHANNELS.LIST());
 	}
 
 	/** Returns the Facebook address where the user logs in and chooses Pages. */
@@ -18,22 +18,12 @@ class ChannelApiService extends BaseAPIService {
 		return super.post(CONFIG.ENDPOINTS.CHANNELS.FACEBOOK_LOGIN(organizationId));
 	}
 
-	importChats(
-		organizationId: string,
-		connectionId: string,
-	): Promise<ChannelApi.ImportResponse> {
-		return super.post(
-			CONFIG.ENDPOINTS.CHANNELS.IMPORT(organizationId, connectionId),
-		);
+	importChats(connectionId: string): Promise<ChannelApi.ImportResponse> {
+		return super.post(CONFIG.ENDPOINTS.CHANNELS.IMPORT(connectionId));
 	}
 
-	disconnect(
-		organizationId: string,
-		connectionId: string,
-	): Promise<ChannelApi.DisconnectResponse> {
-		return super.delete(
-			CONFIG.ENDPOINTS.CHANNELS.DETAIL(organizationId, connectionId),
-		);
+	disconnect(connectionId: string): Promise<ChannelApi.DisconnectResponse> {
+		return super.delete(CONFIG.ENDPOINTS.CHANNELS.DETAIL(connectionId));
 	}
 }
 

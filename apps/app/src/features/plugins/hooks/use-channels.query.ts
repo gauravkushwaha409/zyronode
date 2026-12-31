@@ -8,7 +8,7 @@ const IMPORT_POLL_MS = 2000;
 export function useChannelsQuery(organizationId: string) {
 	return useQuery<ChannelApi.ListResponse, ChannelApi.ErrorResponse>(
 		CONFIG.QUERY_KEY.CHANNELS.LIST(organizationId),
-		() => channelApiService.list(organizationId),
+		() => channelApiService.list(),
 		undefined,
 		// The list changes on Facebook's side of the login, so never trust the cache.
 		{
