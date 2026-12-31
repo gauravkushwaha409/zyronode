@@ -1,10 +1,8 @@
 import {
 	Body,
 	Controller,
-	Delete,
 	Get,
 	Param,
-	Patch,
 	Post,
 	Res,
 	UseGuards,
@@ -17,12 +15,12 @@ import {
 	ApiTags,
 } from "@nestjs/swagger";
 import type { Response } from "express";
+import { OrganizationIdFrom } from "@/common/decorator/metadata/organization-id-from.decorator";
 import { CurrentUser } from "@/common/decorator/param/current-user.decorator";
 import { JwtAuthGuard } from "@/common/gaurds/jwt-auth.guard";
+import { OrganizationMemberGuard } from "@/common/gaurds/organization-member.guard";
 import { CreateOrganizationDto } from "./dto/create-organization.dto";
 import { SwitchOrganizationDto } from "./dto/switch-organization.dto";
-import { UpdateOrganizationDto } from "./dto/update-organization.dto";
-import { UpdateSubscriptionDto } from "./dto/update-subscription.dto";
 import { OrganizationService } from "./organization.service";
 
 @ApiTags("Organization")
@@ -77,13 +75,6 @@ export class OrganizationController {
 		);
 	}
 
-	@Get()
-	@ApiOperation({ summary: "List all organizations" })
-	@ApiResponse({ status: 200, description: "Organizations returned" })
-	findAll() {
-		return this.organizationService.findAll();
-	}
-
 	@Get("plans")
 	@UseGuards(JwtAuthGuard)
 	@ApiBearerAuth()
@@ -94,61 +85,13 @@ export class OrganizationController {
 	}
 
 	@Get(":organizationId/members")
-	@UseGuards(JwtAuthGuard)
+	@UseGuards(JwtAuthGuard, OrganizationMemberGuard)
+	@OrganizationIdFrom("param")
 	@ApiBearerAuth()
 	@ApiOperation({ summary: "Get members of an organization" })
 	@ApiParam({ name: "organizationId", description: "Organization ID" })
 	@ApiResponse({ status: 200, description: "Members returned" })
-	getMembers(
-		@Param("organizationId") organizationId: string,
-		@CurrentUser("id") userId: string,
-	) {
-		return this.organizationService.getMembers(organizationId, userId);
-	}
-
-	@Patch(":organizationId/subscription")
-	@UseGuards(JwtAuthGuard)
-	@ApiBearerAuth()
-	@ApiOperation({ summary: "Change the organization's subscription plan" })
-	@ApiParam({ name: "organizationId", description: "Organization ID" })
-	@ApiResponse({ status: 200, description: "Subscription updated" })
-	updateSubscription(
-		@Param("organizationId") organizationId: string,
-		@Body() dto: UpdateSubscriptionDto,
-		@CurrentUser("id") userId: string,
-	) {
-		return this.organizationService.updateSubscription(
-			organizationId,
-			dto,
-			userId,
-		);
-	}
-
-	@Get(":id")
-	@ApiOperation({ summary: "Get organization by ID" })
-	@ApiParam({ name: "id", description: "Organization ID" })
-	@ApiResponse({ status: 200, description: "Organization returned" })
-	@ApiResponse({ status: 404, description: "Organization not found" })
-	findOne(@Param("id") id: string) {
-		return this.organizationService.findOne(+id);
-	}
-
-	@Patch(":id")
-	@ApiOperation({ summary: "Update organization" })
-	@ApiParam({ name: "id", description: "Organization ID" })
-	@ApiResponse({ status: 200, description: "Organization updated" })
-	update(
-		@Param("id") id: string,
-		@Body() updateOrganizationDto: UpdateOrganizationDto,
-	) {
-		return this.organizationService.update(+id, updateOrganizationDto);
-	}
-
-	@Delete(":id")
-	@ApiOperation({ summary: "Delete organization" })
-	@ApiParam({ name: "id", description: "Organization ID" })
-	@ApiResponse({ status: 200, description: "Organization deleted" })
-	remove(@Param("id") id: string) {
-		return this.organizationService.remove(+id);
+	getMembers(@Param("organizationId") organizationId: string) {
+		return this.organizationService.getMembers(organizationId);
 	}
 }

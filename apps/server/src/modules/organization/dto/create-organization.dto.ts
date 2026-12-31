@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IsNotEmpty, IsOptional, IsString, IsUUID } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString } from "class-validator";
 
 export class CreateOrganizationDto {
 	@ApiProperty({ description: "Organization name", example: "Acme Corp" })
@@ -30,9 +30,4 @@ export class CreateOrganizationDto {
 	@IsString()
 	@IsOptional()
 	industry?: string;
-
-	@ApiPropertyOptional({ description: "Subscription plan ID" })
-	@IsOptional()
-	@IsUUID()
-	planId?: string;
 }

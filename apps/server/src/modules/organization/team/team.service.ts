@@ -1,6 +1,5 @@
 import {
 	ConflictException,
-	ForbiddenException,
 	Injectable,
 	NotFoundException,
 	UnprocessableEntityException,
@@ -36,16 +35,13 @@ const TEAM_INCLUDE = {
 	_count: { select: { members: true } },
 } as const;
 
-const NOT_ORGANIZATION_MEMBER = "You are not a member of this organization";
 const TEAM_NOT_FOUND = "Team not found";
 
 @Injectable()
 export class TeamService {
 	constructor(private readonly prisma: PrismaService) {}
 
-	async listTeams(organizationId: string, userId: string) {
-		await this.assertMembership(organizationId, userId);
-
+	async listTeams(organizationId: string) {
 		const teams = await this.prisma.team.findMany({
 			where: { organizationId },
 			orderBy: { name: "asc" },
@@ -59,9 +55,7 @@ export class TeamService {
 		}));
 	}
 
-	async createTeam(organizationId: string, userId: string, dto: CreateTeamDto) {
-		await this.assertMembership(organizationId, userId);
-
+	async createTeam(organizationId: string, dto: CreateTeamDto) {
 		if (dto.leaderId) {
 			await this.assertMemberIsInOrg(dto.leaderId, organizationId);
 		}
@@ -91,13 +85,7 @@ export class TeamService {
 		}
 	}
 
-	async updateTeam(
-		organizationId: string,
-		userId: string,
-		teamId: string,
-		dto: UpdateTeamDto,
-	) {
-		await this.assertMembership(organizationId, userId);
+	async updateTeam(organizationId: string, teamId: string, dto: UpdateTeamDto) {
 		await this.findTeam(teamId, organizationId);
 
 		if (dto.leaderId !== undefined && dto.leaderId !== null) {
@@ -129,8 +117,7 @@ export class TeamService {
 		}
 	}
 
-	async deleteTeam(organizationId: string, userId: string, teamId: string) {
-		await this.assertMembership(organizationId, userId);
+	async deleteTeam(organizationId: string, teamId: string) {
 		await this.findTeam(teamId, organizationId);
 
 		const membersCount = await this.prisma.organizationMember.count({
@@ -147,13 +134,7 @@ export class TeamService {
 		return { id: teamId };
 	}
 
-	async addMembers(
-		organizationId: string,
-		userId: string,
-		teamId: string,
-		memberIds: string[],
-	) {
-		await this.assertMembership(organizationId, userId);
+	async addMembers(organizationId: string, teamId: string, memberIds: string[]) {
 		await this.findTeam(teamId, organizationId);
 
 		for (const memberId of memberIds) {
@@ -172,13 +153,7 @@ export class TeamService {
 		return this.flatten(team!);
 	}
 
-	async removeMember(
-		organizationId: string,
-		userId: string,
-		teamId: string,
-		memberId: string,
-	) {
-		await this.assertMembership(organizationId, userId);
+	async removeMember(organizationId: string, teamId: string, memberId: string) {
 		await this.findTeam(teamId, organizationId);
 		await this.assertMemberIsInOrg(memberId, organizationId);
 
@@ -208,26 +183,14 @@ export class TeamService {
 		return team;
 	}
 
-	private async assertMembership(organizationId: string, userId: string) {
-		const membership = await this.prisma.organizationMember.findUnique({
-			where: { userId_organizationId: { userId, organizationId } },
-		});
-		if (!membership) {
-			throw new ForbiddenException({
-				message: NOT_ORGANIZATION_MEMBER,
-				error_code: "NOT_ORGANIZATION_MEMBER",
-			});
-		}
-	}
-
 	private async assertMemberIsInOrg(memberId: string, organizationId: string) {
 		const membership = await this.prisma.organizationMember.findUnique({
 			where: { userId_organizationId: { userId: memberId, organizationId } },
 		});
 		if (!membership) {
 			throw new UnprocessableEntityException({
-				message: "Leader must be a member of this organization",
-				error_code: "LEADER_NOT_IN_ORG",
+				message: "User is not a member of this organization",
+				error_code: "USER_NOT_IN_ORGANIZATION",
 			});
 		}
 	}

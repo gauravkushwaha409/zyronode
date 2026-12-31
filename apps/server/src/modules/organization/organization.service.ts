@@ -1,21 +1,18 @@
-import {
-	ForbiddenException,
-	Inject,
-	Injectable,
-	NotFoundException,
-} from "@nestjs/common";
+import { ForbiddenException, Inject, Injectable } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import type { Response } from "express";
+import { setOrganizationCookie } from "@/common/auth/auth-cookies";
 import { SYSTEM_ROLE_IDS } from "@/common/organization-access/system-roles";
 import { appConfig } from "@/config";
 import { PrismaService } from "@/infrastructure/prisma/prisma.service";
 import { UserCacheService } from "@/shared/user-cache/user-cache.service";
 import { CreateOrganizationDto } from "./dto/create-organization.dto";
-import { UpdateOrganizationDto } from "./dto/update-organization.dto";
-import { UpdateSubscriptionDto } from "./dto/update-subscription.dto";
 
-const CURRENT_ORG_COOKIE = "organization";
-const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+/** Billing identifiers that members have no use for. */
+const PRIVATE_ORGANIZATION_FIELDS = {
+	stripeCustomerId: true,
+	stripeSubscriptionId: true,
+} as const;
 
 @Injectable()
 export class OrganizationService {
@@ -35,18 +32,13 @@ export class OrganizationService {
 		response: Response,
 	) {
 		const organization = await this.prisma.$transaction(async (tx) => {
-			const { name, website, phone, industry, planId } = createOrganizationDto;
+			const { name, website, phone, industry } = createOrganizationDto;
 
-			// If no planId provided, assign the default plan
-			let finalPlanId = planId;
-			if (!finalPlanId) {
-				const defaultPlan = await tx.plan.findFirst({
-					where: { isDefault: true, isActive: true },
-				});
-				if (defaultPlan) {
-					finalPlanId = defaultPlan.id;
-				}
-			}
+			// Paid plans are only reached through Stripe Checkout.
+			const defaultPlan = await tx.plan.findFirst({
+				where: { isDefault: true, isActive: true },
+				select: { id: true },
+			});
 
 			const org = await tx.organization.create({
 				data: {
@@ -54,8 +46,9 @@ export class OrganizationService {
 					website,
 					phone,
 					industry,
-					...(finalPlanId && { plan: { connect: { id: finalPlanId } } }),
+					planId: defaultPlan?.id,
 				},
+				omit: PRIVATE_ORGANIZATION_FIELDS,
 			});
 
 			await tx.organizationMember.create({
@@ -78,7 +71,7 @@ export class OrganizationService {
 		// The cached profile carries lastOrgId
 		await this.userCache.deleteProfile(userId);
 
-		this.setCurrentOrganizationCookie(response, organization.id);
+		setOrganizationCookie(response, organization.id, this.app.isProduction);
 
 		return {
 			message: "Organization created successfully",
@@ -86,18 +79,6 @@ export class OrganizationService {
 			statusCode: 201,
 			data: organization,
 		};
-	}
-
-	private setCurrentOrganizationCookie(
-		response: Response,
-		organizationId: string,
-	) {
-		response.cookie(CURRENT_ORG_COOKIE, organizationId, {
-			httpOnly: true,
-			secure: this.app.isProduction,
-			sameSite: "lax",
-			maxAge: COOKIE_MAX_AGE_MS,
-		});
 	}
 
 	/**
@@ -128,10 +109,11 @@ export class OrganizationService {
 
 		await this.userCache.deleteProfile(userId);
 
-		this.setCurrentOrganizationCookie(response, organizationId);
+		setOrganizationCookie(response, organizationId, this.app.isProduction);
 
 		const organization = await this.prisma.organization.findUnique({
 			where: { id: organizationId },
+			omit: PRIVATE_ORGANIZATION_FIELDS,
 		});
 
 		return {
@@ -140,22 +122,6 @@ export class OrganizationService {
 			statusCode: 200,
 			data: organization,
 		};
-	}
-
-	findAll() {
-		return `This action returns all organization`;
-	}
-
-	findOne(id: number) {
-		return `This action returns a #${id} organization`;
-	}
-
-	update(id: number, updateOrganizationDto: UpdateOrganizationDto) {
-		return `This action updates a #${id} organization`;
-	}
-
-	remove(id: number) {
-		return `This action removes a #${id} organization`;
 	}
 
 	async getMyOrganizations(userId: string) {
@@ -177,6 +143,7 @@ export class OrganizationService {
 					},
 				},
 			},
+			omit: PRIVATE_ORGANIZATION_FIELDS,
 			include: {
 				members: {
 					where: { userId },
@@ -195,10 +162,6 @@ export class OrganizationService {
 			},
 		});
 
-		if (!organizations.length) {
-			throw new NotFoundException("No organizations found");
-		}
-
 		await this.userCache.setOrganizations(userId, organizations);
 
 		return {
@@ -209,21 +172,8 @@ export class OrganizationService {
 		};
 	}
 
-	/**
-	 * Members of one organization. The caller must be a member themselves,
-	 * so this cannot be used to enumerate another tenant's users.
-	 */
-	async getMembers(organizationId: string, userId: string) {
-		const callerMembership = await this.prisma.organizationMember.findUnique({
-			where: { userId_organizationId: { userId, organizationId } },
-		});
-		if (!callerMembership) {
-			throw new ForbiddenException({
-				message: "You are not a member of this organization",
-				error_code: "NOT_ORGANIZATION_MEMBER",
-			});
-		}
-
+	/** Members of one organization. The route's guard admits members only. */
+	async getMembers(organizationId: string) {
 		const members = await this.prisma.organizationMember.findMany({
 			where: { organizationId },
 			orderBy: { joinedAt: "asc" },
@@ -271,79 +221,5 @@ export class OrganizationService {
 			message: "Plans fetched successfully",
 			data: plans,
 		};
-	}
-
-	async getSubscription(organizationId: string, userId: string) {
-		await this.assertMembership(organizationId, userId);
-
-		const organization = await this.prisma.organization.findUnique({
-			where: { id: organizationId },
-			select: {
-				id: true,
-				name: true,
-				planId: true,
-				plan: true,
-				stripeCustomerId: true,
-				subscriptionStatus: true,
-				subscriptionPeriodEnd: true,
-			},
-		});
-		if (!organization) {
-			throw new NotFoundException({
-				message: "Organization not found",
-				error_code: "ORGANIZATION_NOT_FOUND",
-			});
-		}
-
-		return {
-			message: "Subscription fetched successfully",
-			data: organization,
-		};
-	}
-
-	/**
-	 * Changes the organization's plan. Only the organization owner may do
-	 * this because it has billing implications for the whole tenant.
-	 */
-	async updateSubscription(
-		organizationId: string,
-		dto: UpdateSubscriptionDto,
-		userId: string,
-	) {
-		const membership = await this.assertMembership(organizationId, userId);
-		if (membership.roleId !== SYSTEM_ROLE_IDS.OWNER) {
-			throw new ForbiddenException({
-				message: "Only the organization owner can change the subscription plan",
-				error_code: "NOT_ORGANIZATION_OWNER",
-			});
-		}
-
-		const plan = await this.prisma.plan.findFirst({
-			where: { id: dto.planId, isActive: true },
-		});
-		if (!plan) {
-			throw new NotFoundException({
-				message: "Plan not found",
-				error_code: "PLAN_NOT_FOUND",
-			});
-		}
-
-		throw new ForbiddenException({
-			message: "Subscriptions must be changed through Stripe Checkout",
-			error_code: "STRIPE_CHECKOUT_REQUIRED",
-		});
-	}
-
-	private async assertMembership(organizationId: string, userId: string) {
-		const membership = await this.prisma.organizationMember.findUnique({
-			where: { userId_organizationId: { userId, organizationId } },
-		});
-		if (!membership) {
-			throw new ForbiddenException({
-				message: "You are not a member of this organization",
-				error_code: "NOT_ORGANIZATION_MEMBER",
-			});
-		}
-		return membership;
 	}
 }

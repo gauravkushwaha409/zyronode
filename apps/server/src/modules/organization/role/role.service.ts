@@ -5,6 +5,7 @@ import {
 	Injectable,
 	NotFoundException,
 } from "@nestjs/common";
+import type { Membership } from "@/common/organization-access/organization-access.service";
 import { PrismaService } from "@/infrastructure/prisma/prisma.service";
 import { SseKey } from "@/infrastructure/sse/keys";
 import { SseService } from "@/infrastructure/sse/sse.service";
@@ -29,7 +30,6 @@ const ROLE_INCLUDE = {
 	_count: { select: { members: true } },
 } as const;
 
-const NOT_ORGANIZATION_MEMBER = "You are not a member of this organization";
 const SYSTEM_ROLE_IMMUTABLE = "System roles cannot be modified";
 
 @Injectable()
@@ -40,9 +40,7 @@ export class RoleService {
 		private readonly websocket: WebsocketService,
 	) {}
 
-	async listRoles(organizationId: string, userId: string) {
-		await this.assertMembership(organizationId, userId);
-
+	async listRoles(organizationId: string) {
 		const roles = await this.prisma.role.findMany({
 			where: {
 				OR: [{ organizationId }, { organizationId: null, scope: "ORGANIZATION" }],
@@ -71,15 +69,12 @@ export class RoleService {
 		});
 	}
 
-	/** Permissions for a member of the org — membership gate keeps the registry tenant-safe. */
-	async listPermissionsInOrg(organizationId: string, userId: string) {
-		await this.assertMembership(organizationId, userId);
-		return this.listPermissions();
-	}
-
-	async createRole(organizationId: string, userId: string, dto: CreateRoleDto) {
-		await this.assertMembership(organizationId, userId);
-		await this.assertPermissionsExist(dto.permissionIds);
+	async createRole(
+		organizationId: string,
+		membership: Membership,
+		dto: CreateRoleDto,
+	) {
+		await this.assertCanGrant(membership, dto.permissionIds);
 
 		const role = await this.prisma.role.create({
 			data: {
@@ -101,16 +96,18 @@ export class RoleService {
 
 	async updateRole(
 		organizationId: string,
-		userId: string,
+		membership: Membership,
 		roleId: string,
 		dto: UpdateRoleDto,
 	) {
-		await this.assertMembership(organizationId, userId);
-		if (dto.permissionIds) {
-			await this.assertPermissionsExist(dto.permissionIds);
-		}
-
 		const existing = await this.findEditableRole(roleId, organizationId);
+		if (dto.permissionIds) {
+			await this.assertCanGrant(
+				membership,
+				dto.permissionIds,
+				existing.permissions.map((p) => p.permissionId),
+			);
+		}
 
 		const role = await this.prisma.role.update({
 			where: { id: existing.id },
@@ -145,8 +142,7 @@ export class RoleService {
 		return this.flatten(role);
 	}
 
-	async deleteRole(organizationId: string, userId: string, roleId: string) {
-		await this.assertMembership(organizationId, userId);
+	async deleteRole(organizationId: string, roleId: string) {
 		const existing = await this.findEditableRole(roleId, organizationId);
 
 		const membersCount = await this.prisma.organizationMember.count({
@@ -171,7 +167,12 @@ export class RoleService {
 	private async findEditableRole(roleId: string, organizationId: string) {
 		const role = await this.prisma.role.findUnique({
 			where: { id: roleId },
-			select: { id: true, isSystem: true, organizationId: true },
+			select: {
+				id: true,
+				isSystem: true,
+				organizationId: true,
+				permissions: { select: { permissionId: true } },
+			},
 		});
 		if (!role || role.organizationId !== organizationId) {
 			throw new NotFoundException({
@@ -188,26 +189,33 @@ export class RoleService {
 		return role;
 	}
 
-	private async assertPermissionsExist(permissionIds: string[]) {
-		const found = await this.prisma.permission.count({
+	/**
+	 * Members can only add permissions that they hold themselves. Without this,
+	 * anyone who may edit roles could give their own role full access.
+	 */
+	private async assertCanGrant(
+		membership: Membership,
+		permissionIds: string[],
+		alreadyGranted: string[] = [],
+	) {
+		const permissions = await this.prisma.permission.findMany({
 			where: { id: { in: permissionIds } },
+			select: { id: true, key: true },
 		});
-		if (found !== permissionIds.length) {
+		if (permissions.length !== permissionIds.length) {
 			throw new BadRequestException({
 				message: "One or more permission ids are invalid",
 				error_code: "INVALID_PERMISSION_IDS",
 			});
 		}
-	}
-
-	private async assertMembership(organizationId: string, userId: string) {
-		const membership = await this.prisma.organizationMember.findUnique({
-			where: { userId_organizationId: { userId, organizationId } },
-		});
-		if (!membership) {
+		const isRefused = permissions.some(
+			({ id, key }) =>
+				!alreadyGranted.includes(id) && !membership.hasPermission(key),
+		);
+		if (isRefused) {
 			throw new ForbiddenException({
-				message: NOT_ORGANIZATION_MEMBER,
-				error_code: "NOT_ORGANIZATION_MEMBER",
+				message: "You can only grant permissions that you have yourself",
+				error_code: "PERMISSION_NOT_HELD",
 			});
 		}
 	}
