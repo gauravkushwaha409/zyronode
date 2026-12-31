@@ -3,7 +3,6 @@ import {
 	Get,
 	HttpCode,
 	Inject,
-	Param,
 	Post,
 	Query,
 	Res,
@@ -20,6 +19,7 @@ import {
 import type { Response } from "express";
 import { OrganizationIdFrom } from "@/common/decorator/metadata/organization-id-from.decorator";
 import { RequirePermission } from "@/common/decorator/metadata/require-permission.decorator";
+import { ActiveOrganizationId } from "@/common/decorator/param/active-organization.decorator";
 import { CurrentUser } from "@/common/decorator/param/current-user.decorator";
 import { JwtAuthGuard } from "@/common/gaurds/jwt-auth.guard";
 import { OrganizationMemberGuard } from "@/common/gaurds/organization-member.guard";
@@ -36,6 +36,9 @@ export class FacebookController {
 		@Inject(appConfig.KEY) private readonly app: ConfigType<typeof appConfig>,
 	) {}
 
+	/**
+	 *
+	 */
 	@Post("organizations/:organizationId/channels/facebook/login")
 	@HttpCode(200)
 	@UseGuards(JwtAuthGuard, OrganizationMemberGuard)
@@ -46,13 +49,15 @@ export class FacebookController {
 	@ApiResponse({ status: 200, description: "Address of the Facebook login" })
 	@ApiResponse({ status: 503, description: "Facebook is not set up" })
 	start(
-		@Param("organizationId") organizationId: string,
+		@ActiveOrganizationId() organizationId: string,
 		@CurrentUser("id") userId: string,
 	) {
 		return this.login.start({ userId, organizationId });
 	}
 
-	/** Facebook sends the browser here, with the login cookie of the agent. */
+	/**
+	 * The user is redirected here by Facebook after they log in and choose their Pages.
+	 */
 	@Get("channels/facebook/callback")
 	@UseGuards(JwtAuthGuard)
 	@ApiOperation({ summary: "Facebook login callback" })
