@@ -4,7 +4,6 @@ import {
 	UseFilters,
 	UseGuards,
 } from "@nestjs/common";
-import { JwtService } from "@nestjs/jwt";
 import {
 	ConnectedSocket,
 	MessageBody,
@@ -26,6 +25,7 @@ import {
 	type Membership,
 	OrganizationAccessService,
 } from "@/common/organization-access/organization-access.service";
+import { UserSessionService } from "@/infrastructure/jwt/user-session.service";
 import { SseKey } from "@/infrastructure/sse/keys";
 import { WebsocketService } from "@/infrastructure/websocket/websocket.service";
 import { ConversationService } from "@/modules/conversation/inbox/services/conversation.service";
@@ -61,7 +61,7 @@ export class InboxGateway
 	private readonly logger = new Logger(InboxGateway.name);
 
 	constructor(
-		private readonly jwtService: JwtService,
+		private readonly userSession: UserSessionService,
 		private readonly messageService: MessageService,
 		private readonly conversationService: ConversationService,
 		private readonly websocketService: WebsocketService,
@@ -82,7 +82,7 @@ export class InboxGateway
 
 	async handleConnection(client: Socket) {
 		try {
-			client.data.user = await resolveSocketUser(this.jwtService, client);
+			client.data.user = await resolveSocketUser(this.userSession, client);
 			const user = client.data.user;
 			if (user?.type === "AGENT") {
 				this.logger.log(`Agent connected: ${user.id} (${client.id})`);

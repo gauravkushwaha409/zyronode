@@ -17,6 +17,7 @@ import {
 import type { Response } from "express";
 import { OrganizationIdFrom } from "@/common/decorator/metadata/organization-id-from.decorator";
 import { CurrentUser } from "@/common/decorator/param/current-user.decorator";
+import { EmailVerifiedGuard } from "@/common/gaurds/email-verified.guard";
 import { JwtAuthGuard } from "@/common/gaurds/jwt-auth.guard";
 import { OrganizationMemberGuard } from "@/common/gaurds/organization-member.guard";
 import { CreateOrganizationDto } from "./dto/create-organization.dto";
@@ -28,8 +29,10 @@ import { OrganizationService } from "./organization.service";
 export class OrganizationController {
 	constructor(private readonly organizationService: OrganizationService) {}
 
+	// Verified email first: whoever signs up with someone else's email could
+	// otherwise prepare an organization and share it with themselves.
 	@Post()
-	@UseGuards(JwtAuthGuard)
+	@UseGuards(JwtAuthGuard, EmailVerifiedGuard)
 	@ApiBearerAuth()
 	@ApiOperation({ summary: "Create a new organization" })
 	@ApiResponse({ status: 201, description: "Organization created" })

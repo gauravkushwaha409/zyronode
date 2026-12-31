@@ -1,5 +1,4 @@
 import { Logger, UsePipes, ValidationPipe } from "@nestjs/common";
-import { JwtService } from "@nestjs/jwt";
 import {
 	ConnectedSocket,
 	MessageBody,
@@ -20,6 +19,7 @@ import {
 import { Server, Socket } from "socket.io";
 import { tokenFromHandshake } from "@/common/auth/socket-token";
 import { getCorsOrigins } from "@/common/cors";
+import { UserSessionService } from "@/infrastructure/jwt/user-session.service";
 import { PushNotifierService } from "@/shared/notifications/push-notifier.service";
 import {
 	CallsService,
@@ -71,7 +71,7 @@ export class CallsGateway implements OnGatewayConnection, OnGatewayDisconnect {
 	private readonly iceHits = new Map<string, number[]>();
 
 	constructor(
-		private readonly jwtService: JwtService,
+		private readonly userSession: UserSessionService,
 		private readonly callsService: CallsService,
 		private readonly pushNotifier: PushNotifierService,
 	) {}
@@ -106,14 +106,10 @@ export class CallsGateway implements OnGatewayConnection, OnGatewayDisconnect {
 	}
 
 	private async resolveHandshakePeer(token: string): Promise<string | null> {
-		// Agents first (existing JWT behaviour, unchanged).
 		try {
-			const payload = await this.jwtService.verifyAsync<{ id: string }>(token);
-			if (payload?.id) return this.callsService.peerIdOfUser(payload.id);
-		} catch {
-			// Not an agent token - try a visitor call token.
-		}
-		try {
+			const userId = await this.userSession.verify(token);
+			if (userId) return this.callsService.peerIdOfUser(userId);
+			// Not an agent's login - try a visitor call token.
 			const visitor = await this.callsService.verifyVisitorCallToken(token);
 			return this.callsService.peerIdOfVisitor(visitor.visitorId);
 		} catch {
