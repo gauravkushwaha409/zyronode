@@ -1,10 +1,8 @@
 import { OnWorkerEvent, Processor, WorkerHost } from "@nestjs/bullmq";
 import { Logger } from "@nestjs/common";
 import type { Job } from "bullmq";
-import {
-	MESSENGER_IMPORT_QUEUE,
-	MessengerImportService,
-} from "../services/messenger-import.service";
+import { MESSENGER_IMPORT_QUEUE } from "../constants/messenger-import.constants";
+import { MessengerImportService } from "../services/messenger-import.service";
 
 /** The job id is the id of the channel connection. */
 @Processor(MESSENGER_IMPORT_QUEUE, { concurrency: 3 })

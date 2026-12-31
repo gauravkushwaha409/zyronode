@@ -2,16 +2,14 @@ import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable } from "@nestjs/common";
 import type { Queue } from "bullmq";
 import { ChannelsService } from "@/modules/channels/channels.service";
+import { MESSENGER_IMPORT_QUEUE } from "../constants/messenger-import.constants";
 import { toMessageRows } from "../mappers/messenger-chat.mapper";
+import type { ImportStatus } from "../types/import-status.type";
 import { FacebookGraphClient } from "./facebook-graph.client";
 import { MessengerChatService } from "./messenger-chat.service";
 import { MessengerSubscriptionService } from "./messenger-subscription.service";
 
-export const MESSENGER_IMPORT_QUEUE = "messenger-import";
-
 const FAILED_JOB_AGE_SECONDS = 30 * 24 * 60 * 60;
-
-export type ImportStatus = "idle" | "running" | "failed";
 
 /**
  * Copies the chats that a Facebook Page already has into the inbox, and turns

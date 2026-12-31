@@ -6,6 +6,7 @@ import { ConversationCacheModule } from "@/shared/conversation-cache/conversatio
 import { WidgetEventsModule } from "@/shared/widget-events/widget-events.module";
 import { ChannelsController } from "./channels.controller";
 import { ChannelsService } from "./channels.service";
+import { MESSENGER_IMPORT_QUEUE } from "./facebook/constants/messenger-import.constants";
 import { FacebookController } from "./facebook/controllers/facebook.controller";
 import { MessengerWebhookController } from "./facebook/controllers/messenger-webhook.controller";
 import { MessengerImportProcessor } from "./facebook/processors/messenger-import.processor";
@@ -13,10 +14,7 @@ import { MessengerWebhookProcessor } from "./facebook/processors/messenger-webho
 import { FacebookGraphClient } from "./facebook/services/facebook-graph.client";
 import { FacebookLoginService } from "./facebook/services/facebook-login.service";
 import { MessengerChatService } from "./facebook/services/messenger-chat.service";
-import {
-	MESSENGER_IMPORT_QUEUE,
-	MessengerImportService,
-} from "./facebook/services/messenger-import.service";
+import { MessengerImportService } from "./facebook/services/messenger-import.service";
 import { MessengerReplyService } from "./facebook/services/messenger-reply.service";
 import { MessengerSubscriptionService } from "./facebook/services/messenger-subscription.service";
 import {
