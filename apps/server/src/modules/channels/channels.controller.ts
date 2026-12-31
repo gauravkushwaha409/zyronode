@@ -16,6 +16,7 @@ import {
 } from "@nestjs/swagger";
 import { OrganizationIdFrom } from "@/common/decorator/metadata/organization-id-from.decorator";
 import { RequirePermission } from "@/common/decorator/metadata/require-permission.decorator";
+import { ActiveOrganizationId } from "@/common/decorator/param/active-organization.decorator";
 import { JwtAuthGuard } from "@/common/gaurds/jwt-auth.guard";
 import { OrganizationMemberGuard } from "@/common/gaurds/organization-member.guard";
 import { ChannelsService } from "./channels.service";
@@ -23,9 +24,9 @@ import { MessengerImportService } from "./facebook/services/messenger-import.ser
 import { MessengerSubscriptionService } from "./facebook/services/messenger-subscription.service";
 
 @ApiTags("Channels")
-@Controller("organizations/:organizationId/channels")
+@Controller("channels")
 @UseGuards(JwtAuthGuard, OrganizationMemberGuard)
-@OrganizationIdFrom("param")
+@OrganizationIdFrom("cookie")
 @ApiBearerAuth()
 export class ChannelsController {
 	constructor(
@@ -37,9 +38,8 @@ export class ChannelsController {
 	@Get()
 	@RequirePermission("settings.organization.read")
 	@ApiOperation({ summary: "List the connected accounts of other platforms" })
-	@ApiParam({ name: "organizationId", description: "Organization ID" })
 	@ApiResponse({ status: 200, description: "Connected accounts" })
-	async list(@Param("organizationId") organizationId: string) {
+	async list(@ActiveOrganizationId() organizationId: string) {
 		const connections = await this.channelService.list(organizationId);
 		return Promise.all(
 			connections.map(async (connection) => ({
@@ -53,11 +53,10 @@ export class ChannelsController {
 	@HttpCode(202)
 	@RequirePermission("settings.organization.write")
 	@ApiOperation({ summary: "Copy the account's chats into the inbox" })
-	@ApiParam({ name: "organizationId", description: "Organization ID" })
 	@ApiParam({ name: "connectionId", description: "Connection ID" })
 	@ApiResponse({ status: 202, description: "Import started" })
 	async import(
-		@Param("organizationId") organizationId: string,
+		@ActiveOrganizationId() organizationId: string,
 		@Param("connectionId") connectionId: string,
 	) {
 		await this.channelService.assertConnected(organizationId, connectionId);
@@ -68,11 +67,10 @@ export class ChannelsController {
 	@Delete(":connectionId")
 	@RequirePermission("settings.organization.write")
 	@ApiOperation({ summary: "Disconnect an account" })
-	@ApiParam({ name: "organizationId", description: "Organization ID" })
 	@ApiParam({ name: "connectionId", description: "Connection ID" })
 	@ApiResponse({ status: 200, description: "Account disconnected" })
 	async disconnect(
-		@Param("organizationId") organizationId: string,
+		@ActiveOrganizationId() organizationId: string,
 		@Param("connectionId") connectionId: string,
 	) {
 		await this.channelService.assertConnected(organizationId, connectionId);

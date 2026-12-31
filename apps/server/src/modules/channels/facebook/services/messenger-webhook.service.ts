@@ -12,28 +12,16 @@ import {
 import { textToHtml } from "@/modules/channels/message-text";
 import { ConversationCacheService } from "@/shared/conversation-cache/conversation-cache.service";
 import { WidgetEventsPublisher } from "@/shared/widget-events/widget-events.publisher";
+import {
+	FAILED_JOB_AGE_SECONDS,
+	MESSENGER_WEBHOOK_QUEUE,
+	RECEIPT_DELAY_MS,
+} from "../constants/messenger-webhook.constants";
 import { toWebhookContent } from "../mappers/messenger-chat.mapper";
-import type {
-	MessengerEvent,
-	MessengerReferral,
-	MessengerWebhookBody,
-} from "../types/messenger-webhook.types";
+import type { MessengerWebhook } from "../types/messenger-webhook.types";
+import type { MessengerWebhookJob } from "../types/messenger-webhook-job.type";
 import { FacebookGraphClient } from "./facebook-graph.client";
 import { MessengerChatService } from "./messenger-chat.service";
-
-export const MESSENGER_WEBHOOK_QUEUE = "messenger-webhook";
-
-/**
- * The customer can receive or read a reply before we have saved it. Then there
- * would be nothing to mark yet.
- */
-const RECEIPT_DELAY_MS = 2000;
-const FAILED_JOB_AGE_SECONDS = 7 * 24 * 60 * 60;
-
-export interface MessengerEventJob {
-	pageId: string;
-	event: MessengerEvent;
-}
 
 /** Who an event is about, and when it happened. */
 interface EventContext {
@@ -49,7 +37,7 @@ export class MessengerWebhookService {
 
 	constructor(
 		@InjectQueue(MESSENGER_WEBHOOK_QUEUE)
-		private readonly queue: Queue<MessengerEventJob>,
+		private readonly queue: Queue<MessengerWebhookJob.EventJob>,
 		@Inject(channelsConfig.KEY)
 		private readonly config: ConfigType<typeof channelsConfig>,
 		private readonly prisma: PrismaService,
@@ -61,7 +49,7 @@ export class MessengerWebhookService {
 	) {}
 
 	/** One job per event, so that one bad event does not repeat the others. */
-	async enqueue(body: MessengerWebhookBody): Promise<void> {
+	async enqueue(body: MessengerWebhook.Body): Promise<void> {
 		if (body.object !== "page") return;
 		const jobs = (body.entry ?? []).flatMap(({ id, messaging, standby }) =>
 			[...(messaging ?? []), ...(standby ?? [])]
@@ -82,7 +70,7 @@ export class MessengerWebhookService {
 	}
 
 	/** Safe to repeat: Facebook can send the same event more than once. */
-	async handle({ pageId, event }: MessengerEventJob): Promise<void> {
+	async handle({ pageId, event }: MessengerWebhookJob.EventJob): Promise<void> {
 		if (event.policy_enforcement) {
 			const { action, reason = "no reason" } = event.policy_enforcement;
 			this.logger.warn(`Facebook policy: ${action} for Page ${pageId}: ${reason}`);
@@ -108,7 +96,7 @@ export class MessengerWebhookService {
 	}
 
 	/** An agent sent it from our inbox, where it is already saved. */
-	private isOwnReply({ message }: MessengerEvent): boolean {
+	private isOwnReply({ message }: MessengerWebhook.Event): boolean {
 		return (
 			!!message?.is_echo &&
 			message.app_id !== undefined &&
@@ -118,7 +106,7 @@ export class MessengerWebhookService {
 
 	private async onMessage(
 		context: EventContext,
-		message: NonNullable<MessengerEvent["message"]>,
+		message: NonNullable<MessengerWebhook.Event["message"]>,
 	) {
 		const repliedTo =
 			message.reply_to?.mid &&
@@ -135,7 +123,7 @@ export class MessengerWebhookService {
 	/** The customer clicked a button, such as "Get Started". */
 	private async onPostback(
 		context: EventContext,
-		{ mid, title, referral }: NonNullable<MessengerEvent["postback"]>,
+		{ mid, title, referral }: NonNullable<MessengerWebhook.Event["postback"]>,
 	) {
 		await this.saveMessage(context, {
 			externalId: mid ?? `postback:${context.time.getTime()}`,
@@ -166,7 +154,7 @@ export class MessengerWebhookService {
 
 	private async onEdit(
 		context: EventContext,
-		{ mid, text = "" }: NonNullable<MessengerEvent["message_edit"]>,
+		{ mid, text = "" }: NonNullable<MessengerWebhook.Event["message_edit"]>,
 	) {
 		const { time } = context;
 		const message = await this.findMessage(context, mid);
@@ -181,7 +169,7 @@ export class MessengerWebhookService {
 
 	private async onReaction(
 		context: EventContext,
-		{ mid, action, emoji }: NonNullable<MessengerEvent["reaction"]>,
+		{ mid, action, emoji }: NonNullable<MessengerWebhook.Event["reaction"]>,
 	) {
 		const message = await this.findMessage(context, mid);
 		if (!message) return;
@@ -194,7 +182,7 @@ export class MessengerWebhookService {
 
 	private onDelivery(
 		context: EventContext,
-		{ mids = [], watermark }: NonNullable<MessengerEvent["delivery"]>,
+		{ mids = [], watermark }: NonNullable<MessengerWebhook.Event["delivery"]>,
 	) {
 		return this.markReplies(context, "DELIVERED", {
 			status: "SENT",
@@ -207,7 +195,7 @@ export class MessengerWebhookService {
 
 	private onRead(
 		context: EventContext,
-		{ watermark }: NonNullable<MessengerEvent["read"]>,
+		{ watermark }: NonNullable<MessengerWebhook.Event["read"]>,
 	) {
 		return this.markReplies(context, "READ", {
 			status: { not: "READ" },
@@ -242,7 +230,7 @@ export class MessengerWebhookService {
 
 	private async saveReferral(
 		{ connection, customerId, time }: EventContext,
-		{ source, type, ref, ad_id: adId }: MessengerReferral,
+		{ source, type, ref, ad_id: adId }: MessengerWebhook.Referral,
 	) {
 		const conversation = await this.chats.find(connection, customerId);
 		if (!conversation) return;

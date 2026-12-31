@@ -3,7 +3,7 @@ import {
 	type ChannelConnectionAccess,
 	ChannelsService,
 } from "@/modules/channels/channels.service";
-import { MESSENGER_WEBHOOK_FIELDS } from "../types/messenger-webhook.types";
+import { MessengerWebhook } from "../types/messenger-webhook.types";
 import { FacebookGraphClient } from "./facebook-graph.client";
 
 /** Tells Facebook which Pages send their events to our webhook. */
@@ -17,11 +17,7 @@ export class MessengerSubscriptionService {
 	) {}
 
 	start({ externalId, accessToken }: ChannelConnectionAccess): Promise<void> {
-		return this.graph.subscribe(
-			externalId,
-			accessToken,
-			MESSENGER_WEBHOOK_FIELDS,
-		);
+		return this.graph.subscribe(externalId, accessToken, MessengerWebhook.Fields);
 	}
 
 	/**

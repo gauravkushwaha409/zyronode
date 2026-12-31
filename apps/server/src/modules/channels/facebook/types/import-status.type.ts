@@ -1,1 +1,3 @@
-export type ImportStatus = "idle" | "running" | "failed";
+export namespace ImportStatus {
+	export type Type = "idle" | "running" | "failed";
+}

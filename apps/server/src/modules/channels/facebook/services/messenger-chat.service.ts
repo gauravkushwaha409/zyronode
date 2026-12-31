@@ -3,25 +3,16 @@ import type { Conversation } from "@/generated/prisma/client";
 import { PrismaService } from "@/infrastructure/prisma/prisma.service";
 import type { ChannelConnectionAccess } from "@/modules/channels/channels.service";
 import { ConversationCacheService } from "@/shared/conversation-cache/conversation-cache.service";
+import type { MessengerChat } from "../types/messenger-chat.types";
 import { messengerChatId } from "../types/messenger-chat-id";
 
-export interface MessengerMessage {
-	/** Facebook's id. A message with a known id is not saved again. */
-	externalId: string;
-	senderType: "VISITOR" | "AGENT";
-	/** HTML that is safe to show. */
-	content: string;
-	createdAt: Date;
-	replyToId?: string;
-}
-
-interface MessengerChat {
+interface ChatContext {
 	connection: ChannelConnectionAccess;
 	customerId: string;
 	/** Asked only for a new conversation. */
 	customerName: () => string | undefined | Promise<string | undefined>;
 	/** At least one, oldest first. */
-	messages: MessengerMessage[];
+	messages: MessengerChat.Message[];
 	/** The messages arrive now. Otherwise they are history from an import. */
 	isLive: boolean;
 }
@@ -50,7 +41,7 @@ export class MessengerChatService {
 	 * Returns the ids of the messages that were new. If two calls create the same
 	 * conversation at once, one of them throws and can be repeated.
 	 */
-	async save(chat: MessengerChat): Promise<string[]> {
+	async save(chat: ChatContext): Promise<string[]> {
 		const existing = await this.find(chat.connection, chat.customerId);
 		if (!existing) return this.create(chat);
 
@@ -62,7 +53,7 @@ export class MessengerChatService {
 		return this.addMessages(existing, chat);
 	}
 
-	private async create(chat: MessengerChat): Promise<string[]> {
+	private async create(chat: ChatContext): Promise<string[]> {
 		const { connection, customerId, messages, isLive } = chat;
 		const { organizationId, channel, externalId: pageId } = connection;
 		const organization = { connect: { id: organizationId } };
@@ -102,7 +93,7 @@ export class MessengerChatService {
 
 	private async addMessages(
 		existing: Conversation,
-		{ connection, messages }: MessengerChat,
+		{ connection, messages }: ChatContext,
 	): Promise<string[]> {
 		const added = await this.prisma.$transaction(async (tx) => {
 			const added = await tx.message.createManyAndReturn({

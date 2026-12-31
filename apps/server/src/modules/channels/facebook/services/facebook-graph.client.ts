@@ -2,48 +2,10 @@ import { createHmac } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import { channelsConfig } from "@/config";
+import { FacebookGraph } from "../types/facebook-graph.types";
 
 const GRAPH_VERSION = "v27.0";
 const TIMEOUT_MS = 10_000;
-
-export interface FacebookPage {
-	id: string;
-	name: string;
-	access_token: string;
-}
-
-export interface FacebookMessage {
-	id: string;
-	/** Such as 2026-12-30T10:00:00+0000. */
-	created_time: string;
-	from?: { id: string };
-	message?: string;
-	attachments?: {
-		data: {
-			name?: string;
-			image_data?: { render_as_sticker?: boolean };
-			video_data?: object;
-		}[];
-	};
-}
-
-export interface FacebookChat {
-	id: string;
-	participants?: { data: { id: string; name?: string }[] };
-	/** Newest first. */
-	messages?: { data: FacebookMessage[] };
-}
-
-/** Facebook refused the call. The codes say why. */
-export class FacebookApiError extends Error {
-	constructor(
-		message: string,
-		readonly code: number,
-		readonly subcode?: number,
-	) {
-		super(message);
-	}
-}
 
 /** Calls to Meta's Graph API. Errors never contain tokens or request URLs. */
 @Injectable()
@@ -106,9 +68,9 @@ export class FacebookGraphClient {
 	}
 
 	/** The Pages that the user chose in the login. */
-	async pages(userToken: string): Promise<FacebookPage[]> {
-		const pages: FacebookPage[] = [];
-		const all = this.list<FacebookPage>("me/accounts", {
+	async pages(userToken: string): Promise<FacebookGraph.Page[]> {
+		const pages: FacebookGraph.Page[] = [];
+		const all = this.list<FacebookGraph.Page>("me/accounts", {
 			...this.signed(userToken),
 			fields: "id,name,access_token",
 		});
@@ -120,8 +82,8 @@ export class FacebookGraphClient {
 	 * The Messenger chats of a Page. Facebook gives the text of only the 20
 	 * newest messages of a chat.
 	 */
-	chats(pageId: string, pageToken: string): AsyncGenerator<FacebookChat> {
-		return this.list<FacebookChat>(`${pageId}/conversations`, {
+	chats(pageId: string, pageToken: string): AsyncGenerator<FacebookGraph.Chat> {
+		return this.list<FacebookGraph.Chat>(`${pageId}/conversations`, {
 			...this.signed(pageToken),
 			platform: "messenger",
 			fields:
@@ -136,7 +98,7 @@ export class FacebookGraphClient {
 		pageToken: string,
 		customerId: string,
 	): Promise<string | undefined> {
-		const { data } = await this.get<{ data: FacebookChat[] }>(
+		const { data } = await this.get<{ data: FacebookGraph.Chat[] }>(
 			`${pageId}/conversations`,
 			{
 				...this.signed(pageToken),
@@ -243,7 +205,7 @@ export class FacebookGraphClient {
 			const { code, error_subcode, message = "no details" } = body?.error ?? {};
 			const reason = `Facebook ${path} failed with ${response.status}: ${message}`;
 			if (!code) throw new Error(reason);
-			throw new FacebookApiError(
+			throw new FacebookGraph.ApiError(
 				`${reason} (${code}/${error_subcode ?? "-"})`,
 				code,
 				error_subcode,

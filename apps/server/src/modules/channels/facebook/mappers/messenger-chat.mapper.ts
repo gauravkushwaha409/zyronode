@@ -1,14 +1,11 @@
 import { textToHtml } from "@/modules/channels/message-text";
-import type {
-	FacebookChat,
-	FacebookMessage,
-} from "../services/facebook-graph.client";
-import type { MessengerMessage } from "../services/messenger-chat.service";
-import type { MessengerEvent } from "../types/messenger-webhook.types";
+import type { FacebookGraph } from "../types/facebook-graph.types";
+import type { MessengerChat } from "../types/messenger-chat.types";
+import type { MessengerWebhook } from "../types/messenger-webhook.types";
 
 /** Facebook's file links stop working after a while, so only the kind is kept. */
 function attachmentLabel(
-	attachment: NonNullable<FacebookMessage["attachments"]>["data"][number],
+	attachment: NonNullable<FacebookGraph.Message["attachments"]>["data"][number],
 ): string {
 	if (attachment.image_data) {
 		return attachment.image_data.render_as_sticker ? "[Sticker]" : "[Image]";
@@ -34,7 +31,7 @@ function toContent(text: string | undefined, attachments: string[]): string {
 export function toWebhookContent({
 	text,
 	attachments = [],
-}: NonNullable<MessengerEvent["message"]>): string {
+}: NonNullable<MessengerWebhook.Event["message"]>): string {
 	return toContent(
 		text,
 		attachments
@@ -46,9 +43,9 @@ export function toWebhookContent({
 
 /** Oldest first. */
 export function toMessageRows(
-	chat: FacebookChat,
+	chat: FacebookGraph.Chat,
 	pageId: string,
-): MessengerMessage[] {
+): MessengerChat.Message[] {
 	let previous = 0;
 	return [...(chat.messages?.data ?? [])]
 		.reverse()

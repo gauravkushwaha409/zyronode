@@ -9,8 +9,9 @@ import type { Conversation } from "@/generated/prisma/client";
 import { PrismaService } from "@/infrastructure/prisma/prisma.service";
 import { ChannelsService } from "@/modules/channels/channels.service";
 import { htmlToText, textToHtml } from "@/modules/channels/message-text";
+import { FacebookGraph } from "../types/facebook-graph.types";
 import { parseMessengerChatId } from "../types/messenger-chat-id";
-import { FacebookApiError, FacebookGraphClient } from "./facebook-graph.client";
+import { FacebookGraphClient } from "./facebook-graph.client";
 
 /** Facebook's limit for one message. */
 const MAX_CHARACTERS = 2000;
@@ -107,7 +108,7 @@ export class MessengerReplyService {
 
 /** Meta's codes: developers.facebook.com/docs/messenger-platform/error-codes */
 function toHttpException(error: unknown): HttpException {
-	if (!(error instanceof FacebookApiError)) {
+	if (!(error instanceof FacebookGraph.ApiError)) {
 		// A timeout, for example. Sending again could reach the customer twice.
 		return new BadGatewayException({
 			message:

@@ -9,32 +9,15 @@ import { EncryptionService } from "@/infrastructure/encryption/encryption.servic
 import { RedisKey } from "@/infrastructure/redis/redis.keys";
 import { RedisService } from "@/infrastructure/redis/redis.service";
 import { ChannelsService } from "@/modules/channels/channels.service";
+import {
+	CONNECT_PERMISSION,
+	LOGIN_PERMISSIONS,
+	REQUIRED_PERMISSIONS,
+	STATE_TTL_SECONDS,
+} from "../constants/facebook-login.constants";
+import type { FacebookLogin } from "../types/facebook-login.types";
 import { FacebookGraphClient } from "./facebook-graph.client";
 import { MessengerImportService } from "./messenger-import.service";
-
-const STATE_TTL_SECONDS = 30 * 60;
-
-/** Without these the Page cannot receive or answer messages. */
-const REQUIRED_PERMISSIONS = ["pages_messaging", "pages_manage_metadata"];
-
-/** The permissions that Meta lists for the Messenger Platform. */
-const LOGIN_PERMISSIONS = [
-	...REQUIRED_PERMISSIONS,
-	"pages_show_list",
-	"pages_read_engagement",
-	"business_management",
-];
-
-export const CONNECT_PERMISSION = "settings.organization.write";
-
-/** Shown by the Plugins page of the agent app. */
-export type FacebookLoginResult =
-	| "connected"
-	| "cancelled"
-	| "permission_missing"
-	| "no_pages"
-	| "page_taken"
-	| "failed";
 
 interface LoginState {
 	userId: string;
@@ -79,7 +62,10 @@ export class FacebookLoginService {
 		userId: string,
 		state: string,
 		code: string | undefined,
-	): Promise<{ organizationId: string; result: FacebookLoginResult } | null> {
+	): Promise<{
+		organizationId: string;
+		result: FacebookLogin.LoginResult;
+	} | null> {
 		const key = RedisKey.facebookLogin(state);
 		const saved = await this.redis.get(key);
 		if (!saved) return null;
@@ -100,7 +86,7 @@ export class FacebookLoginService {
 	private async connectPages(
 		{ userId, organizationId }: LoginState,
 		code: string,
-	): Promise<FacebookLoginResult> {
+	): Promise<FacebookLogin.LoginResult> {
 		// The role may have changed while the user was on Facebook.
 		const membership = await this.organizationAccessService.getMembership(
 			userId,

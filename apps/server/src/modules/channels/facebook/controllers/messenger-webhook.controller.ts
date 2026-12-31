@@ -16,7 +16,7 @@ import type { Response } from "express";
 import { channelsConfig } from "@/config";
 import { FacebookSignatureGuard } from "../guards/facebook-signature.guard";
 import { MessengerWebhookService } from "../services/messenger-webhook.service";
-import type { MessengerWebhookBody } from "../types/messenger-webhook.types";
+import type { MessengerWebhook } from "../types/messenger-webhook.types";
 
 /** Called by Facebook, not by our apps. */
 @ApiExcludeController()
@@ -54,7 +54,7 @@ export class MessengerWebhookController {
 	@Post()
 	@HttpCode(200)
 	@UseGuards(FacebookSignatureGuard)
-	async receive(@Body() body: MessengerWebhookBody) {
+	async receive(@Body() body: MessengerWebhook.Body) {
 		await this.webhook.enqueue(body);
 		return { received: true };
 	}

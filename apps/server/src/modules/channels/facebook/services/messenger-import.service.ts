@@ -44,7 +44,7 @@ export class MessengerImportService {
 		);
 	}
 
-	async status(connectionId: string): Promise<ImportStatus> {
+	async status(connectionId: string): Promise<ImportStatus.Type> {
 		const job = await this.queue.getJob(connectionId);
 		if (!job) return "idle";
 		const state = await job.getState();
