@@ -91,7 +91,6 @@ export class BillingController {
 		@Headers("stripe-signature") signature: string,
 		@Req() request: RawBodyRequest<Request>,
 	) {
-		console.log("Received Stripe webhook:", request.body);
 		return this.billing.handleWebhook(request.rawBody, signature);
 	}
 }

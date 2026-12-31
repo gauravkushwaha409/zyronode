@@ -6,6 +6,9 @@ export const RedisKey = {
 	/** ZSET per org: member = visitorId, score = last heartbeat epoch ms. */
 	visitorPresence: (organizationId: string) =>
 		`visitor-presence:${organizationId}` as const,
+	/** STRING: cached visitor stat card numbers JSON, expires after stats TTL. */
+	visitorStats: (organizationId: string) =>
+		`visitor-stats:${organizationId}` as const,
 	/** STRING: OTP code for an email + purpose, expires after OTP TTL. */
 	otp: (purpose: string, email: string) => `otp:${purpose}:${email}` as const,
 	/** STRING: who started a Facebook login and for which organization, keyed by the OAuth state. */

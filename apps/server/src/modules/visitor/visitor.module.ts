@@ -8,6 +8,7 @@ import { WidgetEventsModule } from "@/shared/widget-events/widget-events.module"
 import { VisitorController } from "./visitor.controller";
 import { VisitorGateway } from "./visitor.gateway";
 import { VisitorService } from "./visitor.service";
+import { VisitorStatsCacheService } from "./visitor-stats-cache.service";
 import { WidgetController } from "./widget.controller";
 
 @Module({
@@ -20,7 +21,7 @@ import { WidgetController } from "./widget.controller";
 		NotificationsModule,
 	],
 	controllers: [VisitorController, WidgetController],
-	providers: [VisitorService, VisitorGateway],
+	providers: [VisitorService, VisitorStatsCacheService, VisitorGateway],
 	exports: [VisitorService],
 })
 export class VisitorModule {}

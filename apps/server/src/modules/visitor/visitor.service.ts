@@ -16,6 +16,10 @@ import type {
 	AssignVisitorAgentDto,
 	UpdateVisitorDetailsDto,
 } from "./dto/update-visitor-details.dto";
+import {
+	type VisitorStats,
+	VisitorStatsCacheService,
+} from "./visitor-stats-cache.service";
 
 const DEFAULT_LIMIT = 25;
 
@@ -68,6 +72,7 @@ export class VisitorService {
 		private readonly prisma: PrismaService,
 		private readonly widgetEvents: WidgetEventsPublisher,
 		private readonly redis: RedisService,
+		private readonly statsCache: VisitorStatsCacheService,
 	) {}
 
 	/**
@@ -111,7 +116,6 @@ export class VisitorService {
 			onlinePresenceKey(organizationId),
 			this.onlineCutoffMs(),
 		);
-		console.log("online visitor ids", ids);
 		return new Set(ids);
 	}
 
@@ -173,6 +177,9 @@ export class VisitorService {
 		if (previousScore !== null && now - previousScore < DB_WRITE_THROTTLE_MS) {
 			return;
 		}
+
+		// Visitors whose disconnect never arrived would otherwise stay forever.
+		await this.redis.zRemRangeByScoreBelow(key, now - ONLINE_WINDOW_MS);
 
 		const visitor = await this.prisma.visitor.update({
 			where: { id: visitorId },
@@ -619,14 +626,28 @@ export class VisitorService {
 	async statCards(userId: string, organizationId: string) {
 		await this.assertMembership(userId, organizationId);
 
-		const startOfToday = new Date();
-		startOfToday.setHours(0, 0, 0, 0);
-
-		const [online, today, identified, total, durationAgg] = await Promise.all([
+		const [online, stats] = await Promise.all([
 			this.redis.zCountByScore(
 				onlinePresenceKey(organizationId),
 				this.onlineCutoffMs(),
 			),
+			this.getStats(organizationId),
+		]);
+
+		return {
+			message: "Visitor stats fetched successfully",
+			data: { online, ...stats },
+		};
+	}
+
+	private async getStats(organizationId: string): Promise<VisitorStats> {
+		const cached = await this.statsCache.get(organizationId);
+		if (cached) return cached;
+
+		const startOfToday = new Date();
+		startOfToday.setHours(0, 0, 0, 0);
+
+		const [today, identified, total, durationAgg] = await Promise.all([
 			this.prisma.visitor.count({
 				where: { organizationId, createdAt: { gte: startOfToday } },
 			}),
@@ -640,16 +661,14 @@ export class VisitorService {
 			}),
 		]);
 
-		return {
-			message: "Visitor stats fetched successfully",
-			data: {
-				online,
-				today,
-				identified,
-				total,
-				avgActiveDuration: Math.round(durationAgg._avg.activeDuration ?? 0),
-			},
+		const stats: VisitorStats = {
+			today,
+			identified,
+			total,
+			avgActiveDuration: Math.round(durationAgg._avg.activeDuration ?? 0),
 		};
+		await this.statsCache.set(organizationId, stats);
+		return stats;
 	}
 
 	async byCountry(userId: string, organizationId: string) {

@@ -58,10 +58,7 @@ export class VisitorGateway
 			};
 		}
 
-		const isMember = await this.visitorService.verifyVisitorMembership(
-			data.visitorId,
-			data.organizationId,
-		);
+		const isMember = await this.isVerified(client, data);
 		if (!isMember) {
 			this.logger.warn(
 				`Presence rejected: visitor ${data.visitorId} not in org ${data.organizationId}`,
@@ -69,8 +66,8 @@ export class VisitorGateway
 			return { event: "error", data: { message: "Unauthorized" } };
 		}
 
-		// cache the verified pair so handleDisconnect can clean up without
-		// trusting an unverified payload at disconnect time
+		// cache the verified pair so later heartbeats skip the database and
+		// handleDisconnect never trusts an unverified payload
 		client.data.visitorId = data.visitorId;
 		client.data.organizationId = data.organizationId;
 
@@ -81,6 +78,20 @@ export class VisitorGateway
 		);
 
 		return { event: "visitor:presence:ack", data: { visitorId: data.visitorId } };
+	}
+
+	/** Checks the database only when the socket names a new visitor. */
+	private async isVerified(
+		client: Socket,
+		{ visitorId, organizationId }: { visitorId: string; organizationId: string },
+	): Promise<boolean> {
+		if (
+			client.data.visitorId === visitorId &&
+			client.data.organizationId === organizationId
+		) {
+			return true;
+		}
+		return this.visitorService.verifyVisitorMembership(visitorId, organizationId);
 	}
 
 	/** Visitor closed the tab / navigated away deliberately. */
@@ -96,10 +107,7 @@ export class VisitorGateway
 			};
 		}
 
-		const isMember = await this.visitorService.verifyVisitorMembership(
-			data.visitorId,
-			data.organizationId,
-		);
+		const isMember = await this.isVerified(client, data);
 		if (!isMember) {
 			return { event: "error", data: { message: "Unauthorized" } };
 		}

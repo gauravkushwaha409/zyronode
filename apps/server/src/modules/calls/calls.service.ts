@@ -449,6 +449,7 @@ export class CallsService {
 			starterPeerId,
 			JSON.stringify({ audio: true, video: type === "VIDEO" }),
 		);
+		await this.refreshPresenceTtl(call.id);
 		// Ring marker expires on its own; the gateway timer + lazy expiry below
 		// handle the MISSED transition even if the scheduling instance dies.
 		await this.redis.set(callRingKey(call.id), "1", this.ringTimeoutSeconds);
@@ -534,6 +535,8 @@ export class CallsService {
 				becameActive = true;
 			}
 		}
+
+		await this.refreshPresenceTtl(callId);
 
 		const peers = await this.getPeers(callId, peerId);
 		return { call: updated, becameActive, peers };
@@ -671,6 +674,7 @@ export class CallsService {
 			peerId,
 			JSON.stringify({ audio, video }),
 		);
+		await this.refreshPresenceTtl(callId);
 	}
 
 	async getPeers(
@@ -928,6 +932,15 @@ export class CallsService {
 			conversationId: call.conversationId,
 			message: result.data,
 		});
+	}
+
+	/** Hashes and sets take no TTL on write, so set it after each one. */
+	private async refreshPresenceTtl(callId: string): Promise<void> {
+		await Promise.all(
+			[callKey(callId), callParticipantsKey(callId), callMediaKey(callId)].map(
+				(key) => this.redis.expire(key, CALL_PRESENCE_TTL_SECONDS),
+			),
+		);
 	}
 
 	private async clearPresence(callId: string, peerIds: string[]): Promise<void> {
