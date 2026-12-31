@@ -19,8 +19,8 @@ import { RequirePermission } from "@/common/decorator/metadata/require-permissio
 import { JwtAuthGuard } from "@/common/gaurds/jwt-auth.guard";
 import { OrganizationMemberGuard } from "@/common/gaurds/organization-member.guard";
 import { ChannelsService } from "./channels.service";
-import { MessengerImportService } from "./facebook/messenger-import.service";
-import { MessengerSubscriptionService } from "./facebook/messenger-subscription.service";
+import { MessengerImportService } from "./facebook/services/messenger-import.service";
+import { MessengerSubscriptionService } from "./facebook/services/messenger-subscription.service";
 
 @ApiTags("Channels")
 @Controller("organizations/:organizationId/channels")
@@ -29,9 +29,9 @@ import { MessengerSubscriptionService } from "./facebook/messenger-subscription.
 @ApiBearerAuth()
 export class ChannelsController {
 	constructor(
-		private readonly channels: ChannelsService,
-		private readonly messengerImport: MessengerImportService,
-		private readonly subscription: MessengerSubscriptionService,
+		private readonly channelService: ChannelsService,
+		private readonly messagerImportService: MessengerImportService,
+		private readonly subscriptionService: MessengerSubscriptionService,
 	) {}
 
 	@Get()
@@ -40,11 +40,11 @@ export class ChannelsController {
 	@ApiParam({ name: "organizationId", description: "Organization ID" })
 	@ApiResponse({ status: 200, description: "Connected accounts" })
 	async list(@Param("organizationId") organizationId: string) {
-		const connections = await this.channels.list(organizationId);
+		const connections = await this.channelService.list(organizationId);
 		return Promise.all(
 			connections.map(async (connection) => ({
 				...connection,
-				importStatus: await this.messengerImport.status(connection.id),
+				importStatus: await this.messagerImportService.status(connection.id),
 			})),
 		);
 	}
@@ -60,8 +60,8 @@ export class ChannelsController {
 		@Param("organizationId") organizationId: string,
 		@Param("connectionId") connectionId: string,
 	) {
-		await this.channels.assertConnected(organizationId, connectionId);
-		await this.messengerImport.start(connectionId);
+		await this.channelService.assertConnected(organizationId, connectionId);
+		await this.messagerImportService.start(connectionId);
 		return { id: connectionId };
 	}
 
@@ -75,9 +75,9 @@ export class ChannelsController {
 		@Param("organizationId") organizationId: string,
 		@Param("connectionId") connectionId: string,
 	) {
-		await this.channels.assertConnected(organizationId, connectionId);
+		await this.channelService.assertConnected(organizationId, connectionId);
 		// Needs the token, which is deleted with the connection.
-		await this.subscription.stop(connectionId);
-		return this.channels.disconnect(organizationId, connectionId);
+		await this.subscriptionService.stop(connectionId);
+		return this.channelService.disconnect(organizationId, connectionId);
 	}
 }

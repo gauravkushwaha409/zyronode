@@ -3,8 +3,8 @@ import {
 	type ChannelConnectionAccess,
 	ChannelsService,
 } from "@/modules/channels/channels.service";
+import { MESSENGER_WEBHOOK_FIELDS } from "../types/messenger-webhook.types";
 import { FacebookGraphClient } from "./facebook-graph.client";
-import { MESSENGER_WEBHOOK_FIELDS } from "./messenger-webhook.types";
 
 /** Tells Facebook which Pages send their events to our webhook. */
 @Injectable()

@@ -1,7 +1,10 @@
 import { textToHtml } from "@/modules/channels/message-text";
-import type { FacebookChat, FacebookMessage } from "./facebook-graph.client";
-import type { MessengerMessage } from "./messenger-chat.service";
-import type { MessengerEvent } from "./messenger-webhook.types";
+import type {
+	FacebookChat,
+	FacebookMessage,
+} from "../services/facebook-graph.client";
+import type { MessengerMessage } from "../services/messenger-chat.service";
+import type { MessengerEvent } from "../types/messenger-webhook.types";
 
 /** Facebook's file links stop working after a while, so only the kind is kept. */
 function attachmentLabel(

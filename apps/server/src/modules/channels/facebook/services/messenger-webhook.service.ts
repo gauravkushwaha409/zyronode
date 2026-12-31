@@ -12,14 +12,14 @@ import {
 import { textToHtml } from "@/modules/channels/message-text";
 import { ConversationCacheService } from "@/shared/conversation-cache/conversation-cache.service";
 import { WidgetEventsPublisher } from "@/shared/widget-events/widget-events.publisher";
-import { FacebookGraphClient } from "./facebook-graph.client";
-import { toWebhookContent } from "./messenger-chat.mapper";
-import { MessengerChatService } from "./messenger-chat.service";
+import { toWebhookContent } from "../mappers/messenger-chat.mapper";
 import type {
 	MessengerEvent,
 	MessengerReferral,
 	MessengerWebhookBody,
-} from "./messenger-webhook.types";
+} from "../types/messenger-webhook.types";
+import { FacebookGraphClient } from "./facebook-graph.client";
+import { MessengerChatService } from "./messenger-chat.service";
 
 export const MESSENGER_WEBHOOK_QUEUE = "messenger-webhook";
 

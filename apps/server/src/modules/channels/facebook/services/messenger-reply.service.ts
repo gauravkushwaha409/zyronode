@@ -9,8 +9,8 @@ import type { Conversation } from "@/generated/prisma/client";
 import { PrismaService } from "@/infrastructure/prisma/prisma.service";
 import { ChannelsService } from "@/modules/channels/channels.service";
 import { htmlToText, textToHtml } from "@/modules/channels/message-text";
+import { parseMessengerChatId } from "../types/messenger-chat-id";
 import { FacebookApiError, FacebookGraphClient } from "./facebook-graph.client";
-import { parseMessengerChatId } from "./messenger-chat-id";
 
 /** Facebook's limit for one message. */
 const MAX_CHARACTERS = 2000;

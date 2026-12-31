@@ -14,7 +14,7 @@ import {
 	AI_REPLY_JOB_RETRY_DELAY_MS,
 	AI_REPLY_QUEUE_NAME,
 } from "@/modules/ai/reply/constants/ai-reply.constants";
-import { MessengerReplyService } from "@/modules/channels/facebook/messenger-reply.service";
+import { MessengerReplyService } from "@/modules/channels/facebook/services/messenger-reply.service";
 import { ConversationCacheService } from "@/shared/conversation-cache/conversation-cache.service";
 import { SendMessageDto } from "./dto/send-message.dto";
 

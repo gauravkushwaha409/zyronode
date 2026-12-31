@@ -27,7 +27,7 @@ import { appConfig } from "@/config";
 import {
 	CONNECT_PERMISSION,
 	FacebookLoginService,
-} from "./facebook-login.service";
+} from "../services/facebook-login.service";
 
 @ApiTags("Channels")
 @Controller()

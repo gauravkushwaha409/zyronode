@@ -14,9 +14,9 @@ import type { ConfigType } from "@nestjs/config";
 import { ApiExcludeController } from "@nestjs/swagger";
 import type { Response } from "express";
 import { channelsConfig } from "@/config";
-import { FacebookSignatureGuard } from "./facebook-signature.guard";
-import { MessengerWebhookService } from "./messenger-webhook.service";
-import type { MessengerWebhookBody } from "./messenger-webhook.types";
+import { FacebookSignatureGuard } from "../guards/facebook-signature.guard";
+import { MessengerWebhookService } from "../services/messenger-webhook.service";
+import type { MessengerWebhookBody } from "../types/messenger-webhook.types";
 
 /** Called by Facebook, not by our apps. */
 @ApiExcludeController()

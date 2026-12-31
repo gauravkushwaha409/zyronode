@@ -4,7 +4,7 @@ import type { Job } from "bullmq";
 import {
 	MESSENGER_IMPORT_QUEUE,
 	MessengerImportService,
-} from "./messenger-import.service";
+} from "../services/messenger-import.service";
 
 /** The job id is the id of the channel connection. */
 @Processor(MESSENGER_IMPORT_QUEUE, { concurrency: 3 })

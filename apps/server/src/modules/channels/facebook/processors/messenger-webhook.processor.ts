@@ -5,7 +5,7 @@ import {
 	MESSENGER_WEBHOOK_QUEUE,
 	type MessengerEventJob,
 	MessengerWebhookService,
-} from "./messenger-webhook.service";
+} from "../services/messenger-webhook.service";
 
 @Processor(MESSENGER_WEBHOOK_QUEUE, { concurrency: 5 })
 export class MessengerWebhookProcessor extends WorkerHost {

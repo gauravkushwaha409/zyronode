@@ -6,23 +6,23 @@ import { ConversationCacheModule } from "@/shared/conversation-cache/conversatio
 import { WidgetEventsModule } from "@/shared/widget-events/widget-events.module";
 import { ChannelsController } from "./channels.controller";
 import { ChannelsService } from "./channels.service";
-import { FacebookController } from "./facebook/facebook.controller";
-import { FacebookGraphClient } from "./facebook/facebook-graph.client";
-import { FacebookLoginService } from "./facebook/facebook-login.service";
-import { MessengerChatService } from "./facebook/messenger-chat.service";
-import { MessengerImportProcessor } from "./facebook/messenger-import.processor";
+import { FacebookController } from "./facebook/controllers/facebook.controller";
+import { MessengerWebhookController } from "./facebook/controllers/messenger-webhook.controller";
+import { MessengerImportProcessor } from "./facebook/processors/messenger-import.processor";
+import { MessengerWebhookProcessor } from "./facebook/processors/messenger-webhook.processor";
+import { FacebookGraphClient } from "./facebook/services/facebook-graph.client";
+import { FacebookLoginService } from "./facebook/services/facebook-login.service";
+import { MessengerChatService } from "./facebook/services/messenger-chat.service";
 import {
 	MESSENGER_IMPORT_QUEUE,
 	MessengerImportService,
-} from "./facebook/messenger-import.service";
-import { MessengerReplyService } from "./facebook/messenger-reply.service";
-import { MessengerSubscriptionService } from "./facebook/messenger-subscription.service";
-import { MessengerWebhookController } from "./facebook/messenger-webhook.controller";
-import { MessengerWebhookProcessor } from "./facebook/messenger-webhook.processor";
+} from "./facebook/services/messenger-import.service";
+import { MessengerReplyService } from "./facebook/services/messenger-reply.service";
+import { MessengerSubscriptionService } from "./facebook/services/messenger-subscription.service";
 import {
 	MESSENGER_WEBHOOK_QUEUE,
 	MessengerWebhookService,
-} from "./facebook/messenger-webhook.service";
+} from "./facebook/services/messenger-webhook.service";
 
 /** Accounts on other chat platforms, such as Facebook Pages. */
 @Module({
