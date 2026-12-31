@@ -2,7 +2,7 @@ import { FormInput, FormPassword } from "@package/form";
 import { Button } from "@package/ui";
 import { Link } from "@tanstack/react-router";
 import { FormHeader } from "../form-header";
-import { Google } from "../google";
+import { SocialLogin } from "../social-login";
 
 const Step1 = () => {
 	return (
@@ -11,8 +11,7 @@ const Step1 = () => {
 				heading="Get Started"
 				description="Start with the following details to create your free account."
 			/>
-			<Google text="Continue with Google" />
-			<p className="text-center text-sm text-gray-400">Or</p>
+			<SocialLogin orPosition="below" />
 			<FormInput name="email" label="Email" placeholder="Enter your email" />
 			<Button type="submit" size="xl" className="w-full">
 				Continue

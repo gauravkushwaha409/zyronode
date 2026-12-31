@@ -16,6 +16,10 @@ import type {
 	SignUpMutation,
 	VerifyEmailMutation,
 } from "../types";
+import type {
+	SocialProvider,
+	SocialProvidersResponse,
+} from "../types/social-login.types";
 
 class AuthApiServices extends BaseAPIService {
 	async login(
@@ -55,6 +59,12 @@ class AuthApiServices extends BaseAPIService {
 		return super.get<MeQuery.MeQueryData, MeQuery.MeQueryAxiosResponse>(
 			CONFIG.ENDPOINTS.AUTH.ME,
 			axiosConfiguration,
+		);
+	}
+
+	async socialProviders() {
+		return super.get<SocialProvider[], SocialProvidersResponse>(
+			CONFIG.ENDPOINTS.AUTH.SOCIAL_PROVIDERS,
 		);
 	}
 
