@@ -1,5 +1,5 @@
 import { registerAs } from "@nestjs/config";
-import { expandEnv, normalizeSecret } from "./env.util";
+import { normalizeSecret } from "./env.util";
 
 /** Other chat platforms that organizations can connect. */
 export const channelsConfig = registerAs("channels", () => ({
@@ -14,7 +14,7 @@ export const channelsConfig = registerAs("channels", () => ({
 		webhookVerifyToken:
 			normalizeSecret(process.env.FACEBOOK_WEBHOOK_VERIFY_TOKEN) || undefined,
 		callbackUrl:
-			expandEnv(process.env.FACEBOOK_CALLBACK_URL) ||
+			process.env.FACEBOOK_CALLBACK_URL ||
 			`http://localhost:${process.env.SERVER_PORT ?? "8000"}/api/v1/channels/facebook/callback`,
 	},
 }));
