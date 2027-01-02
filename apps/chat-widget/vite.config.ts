@@ -42,6 +42,7 @@ export default defineConfig(({ mode }) => {
 		server: {
 			port: chatWidgetPort,
 			host: true,
+			allowedHosts: ["delete-taekwondo-handler.ngrok-free.dev"],
 			proxy: {
 				"/v1": {
 					target: serverUrl,
@@ -71,6 +72,7 @@ export default defineConfig(({ mode }) => {
 		preview: {
 			port: chatWidgetPort,
 			host: true,
+			allowedHosts: ["delete-taekwondo-handler.ngrok-free.dev"],
 			proxy: {
 				"/v1": {
 					target: serverUrl,

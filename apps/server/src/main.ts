@@ -19,32 +19,16 @@ import cookieParser from "cookie-parser";
 import { AppModule, ObserveInstrument } from "./app.module";
 import { HttpExceptionFilter } from "./common/filters/http-exception.filter";
 import { ResponseInterceptor } from "./common/interceptor/response.interceptor";
-import { expandEnv, normalizeSecret, parseList } from "./config/env.util";
+import { normalizeSecret } from "./config/env.util";
 
 function getCorsOrigins(): string[] {
-	const appPort = process.env.APP_PORT ?? "3000";
-	const adminPort = process.env.ADMIN_PORT ?? "5000";
-	const chatWidgetPort = process.env.CHAT_WIDGET_PORT ?? "4000";
-	const viteAppUrl = expandEnv(process.env.VITE_APP_URL);
-	const viteAdminUrl = expandEnv(process.env.VITE_ADMIN_URL);
-	const origins = new Set<string>([
-		`http://localhost:${appPort}`,
-		`http://localhost:${adminPort}`,
-		`http://localhost:${chatWidgetPort}`,
+	return [
+		"http://localhost:3000",
+		"http://localhost:5000",
+		"http://localhost:4000",
 		"http://localhost:4100",
-	]);
-	for (const candidate of [viteAppUrl, viteAdminUrl]) {
-		if (!candidate) continue;
-		try {
-			origins.add(new URL(candidate).origin);
-		} catch {
-			// ignore invalid URL
-		}
-	}
-	for (const origin of parseList(process.env.CORS_ORIGINS)) {
-		origins.add(origin);
-	}
-	return [...origins];
+		"https://delete-taekwondo-handler.ngrok-free.dev",
+	];
 }
 
 function getServerPort(): number {
